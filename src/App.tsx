@@ -23,11 +23,16 @@ export const App: React.FC = () => {
     authUser,
     authResolved,
     hasChosenDemo,
+    theme,
     rates,
     refreshLiveRates,
     hydrateFirebaseUser,
     ensureDailyBriefing,
   } = useFinanceStore();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
 
   // Auto-fetch live DolarApi rates and generate once-per-day Kiba AI Briefing on app mount
   useEffect(() => {

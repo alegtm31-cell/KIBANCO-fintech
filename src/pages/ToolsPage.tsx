@@ -13,11 +13,13 @@ import {
   Landmark,
   LogIn,
   LogOut,
+  Moon,
   Repeat,
   RotateCcw,
   Scale,
   ShieldAlert,
   ShoppingCart,
+  Sun,
   Tag,
 } from 'lucide-react';
 import { useFinanceStore } from '../store/useFinanceStore';
@@ -37,6 +39,8 @@ export const ToolsPage: React.FC = () => {
   const {
     openAccountsView,
     openSubView,
+    theme,
+    setTheme,
     authUser,
     loginGoogle,
     logoutGoogle,
@@ -149,6 +153,52 @@ export const ToolsPage: React.FC = () => {
           'Usa Gestor Cashea, Arbitraje VE o Exportar .CSV / .JSON en cualquier momento.',
         ]}
       />
+
+      {/* Apariencia: Modo Claro / Modo Oscuro */}
+      <section className="kb-card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center">
+            {theme === 'dark' ? (
+              <Moon className="w-4 h-4" />
+            ) : (
+              <Sun className="w-4 h-4" />
+            )}
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#162235]">Apariencia</p>
+            <p className="text-[11px] text-[#526480]">
+              {theme === 'dark' ? 'Modo oscuro activo' : 'Modo claro activo'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex bg-[#EDF2F8] border border-[#DCE4F0] rounded-xl p-0.5">
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+              theme === 'light'
+                ? 'bg-[#30476B] text-white'
+                : 'text-[#526480] hover:text-[#162235]'
+            }`}
+          >
+            <Sun className="w-3.5 h-3.5" />
+            Claro
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors ${
+              theme === 'dark'
+                ? 'bg-[#30476B] text-white'
+                : 'text-[#526480] hover:text-[#162235]'
+            }`}
+          >
+            <Moon className="w-3.5 h-3.5" />
+            Oscuro
+          </button>
+        </div>
+      </section>
 
       {/* Cloud Sync & Subscription Status */}
       <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">

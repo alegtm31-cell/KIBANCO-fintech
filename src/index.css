@@ -83,3 +83,92 @@
   border: 1px solid #DCE4F0;
   box-shadow: 0 2px 10px -3px rgba(48, 71, 107, 0.06);
 }
+
+/* ============================================================
+   Executive Dark Mode (derived strictly from #30476B / #6B5830 / #788BAB / #C0B296 / #C7D5EB)
+   ============================================================ */
+html.dark,
+html.dark body {
+  background-color: #0E1522;
+  color: #F2F6FC;
+  caret-color: #C7D5EB;
+}
+
+html.dark .kb-card {
+  background-color: #151F31;
+  border-color: #273754;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .bg-\[\#F4F7FB\] {
+  background-color: #0E1522;
+}
+html.dark .bg-\[\#FFFFFF\],
+html.dark .bg-\[\#FFFFFF\]\/95 {
+  background-color: #151F31;
+}
+html.dark .bg-\[\#EDF2F8\] {
+  background-color: #1C2940;
+}
+html.dark .bg-\[\#E8EFFA\],
+html.dark .bg-\[\#DCE7F7\] {
+  background-color: #223452;
+}
+html.dark .bg-\[\#F5F0E5\] {
+  background-color: #2B2418;
+}
+html.dark .bg-\[\#E7F4F0\] {
+  background-color: #142D26;
+}
+html.dark .bg-\[\#FBECEC\] {
+  background-color: #331B1F;
+}
+
+html.dark .border-\[\#DCE4F0\],
+html.dark .border-\[\#EDF2F8\],
+html.dark .border-\[\#FFFFFF\] {
+  border-color: #273754;
+}
+html.dark .border-\[\#C7D5EB\] {
+  border-color: #364F77;
+}
+html.dark .border-\[\#C0B296\] {
+  border-color: #6B5830;
+}
+html.dark .border-\[\#C2E2D8\] {
+  border-color: #245748;
+}
+html.dark .border-\[\#ECCACA\] {
+  border-color: #663036;
+}
+html.dark .divide-\[\#EDF2F8\] > :not(:last-child) {
+  border-color: #22314B;
+}
+
+html.dark .text-\[\#162235\] {
+  color: #F2F6FC;
+}
+html.dark .text-\[\#526480\] {
+  color: #A3B4CE;
+}
+html.dark .text-\[\#788BAB\] {
+  color: #8FA3C2;
+}
+html.dark .text-\[\#30476B\] {
+  color: #C7D5EB;
+}
+html.dark .text-\[\#6B5830\] {
+  color: #C0B296;
+}
+html.dark .text-\[\#1F6E58\] {
+  color: #64C5A6;
+}
+html.dark .text-\[\#9E3B3B\] {
+  color: #E58C8C;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}

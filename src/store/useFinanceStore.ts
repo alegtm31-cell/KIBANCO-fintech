@@ -103,6 +103,7 @@ interface FinanceState {
   hasCompletedOnboarding: boolean;
   isTutorialOpen: boolean;
   dismissedGuides: Record<string, boolean>;
+  theme: 'light' | 'dark';
 
   // Auth & Mode
   authUser: AuthUserSummary | null;
@@ -141,6 +142,7 @@ interface FinanceState {
   setTutorialOpen: (open: boolean) => void;
   completeOnboarding: () => void;
   toggleSectionGuide: (sectionId: string, dismissed: boolean) => void;
+  setTheme: (theme: 'light' | 'dark') => void;
 
   // Actions — Rates
   setActiveRateMode: (mode: RateMode) => void;
@@ -317,6 +319,7 @@ export const useFinanceStore = create<FinanceState>()(
       hasCompletedOnboarding: false,
       isTutorialOpen: false,
       dismissedGuides: {},
+      theme: 'light',
 
       authUser: null,
       authResolved: !isFirebaseConfigured,
@@ -362,6 +365,7 @@ export const useFinanceStore = create<FinanceState>()(
             [sectionId]: dismissed,
           },
         })),
+      setTheme: (theme) => set({ theme }),
 
       setActiveRateMode: (mode) => {
         const nextRates: RatesSettings = { ...get().rates, activeRateMode: mode };
@@ -1896,6 +1900,7 @@ export const useFinanceStore = create<FinanceState>()(
         paymentMethods: state.paymentMethods,
         hasCompletedOnboarding: state.hasCompletedOnboarding,
         dismissedGuides: state.dismissedGuides,
+        theme: state.theme,
         transactions: state.transactions,
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,

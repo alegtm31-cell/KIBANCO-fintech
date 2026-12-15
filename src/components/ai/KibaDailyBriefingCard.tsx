@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronRight, PawPrint, RefreshCw } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 
 export const KibaDailyBriefingCard: React.FC = () => {
@@ -15,7 +15,12 @@ export const KibaDailyBriefingCard: React.FC = () => {
   return (
     <section className="kb-card rounded-2xl p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-bold text-[#162235]">Resumen del día</h2>
+        <div className="flex items-center gap-2">
+          <PawPrint className="w-3.5 h-3.5 text-[#30476B]" />
+          <h2 className="text-xs font-bold text-[#162235]">
+            Resumen del día · Kiba AI
+          </h2>
+        </div>
         <button
           type="button"
           onClick={() => void ensureDailyBriefing(true)}

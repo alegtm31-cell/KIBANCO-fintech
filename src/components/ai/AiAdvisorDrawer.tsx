@@ -5,9 +5,9 @@ import {
   ClipboardCheck,
   EyeOff,
   Loader2,
-  MessageSquare,
   Mic,
   MicOff,
+  PawPrint,
   RefreshCw,
   Send,
   ShoppingBag,
@@ -261,14 +261,12 @@ export const AiAdvisorDrawer: React.FC = () => {
         <div className="px-4 py-3.5 border-b border-[#DCE4F0] flex items-center justify-between gap-2 bg-[#FFFFFF]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#30476B] flex items-center justify-center text-white shrink-0">
-              <MessageSquare className="w-4 h-4" />
+              <PawPrint className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#162235]">
-                Asistente Financiero
-              </h2>
+              <h2 className="text-sm font-bold text-[#162235]">Kiba AI</h2>
               <p className="text-[11px] text-[#526480] truncate">
-                Simulador, estrategia cambiaria y auditoría
+                Copiloto financiero · simulador y auditoría
               </p>
             </div>
           </div>

@@ -4,7 +4,7 @@ import {
   CalendarRange,
   HelpCircle,
   Home,
-  MessageSquare,
+  PawPrint,
   Plus,
   RefreshCw,
   Wrench,
@@ -124,12 +124,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               <button
                 onClick={() => setKibaOpen(true)}
                 className="h-9 px-2.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center gap-1.5 text-[#30476B] hover:bg-[#DCE7F7] transition-colors"
-                title="Abrir Asistente Financiero"
-                aria-label="Abrir Asistente Financiero"
+                title="Abrir Kiba AI"
+                aria-label="Abrir Kiba AI"
               >
-                <MessageSquare className="w-4 h-4" />
+                <PawPrint className="w-4 h-4" />
                 <span className="text-xs font-semibold hidden sm:inline">
-                  Asistente
+                  Kiba AI
                 </span>
               </button>
             </div>
