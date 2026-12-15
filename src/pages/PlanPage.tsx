@@ -90,14 +90,9 @@ export const PlanPage: React.FC = () => {
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <div className="text-center">
-            <h1 className="text-sm font-extrabold text-[#162235]">
-              {MONTH_NAMES[selectedMonth - 1]} {selectedYear}
-            </h1>
-            <p className="text-[10px] tabular-nums text-[#526480]">
-              {activeQuincenaKey}
-            </p>
-          </div>
+          <h1 className="text-sm font-bold text-[#162235]">
+            {MONTH_NAMES[selectedMonth - 1]} {selectedYear}
+          </h1>
 
           <button
             type="button"
@@ -114,25 +109,24 @@ export const PlanPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedHalf(1)}
-            className={`py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`py-2 rounded-xl text-xs font-semibold transition-all ${
               selectedHalf === 1
-                ? 'bg-[#E8EFFA] text-[#1F6E58] border border-[#C7D5EB] shadow-sm'
+                ? 'bg-[#30476B] text-white'
                 : 'text-[#526480] hover:text-[#162235]'
             }`}
           >
-            1 — 14 <span className="text-[10px] opacity-75">(Q1)</span>
+            1 — 14
           </button>
           <button
             type="button"
             onClick={() => setSelectedHalf(2)}
-            className={`py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`py-2 rounded-xl text-xs font-semibold transition-all ${
               selectedHalf === 2
-                ? 'bg-[#E8EFFA] text-[#1F6E58] border border-[#C7D5EB] shadow-sm'
+                ? 'bg-[#30476B] text-white'
                 : 'text-[#526480] hover:text-[#162235]'
             }`}
           >
-            15 — {daysInSelectedMonth}{' '}
-            <span className="text-[10px] opacity-75">(Q2)</span>
+            15 — {daysInSelectedMonth}
           </button>
         </div>
       </div>
@@ -165,10 +159,7 @@ export const PlanPage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs font-bold text-[#162235]">
-                Configurar Ingresos y Gastos Semanales Base
-              </p>
-              <p className="text-[11px] text-[#526480]">
-                Pasaje, comidas semanales en Bs/USD y ahorro meta mensual
+                Ingresos y gastos semanales
               </p>
             </div>
           </div>

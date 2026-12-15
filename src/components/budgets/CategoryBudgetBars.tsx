@@ -49,16 +49,11 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="w-4 h-4 text-[#30476B]" />
-          <div>
-            <h2 className="text-sm font-bold text-[#162235]">
-              Control por Categoría
-            </h2>
-            <p className="text-xs text-[#526480] tabular-nums">
-              % consumido vs. {win.elapsedPct.toFixed(0)}% del período
-            </p>
-          </div>
+          <h2 className="text-sm font-bold text-[#162235]">Presupuesto</h2>
         </div>
-        <span className="text-[11px] text-[#788BAB]">Toca ✎ para tope</span>
+        <span className="text-[11px] text-[#788BAB] tabular-nums">
+          Día {win.elapsedDays}/{win.totalDays}
+        </span>
       </div>
 
       <div className="divide-y divide-[#EDF2F8]">
@@ -178,17 +173,6 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
                   />
                 )}
               </div>
-
-              {hasBudget && (
-                <div className="flex justify-between text-[11px] text-[#526480] tabular-nums">
-                  <span>{spentPct.toFixed(0)}% consumido</span>
-                  <span>
-                    {limitUsd - spentUsd >= 0
-                      ? `Quedan ${formatCurrency(limitUsd - spentUsd, 'USD')}`
-                      : `Exceso ${formatCurrency(spentUsd - limitUsd, 'USD')}`}
-                  </span>
-                </div>
-              )}
             </div>
           );
         })}

@@ -32,11 +32,6 @@ export const MonthlyPulseCard: React.FC = () => {
     <section className="space-y-4">
       {/* Monthly Income vs Expense */}
       <div className="kb-card rounded-2xl p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#162235]">Resumen del Mes</h2>
-          <span className="text-xs text-[#788BAB]">Equivalente USD</span>
-        </div>
-
         <div className="grid grid-cols-2 gap-4">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-[#526480]">

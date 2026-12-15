@@ -55,14 +55,11 @@ export const NetWorthCard: React.FC = () => {
     <section className="kb-card rounded-2xl p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-medium text-[#526480]">
-            Patrimonio consolidado
-          </p>
+          <p className="text-xs font-medium text-[#526480]">Patrimonio</p>
           <p className="text-2xl font-bold tabular-nums text-[#162235] mt-0.5 tracking-tight">
             {formatCurrency(displayedTotal, rates.activeDisplayCurrency)}
           </p>
-          <div className="flex flex-wrap items-center gap-2 mt-1.5">
-            {/* Percentage Semantic Badge */}
+          <div className="flex items-center gap-2 mt-1.5">
             <span
               className={`inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md border ${
                 netDeltaUsd >= 0
@@ -76,14 +73,8 @@ export const NetWorthCard: React.FC = () => {
                 <TrendingDown className="w-3 h-3" />
               )}
               {netDeltaUsd >= 0 ? '+' : ''}
-              {variationPct.toFixed(1)}% mes
+              {variationPct.toFixed(1)}%
             </span>
-
-            {devaluationLossUsd > 0.5 && (
-              <span className="text-[11px] font-medium tabular-nums px-2 py-0.5 rounded-md bg-[#F5F0E5] text-[#6B5830] border border-[#C0B296]">
-                Bs -{formatCurrency(devaluationLossUsd, 'USD')} deval.
-              </span>
-            )}
           </div>
         </div>
 

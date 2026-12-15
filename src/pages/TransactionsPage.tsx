@@ -193,10 +193,10 @@ export const TransactionsPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setSmsModalOpen(true)}
-            className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[11px] font-bold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
+            className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[11px] font-semibold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
           >
             <MessageSquareText className="w-3.5 h-3.5" />
-            SMS / PM
+            SMS
           </button>
 
           <div className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl p-0.5">
@@ -247,7 +247,7 @@ export const TransactionsPage: React.FC = () => {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar comercio, nota, referencia o categoría..."
+          placeholder="Buscar movimiento..."
           className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] pl-9 pr-9 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
         />
         {query && (
@@ -267,7 +267,7 @@ export const TransactionsPage: React.FC = () => {
           onChange={(e) => setAccountFilter(e.target.value)}
           className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
         >
-          <option value="ALL">Cuentas: Todas</option>
+          <option value="ALL">Cuenta</option>
           {accounts.map((acc) => (
             <option key={acc.id} value={acc.id}>
               {acc.name}
@@ -280,7 +280,7 @@ export const TransactionsPage: React.FC = () => {
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
         >
-          <option value="ALL">Categoría: Todas</option>
+          <option value="ALL">Categoría</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
               {cat.name}
@@ -295,7 +295,7 @@ export const TransactionsPage: React.FC = () => {
           }
           className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
         >
-          <option value="ALL">Moneda: Todas</option>
+          <option value="ALL">Moneda</option>
           <option value="VES">Bs (VES)</option>
           <option value="USD">USD</option>
           <option value="USDT">USDT</option>

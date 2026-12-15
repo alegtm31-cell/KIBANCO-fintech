@@ -141,7 +141,6 @@ export const ToolsPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-base font-bold text-[#162235]">Herramientas</h1>
-        <span className="text-[11px] text-[#526480]">Suite Financiera VE</span>
       </div>
 
       <SectionGuideBanner
@@ -294,7 +293,7 @@ export const ToolsPage: React.FC = () => {
                 )}
               </div>
               <p className="text-[11px] text-[#526480]">
-                Agrega bancos (BDV, Mercantil, Banesco, BNC), wallets y cuadra saldos
+                Bancos, wallets y saldos
               </p>
             </div>
           </div>
@@ -315,7 +314,7 @@ export const ToolsPage: React.FC = () => {
                 Categorías y Tipos de Pago
               </p>
               <p className="text-[11px] text-[#526480]">
-                Edita categorías, subcategorías y formas de pago ({categories.length} cat.)
+                {categories.length} categorías editables
               </p>
             </div>
           </div>
@@ -333,10 +332,10 @@ export const ToolsPage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs font-bold text-[#162235]">
-                Conectar Binance y Cashea (Auto-Sync)
+                Binance y Cashea
               </p>
               <p className="text-[11px] text-[#526480]">
-                Sincroniza saldo USDT en Binance (solo lectura) y correos Gmail
+                Sincronización solo lectura
               </p>
             </div>
           </div>
@@ -362,7 +361,7 @@ export const ToolsPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-[11px] text-[#526480]">
-                Línea aprobada, calculadora en caja y adelanto de cuotas
+                Cupo, excedente y cuotas
               </p>
             </div>
           </div>
@@ -388,7 +387,7 @@ export const ToolsPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-[11px] text-[#526480]">
-                Compara Bs vs Divisas, tasa implícita y ahorro real
+                Bs vs Divisas
               </p>
             </div>
           </div>
@@ -432,51 +431,39 @@ export const ToolsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Exportación Total (100% Libre — CSV & JSON Backup/Restore) */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
-        <div>
-          <h2 className="text-sm font-bold text-[#162235]">
-            Exportación y Respaldo Libre (100% Tuyo)
-          </h2>
-          <p className="text-[11px] text-[#526480]">
-            Descarga tus datos para Excel o guarda/restaura tu base completa
-          </p>
-        </div>
+      {/* Exportación y Respaldo (Compact 3-button row) */}
+      <section className="kb-card rounded-2xl p-4 space-y-3">
+        <h2 className="text-sm font-bold text-[#162235]">
+          Exportar y respaldar
+        </h2>
 
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={handleCsvDownload}
-            className="w-full py-2.5 px-3.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#788BAB] text-xs font-bold text-[#1F6E58] flex items-center justify-between transition-colors"
+            className="py-2.5 px-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#788BAB] text-xs font-semibold text-[#1F6E58] flex items-center justify-center gap-1.5 transition-colors"
           >
-            <span className="flex items-center gap-2">
-              <Download className="w-4 h-4" />
-              Descargar Movimientos (.CSV para Excel)
-            </span>
-            <span className="text-[10px] tabular-nums text-[#526480]">
-              {transactions.length} filas
-            </span>
+            <Download className="w-3.5 h-3.5" />
+            CSV
           </button>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleJsonBackupDownload}
-              className="py-2.5 px-3 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#788BAB] text-xs font-bold text-[#30476B] flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <FileJson className="w-4 h-4" />
-              Respaldar (.JSON)
-            </button>
+          <button
+            type="button"
+            onClick={handleJsonBackupDownload}
+            className="py-2.5 px-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#788BAB] text-xs font-semibold text-[#30476B] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <FileJson className="w-3.5 h-3.5" />
+            Respaldar
+          </button>
 
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="py-2.5 px-3 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#C0B296] text-xs font-bold text-[#6B5830] flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <DatabaseBackup className="w-4 h-4" />
-              Restaurar (.JSON)
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="py-2.5 px-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#C0B296] text-xs font-semibold text-[#6B5830] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <DatabaseBackup className="w-3.5 h-3.5" />
+            Restaurar
+          </button>
 
           <input
             ref={fileInputRef}
