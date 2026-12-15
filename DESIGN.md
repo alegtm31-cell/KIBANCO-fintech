@@ -34,5 +34,7 @@ Interfaz en modo **Operate** (impeccable): sobria, escaneable, sin ruido visual 
 - **Advertencia / Ritmo acelerado / Brecha / Devaluación (`+X%`):** texto `#6B5830` sobre `#F5F0E5` (borde `#C0B296`).
 - **Crítico / Excedido / Egreso (`-X%` / `>100%`):** texto `#9E3B3B` sobre `#FBECEC` (borde `#ECCACA`).
 
-### 4. Tipografía y Números
-- **Familia única:** `Inter` / sistema sans-serif con `font-variant-numeric: tabular-nums` (`.tabular-nums`) para cifras monetarias y porcentajes. Sin monospace decorativo.
+### 4. Tipografía (Tríada Apple + Fallbacks Multiplataforma)
+- **Base UI (`--font-sans`):** **SF Pro** (`-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif`) para cuerpo, etiquetas, botones y navegación.
+- **Títulos y Marca (`--font-serif`):** **New York** (`"New York", ui-serif, "Newsreader", Georgia, serif`) para el logotipo **Kibanco** y encabezados `h1` / `h2` con autoridad editorial.
+- **Cifras, Tasas y Porcentajes (`--font-mono` / `.tabular-nums`):** **SF Mono** (`"SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace`) con `font-variant-numeric: tabular-nums` para alinear montos, tasas BCV/USDT y porcentajes con precisión.

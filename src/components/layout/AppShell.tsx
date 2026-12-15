@@ -74,7 +74,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   K
                 </span>
               </div>
-              <span className="font-bold text-base tracking-tight text-[#162235]">
+              <span className="font-serif font-bold text-lg tracking-tight text-[#162235]">
                 Kibanco
               </span>
             </button>
