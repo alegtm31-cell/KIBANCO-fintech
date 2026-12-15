@@ -17,11 +17,11 @@ export const SectionGuideBanner: React.FC<SectionGuideBannerProps> = ({
 
   if (!open) {
     return (
-      <div className="flex justify-end -mb-2">
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#788BAB] hover:text-[#30476B] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#DCE4F0] text-xs font-semibold text-[#526480] hover:text-[#30476B] hover:border-[#788BAB] transition-colors"
         >
           <HelpCircle className="w-3.5 h-3.5" />
           Guía
