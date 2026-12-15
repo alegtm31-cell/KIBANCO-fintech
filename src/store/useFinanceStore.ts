@@ -1559,24 +1559,13 @@ export const useFinanceStore = create<FinanceState>()(
             accounts: data.accounts.length ? data.accounts : state.accounts,
             categories: data.categories.length ? data.categories : state.categories,
             transactions: data.transactions,
-            casheaPurchases: data.casheaPurchases.length
-              ? data.casheaPurchases
-              : state.casheaPurchases,
-            savingsGoals: data.savingsGoals.length
-              ? data.savingsGoals
-              : state.savingsGoals,
-            budgets:
-              Object.keys(data.budgets).length > 0
-                ? data.budgets
-                : state.budgets,
-            dailyBriefing: data.dailyBriefing ?? state.dailyBriefing,
-            debts: data.debts.length ? data.debts : state.debts,
-            shoppingLists: data.shoppingLists.length
-              ? data.shoppingLists
-              : state.shoppingLists,
-            recurringPayments: data.recurringPayments.length
-              ? data.recurringPayments
-              : state.recurringPayments,
+            casheaPurchases: data.casheaPurchases,
+            savingsGoals: data.savingsGoals,
+            budgets: data.budgets,
+            dailyBriefing: data.dailyBriefing,
+            debts: data.debts,
+            shoppingLists: data.shoppingLists,
+            recurringPayments: data.recurringPayments,
           }));
         }
         bankInboxUnsub = subscribeBankInbox(user.uid, (messages) => {
