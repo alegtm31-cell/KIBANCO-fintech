@@ -26,9 +26,11 @@ import type {
   Account,
   BankInboxMessage,
   CasheaProfile,
+  CasheaPurchase,
   Category,
   FinancialProfile,
   RatesSettings,
+  SavingsGoal,
   Transaction,
 } from '../types/finance';
 import {
@@ -139,6 +141,8 @@ export async function loadUserFirestoreData(uid: string) {
     accountsSnap,
     categoriesSnap,
     txSnap,
+    casheaPurchasesSnap,
+    savingsGoalsSnap,
   ] = await Promise.all([
     getDoc(doc(db, 'users', uid, 'settings', 'rates')),
     getDoc(doc(db, 'users', uid, 'settings', 'financial_profile')),
@@ -146,6 +150,8 @@ export async function loadUserFirestoreData(uid: string) {
     getDocs(collection(db, 'users', uid, 'accounts')),
     getDocs(collection(db, 'users', uid, 'categories')),
     getDocs(collection(db, 'users', uid, 'transactions')),
+    getDocs(collection(db, 'users', uid, 'cashea_purchases')),
+    getDocs(collection(db, 'users', uid, 'savings_goals')),
   ]);
 
   return {
@@ -161,6 +167,10 @@ export async function loadUserFirestoreData(uid: string) {
     transactions: txSnap.docs
       .map((d) => d.data() as Transaction)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    casheaPurchases: casheaPurchasesSnap.docs.map(
+      (d) => d.data() as CasheaPurchase
+    ),
+    savingsGoals: savingsGoalsSnap.docs.map((d) => d.data() as SavingsGoal),
   };
 }
 
@@ -206,6 +216,21 @@ export async function persistAccount(uid: string, account: Account) {
 export async function persistTransaction(uid: string, tx: Transaction) {
   if (!db) return;
   await setDoc(doc(db, 'users', uid, 'transactions', tx.id), tx);
+}
+
+export async function persistCasheaPurchase(
+  uid: string,
+  purchase: CasheaPurchase
+) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'cashea_purchases', purchase.id), purchase);
+}
+
+export async function persistSavingsGoal(uid: string, goal: SavingsGoal) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'savings_goals', goal.id), goal, {
+    merge: true,
+  });
 }
 
 export async function markBankInboxProcessed(uid: string, msgId: string) {

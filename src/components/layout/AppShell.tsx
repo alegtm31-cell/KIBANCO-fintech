@@ -14,6 +14,7 @@ import { formatRate } from '../../utils/currency';
 import { RatesOverrideModal } from './RatesOverrideModal';
 import { KibaQuickDrawer } from '../ai/KibaQuickDrawer';
 import { QuickAddSheet } from '../transactions/QuickAddSheet';
+import { SmsParserModal } from '../transactions/SmsParserModal';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -186,6 +187,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         <RatesOverrideModal />
         <KibaQuickDrawer />
         <QuickAddSheet />
+        <SmsParserModal />
       </div>
     </div>
   );

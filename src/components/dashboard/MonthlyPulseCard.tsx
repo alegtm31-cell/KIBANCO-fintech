@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   ChevronRight,
   ReceiptText,
@@ -96,6 +97,7 @@ export const MonthlyPulseCard: React.FC = () => {
               const account = accounts.find((a) => a.id === tx.accountId);
               const category = categories.find((c) => c.id === tx.categoryId);
               const isIncome = tx.type === 'income';
+              const isTransfer = tx.type === 'transfer';
 
               return (
                 <li
@@ -105,12 +107,16 @@ export const MonthlyPulseCard: React.FC = () => {
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border border-[#1F2937] ${
-                        isIncome
-                          ? 'bg-[#34D399]/10 text-[#34D399]'
-                          : 'bg-[#F87171]/10 text-[#F87171]'
+                        isTransfer
+                          ? 'bg-[#38BDF8]/10 text-[#38BDF8]'
+                          : isIncome
+                            ? 'bg-[#34D399]/10 text-[#34D399]'
+                            : 'bg-[#F87171]/10 text-[#F87171]'
                       }`}
                     >
-                      {isIncome ? (
+                      {isTransfer ? (
+                        <ArrowLeftRight className="w-4 h-4" />
+                      ) : isIncome ? (
                         <ArrowDownLeft className="w-4 h-4" />
                       ) : (
                         <ArrowUpRight className="w-4 h-4" />
@@ -127,6 +133,11 @@ export const MonthlyPulseCard: React.FC = () => {
                             BNC
                           </span>
                         )}
+                        {tx.source === 'sms_parser' && (
+                          <span className="ml-1.5 text-[10px] text-[#38BDF8]">
+                            SMS
+                          </span>
+                        )}
                         {tx.source === 'cashea' && (
                           <span className="ml-1.5 text-[10px] text-[#FBBF24]">
                             Cashea
@@ -139,10 +150,14 @@ export const MonthlyPulseCard: React.FC = () => {
                   <div className="text-right shrink-0">
                     <p
                       className={`text-xs font-bold font-mono ${
-                        isIncome ? 'text-[#34D399]' : 'text-[#F87171]'
+                        isTransfer
+                          ? 'text-[#38BDF8]'
+                          : isIncome
+                            ? 'text-[#34D399]'
+                            : 'text-[#F87171]'
                       }`}
                     >
-                      {isIncome ? '+' : '-'}
+                      {isTransfer ? '⇄ ' : isIncome ? '+' : '-'}
                       {formatCurrency(tx.amountOriginal, tx.currencyOriginal)}
                     </p>
                     {tx.currencyOriginal !== 'USD' && (

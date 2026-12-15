@@ -55,7 +55,7 @@ src/
 │   ├── dashboard/     # Safe-to-Spend, resumen patrimonial, carrusel de cuentas
 │   ├── layout/        # AppShell Deep Midnight, Header y Dock Bar de 5 espacios
 │   ├── tools/         # Cashea, arbitraje, cuentas BNC y utilidades
-│   └── transactions/  # Movimientos, Bottom Sheet rápido, parser SMS
+│   └── transactions/  # Movimientos (Lista/Calendario), Bottom Sheet 4 modos (Egreso/Ingreso/Cambio/Cashea) y Parser SMS VE
 ├── pages/
 │   └── tools/         # Subpáginas de herramientas (Cuentas, Cashea, etc.)
 ├── services/          # firebase.ts, ratesService.ts, aiService.ts, exportService.ts

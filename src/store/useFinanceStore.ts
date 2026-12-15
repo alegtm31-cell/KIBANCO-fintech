@@ -36,15 +36,18 @@ import {
   loadUserFirestoreData,
   markBankInboxProcessed,
   persistAccount,
+  persistCasheaPurchase,
   persistFinancialProfile,
   persistRates,
+  persistSavingsGoal,
   persistTransaction,
   seedNewUserIfNeeded,
   signInWithGoogle,
   signOutUser,
   subscribeBankInbox,
 } from '../services/firebase';
-import { convertToUsd } from '../utils/currency';
+import { calculateCasheaSummary, simulateCasheaPurchase } from '../utils/casheaCalculator';
+import { convertToUsd, convertUsdToVes, formatCurrency, formatRate } from '../utils/currency';
 import { getQuincenaKey } from '../utils/quincena';
 
 interface AuthUserSummary {
@@ -61,6 +64,7 @@ interface FinanceState {
   selectedAccountId: string | null;
   isKibaOpen: boolean;
   isQuickAddOpen: boolean;
+  isSmsModalOpen: boolean;
   isRatesModalOpen: boolean;
   isLoadingRates: boolean;
   ratesSource: 'dolarapi' | 'manual' | 'fallback';
@@ -88,6 +92,7 @@ interface FinanceState {
   closeSubView: () => void;
   setKibaOpen: (open: boolean) => void;
   setQuickAddOpen: (open: boolean) => void;
+  setSmsModalOpen: (open: boolean) => void;
   setRatesModalOpen: (open: boolean) => void;
 
   // Actions — Rates
@@ -109,13 +114,34 @@ interface FinanceState {
   // Actions — Goals toggle (for live Safe-to-Spend preview)
   toggleGoalInSafeToSpend: (goalId: string) => void;
 
-  // Actions — Accounts & 1-Click BNC Reconciliation
+  // Actions — Accounts, Movements, Transfers, Cashea & 1-Click BNC Reconciliation
   reconcileAccountBalance: (accountId: string, realBalance: number, note?: string) => void;
   addQuickTransaction: (payload: {
     type: 'income' | 'expense';
     amountOriginal: number;
     currencyOriginal: Account['currency'];
     accountId: string;
+    categoryId: string | null;
+    subcategoryId?: string | null;
+    goalId?: string | null;
+    goalAction?: 'contribute' | 'execute';
+    source?: Transaction['source'];
+    date?: string;
+    note: string;
+  }) => void;
+  addMulticurrencyTransfer: (payload: {
+    fromAccountId: string;
+    toAccountId: string;
+    amountFrom: number;
+    exchangeRate: number;
+    note: string;
+  }) => void;
+  addCasheaPurchase: (payload: {
+    merchant: string;
+    totalAmountUsd: number;
+    downPaymentPct: number;
+    installmentsCount: 3 | 6 | 9 | 12;
+    paymentAccountId: string;
     categoryId: string | null;
     note: string;
   }) => void;
@@ -146,6 +172,7 @@ export const useFinanceStore = create<FinanceState>()(
       selectedAccountId: null,
       isKibaOpen: false,
       isQuickAddOpen: false,
+      isSmsModalOpen: false,
       isRatesModalOpen: false,
       isLoadingRates: false,
       ratesSource: 'fallback',
@@ -171,6 +198,7 @@ export const useFinanceStore = create<FinanceState>()(
       closeSubView: () => set({ subView: 'none', selectedAccountId: null }),
       setKibaOpen: (open) => set({ isKibaOpen: open }),
       setQuickAddOpen: (open) => set({ isQuickAddOpen: open }),
+      setSmsModalOpen: (open) => set({ isSmsModalOpen: open }),
       setRatesModalOpen: (open) => set({ isRatesModalOpen: open }),
 
       setActiveRateMode: (mode) => {
@@ -356,10 +384,24 @@ export const useFinanceStore = create<FinanceState>()(
           state.rates,
           acc.rateType
         );
+
+        let nativeDeltaAbs = payload.amountOriginal;
+        if (payload.currencyOriginal !== acc.currency) {
+          if (acc.currency === 'VES') {
+            nativeDeltaAbs = convertUsdToVes(usdEq, state.rates, acc.rateType);
+          } else if (acc.currency === 'EUR') {
+            const eurToUsd =
+              state.rates.bcvUsd > 0 && state.rates.eurBcv > 0
+                ? state.rates.eurBcv / state.rates.bcvUsd
+                : 1.08;
+            nativeDeltaAbs = usdEq / eurToUsd;
+          } else {
+            nativeDeltaAbs = usdEq;
+          }
+        }
+
         const signedDelta =
-          payload.type === 'income'
-            ? payload.amountOriginal
-            : -payload.amountOriginal;
+          payload.type === 'income' ? nativeDeltaAbs : -nativeDeltaAbs;
         const nextBalance = Math.max(0, Number((acc.balance + signedDelta).toFixed(2)));
         const nextCostBasis =
           acc.currency === 'VES'
@@ -376,11 +418,13 @@ export const useFinanceStore = create<FinanceState>()(
           costBasisUsd: Number(nextCostBasis.toFixed(2)),
         };
 
-        const now = new Date();
+        const txDate = payload.date ? new Date(payload.date) : new Date();
+        const safeDate = Number.isNaN(txDate.getTime()) ? new Date() : txDate;
+
         const newTx: Transaction = {
           id: `tx-${Date.now()}`,
           type: payload.type,
-          amountOriginal: payload.amountOriginal,
+          amountOriginal: Number(payload.amountOriginal.toFixed(2)),
           currencyOriginal: payload.currencyOriginal,
           ratesSnapshot: {
             bcv: state.rates.bcvUsd,
@@ -391,24 +435,318 @@ export const useFinanceStore = create<FinanceState>()(
           accountId: acc.id,
           toAccountId: null,
           categoryId: payload.categoryId,
-          subcategoryId: null,
-          goalId: null,
-          note: payload.note || (payload.type === 'income' ? 'Ingreso rápido' : 'Gasto rápido'),
-          source: 'manual',
-          date: now.toISOString(),
-          quincenaKey: getQuincenaKey(now),
+          subcategoryId: payload.subcategoryId ?? null,
+          goalId: payload.goalId ?? null,
+          note:
+            payload.note.trim() ||
+            (payload.type === 'income' ? 'Ingreso registrado' : 'Gasto registrado'),
+          source: payload.source ?? 'manual',
+          date: safeDate.toISOString(),
+          quincenaKey: getQuincenaKey(safeDate),
         };
+
+        let updatedGoal: SavingsGoal | null = null;
+        let nextGoals = state.savingsGoals;
+        if (payload.goalId) {
+          const targetGoal = state.savingsGoals.find((g) => g.id === payload.goalId);
+          if (targetGoal) {
+            const action = payload.goalAction ?? 'contribute';
+            if (action === 'contribute') {
+              const nextSaved = Number((targetGoal.savedAmountUsd + usdEq).toFixed(2));
+              updatedGoal = {
+                ...targetGoal,
+                savedAmountUsd: nextSaved,
+                status:
+                  nextSaved >= targetGoal.targetAmountUsd
+                    ? 'completed'
+                    : targetGoal.status,
+              };
+            } else {
+              updatedGoal = {
+                ...targetGoal,
+                status:
+                  usdEq >= targetGoal.targetAmountUsd - targetGoal.savedAmountUsd
+                    ? 'completed'
+                    : targetGoal.status,
+              };
+            }
+            nextGoals = state.savingsGoals.map((g) =>
+              g.id === targetGoal.id && updatedGoal ? updatedGoal : g
+            );
+          }
+        }
 
         set({
           accounts: state.accounts.map((a) => (a.id === acc.id ? updatedAccount : a)),
-          transactions: [newTx, ...state.transactions],
+          transactions: [newTx, ...state.transactions].sort(
+            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+          ),
+          savingsGoals: nextGoals,
           isQuickAddOpen: false,
+          isSmsModalOpen: false,
         });
 
         const uid = state.authUser?.uid;
         if (uid) {
           void persistAccount(uid, updatedAccount);
           void persistTransaction(uid, newTx);
+          if (updatedGoal) void persistSavingsGoal(uid, updatedGoal);
+        }
+      },
+
+      addMulticurrencyTransfer: (payload) => {
+        const state = get();
+        const fromAcc = state.accounts.find((a) => a.id === payload.fromAccountId);
+        const toAcc = state.accounts.find((a) => a.id === payload.toAccountId);
+        if (
+          !fromAcc ||
+          !toAcc ||
+          fromAcc.id === toAcc.id ||
+          payload.amountFrom <= 0
+        ) {
+          return;
+        }
+
+        const safeRate =
+          payload.exchangeRate > 0
+            ? payload.exchangeRate
+            : state.rates.parallelUsdt;
+
+        let amountTo = payload.amountFrom;
+        let usdEq = convertToUsd(
+          payload.amountFrom,
+          fromAcc.currency,
+          state.rates,
+          fromAcc.rateType
+        );
+
+        if (fromAcc.currency !== toAcc.currency) {
+          if (fromAcc.currency !== 'VES' && toAcc.currency === 'VES') {
+            // Divisa -> Bolívares (exchangeRate = Bs por 1 Divisa)
+            amountTo = Number((payload.amountFrom * safeRate).toFixed(2));
+          } else if (fromAcc.currency === 'VES' && toAcc.currency !== 'VES') {
+            // Bolívares -> Divisa (exchangeRate = Bs por 1 Divisa)
+            amountTo = Number((payload.amountFrom / safeRate).toFixed(2));
+            usdEq = convertToUsd(amountTo, toAcc.currency, state.rates, toAcc.rateType);
+          } else {
+            // Divisa -> otra Divisa (ej. EUR -> USD)
+            amountTo = Number((payload.amountFrom * safeRate).toFixed(2));
+          }
+        }
+
+        const nextFromBalance = Math.max(
+          0,
+          Number((fromAcc.balance - payload.amountFrom).toFixed(2))
+        );
+        const nextFromCostBasis =
+          fromAcc.currency === 'VES'
+            ? fromAcc.balance > 0
+              ? fromAcc.costBasisUsd * (nextFromBalance / fromAcc.balance)
+              : 0
+            : convertToUsd(
+                nextFromBalance,
+                fromAcc.currency,
+                state.rates,
+                fromAcc.rateType
+              );
+
+        const nextToBalance = Number((toAcc.balance + amountTo).toFixed(2));
+        const nextToCostBasis =
+          toAcc.currency === 'VES'
+            ? toAcc.costBasisUsd + usdEq
+            : convertToUsd(nextToBalance, toAcc.currency, state.rates, toAcc.rateType);
+
+        const updatedFrom: Account = {
+          ...fromAcc,
+          balance: nextFromBalance,
+          costBasisUsd: Number(nextFromCostBasis.toFixed(2)),
+        };
+        const updatedTo: Account = {
+          ...toAcc,
+          balance: nextToBalance,
+          costBasisUsd: Number(nextToCostBasis.toFixed(2)),
+        };
+
+        const now = new Date();
+        const autoSummary =
+          fromAcc.currency === toAcc.currency
+            ? `Transferencia ${fromAcc.name} → ${toAcc.name}`
+            : `Cambio ${fromAcc.name} → ${toAcc.name} (+${formatCurrency(amountTo, toAcc.currency)} @ ${formatRate(safeRate)})`;
+
+        const transferTx: Transaction = {
+          id: `tx-trf-${Date.now()}`,
+          type: 'transfer',
+          amountOriginal: Number(payload.amountFrom.toFixed(2)),
+          currencyOriginal: fromAcc.currency,
+          ratesSnapshot: {
+            bcv: state.rates.bcvUsd,
+            parallel: state.rates.parallelUsdt,
+            eur: state.rates.eurBcv,
+          },
+          amountUsdEquivalent: Number(usdEq.toFixed(2)),
+          accountId: fromAcc.id,
+          toAccountId: toAcc.id,
+          categoryId: null,
+          subcategoryId: null,
+          goalId: null,
+          note: payload.note.trim() ? `${payload.note.trim()} · ${autoSummary}` : autoSummary,
+          source: 'manual',
+          date: now.toISOString(),
+          quincenaKey: getQuincenaKey(now),
+        };
+
+        set({
+          accounts: state.accounts.map((a) => {
+            if (a.id === updatedFrom.id) return updatedFrom;
+            if (a.id === updatedTo.id) return updatedTo;
+            return a;
+          }),
+          transactions: [transferTx, ...state.transactions],
+          isQuickAddOpen: false,
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void persistAccount(uid, updatedFrom);
+          void persistAccount(uid, updatedTo);
+          void persistTransaction(uid, transferTx);
+        }
+      },
+
+      addCasheaPurchase: (payload) => {
+        const state = get();
+        const payAcc = state.accounts.find((a) => a.id === payload.paymentAccountId);
+        if (!payAcc || payload.totalAmountUsd <= 0 || !payload.merchant.trim()) {
+          return;
+        }
+
+        const now = new Date();
+        const currentQ = getQuincenaKey(now);
+        const summary = calculateCasheaSummary(
+          state.casheaProfile,
+          state.casheaPurchases,
+          currentQ,
+          now
+        );
+        const sim = simulateCasheaPurchase(
+          payload.totalAmountUsd,
+          payload.downPaymentPct,
+          payload.installmentsCount,
+          summary.availableUsd
+        );
+
+        const downPaymentUsd = Number(sim.totalCashTodayUsd.toFixed(2));
+        const financedUsd = Number(sim.actualFinancedUsd.toFixed(2));
+
+        // Build 14-day installments with automatic quincenaKey
+        const baseInstallment =
+          payload.installmentsCount > 0
+            ? Math.floor((financedUsd / payload.installmentsCount) * 100) / 100
+            : 0;
+
+        const installments = Array.from(
+          { length: payload.installmentsCount },
+          (_, idx) => {
+            const num = idx + 1;
+            const dueDate = new Date(now.getTime() + num * 14 * 86400000);
+            const isLast = num === payload.installmentsCount;
+            const amountUsd = isLast
+              ? Number(
+                  (
+                    financedUsd -
+                    baseInstallment * (payload.installmentsCount - 1)
+                  ).toFixed(2)
+                )
+              : Number(baseInstallment.toFixed(2));
+
+            return {
+              number: num,
+              dueDate: dueDate.toISOString(),
+              amountUsd: Math.max(0, amountUsd),
+              status: 'pending' as const,
+              quincenaKey: getQuincenaKey(dueDate),
+            };
+          }
+        ).filter((inst) => inst.amountUsd > 0);
+
+        const newPurchase: CasheaPurchase = {
+          id: `cashea-${Date.now()}`,
+          merchant: payload.merchant.trim(),
+          totalAmountUsd: Number(payload.totalAmountUsd.toFixed(2)),
+          downPaymentUsd,
+          financedAmountUsd: financedUsd,
+          installmentsCount: payload.installmentsCount,
+          purchaseDate: now.toISOString(),
+          installments,
+        };
+
+        // Debit ONLY the down payment today from selected account (at BCV if VES)
+        let debitNative = downPaymentUsd;
+        if (payAcc.currency === 'VES') {
+          debitNative = Number((downPaymentUsd * state.rates.bcvUsd).toFixed(2));
+        } else if (payAcc.currency === 'EUR') {
+          const eurToUsd =
+            state.rates.bcvUsd > 0 && state.rates.eurBcv > 0
+              ? state.rates.eurBcv / state.rates.bcvUsd
+              : 1.08;
+          debitNative = Number((downPaymentUsd / eurToUsd).toFixed(2));
+        }
+
+        const nextBalance = Math.max(
+          0,
+          Number((payAcc.balance - debitNative).toFixed(2))
+        );
+        const nextCostBasis =
+          payAcc.currency === 'VES'
+            ? payAcc.balance > 0
+              ? payAcc.costBasisUsd * (nextBalance / payAcc.balance)
+              : 0
+            : convertToUsd(nextBalance, payAcc.currency, state.rates, payAcc.rateType);
+
+        const updatedAccount: Account = {
+          ...payAcc,
+          balance: nextBalance,
+          costBasisUsd: Number(nextCostBasis.toFixed(2)),
+        };
+
+        const downPaymentTx: Transaction = {
+          id: `tx-cashea-${Date.now()}`,
+          type: 'expense',
+          amountOriginal: debitNative,
+          currencyOriginal: payAcc.currency,
+          ratesSnapshot: {
+            bcv: state.rates.bcvUsd,
+            parallel: state.rates.parallelUsdt,
+            eur: state.rates.eurBcv,
+          },
+          amountUsdEquivalent: downPaymentUsd,
+          accountId: payAcc.id,
+          toAccountId: null,
+          categoryId: payload.categoryId ?? 'cat-cashea',
+          subcategoryId: 'sub-cashea-inicial',
+          goalId: null,
+          note: payload.note.trim()
+            ? `Inicial Cashea · ${payload.merchant.trim()} (${payload.note.trim()})`
+            : `Inicial Cashea · ${payload.merchant.trim()} (${payload.installmentsCount} cuotas)`,
+          source: 'cashea',
+          date: now.toISOString(),
+          quincenaKey: currentQ,
+        };
+
+        set({
+          accounts: state.accounts.map((a) =>
+            a.id === updatedAccount.id ? updatedAccount : a
+          ),
+          casheaPurchases: [newPurchase, ...state.casheaPurchases],
+          transactions: [downPaymentTx, ...state.transactions],
+          isQuickAddOpen: false,
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void persistAccount(uid, updatedAccount);
+          void persistCasheaPurchase(uid, newPurchase);
+          void persistTransaction(uid, downPaymentTx);
         }
       },
 
@@ -538,6 +876,12 @@ export const useFinanceStore = create<FinanceState>()(
             accounts: data.accounts.length ? data.accounts : state.accounts,
             categories: data.categories.length ? data.categories : state.categories,
             transactions: data.transactions,
+            casheaPurchases: data.casheaPurchases.length
+              ? data.casheaPurchases
+              : state.casheaPurchases,
+            savingsGoals: data.savingsGoals.length
+              ? data.savingsGoals
+              : state.savingsGoals,
           }));
         }
         bankInboxUnsub = subscribeBankInbox(user.uid, (messages) => {
