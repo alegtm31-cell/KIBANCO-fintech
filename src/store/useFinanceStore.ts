@@ -392,8 +392,11 @@ export const useFinanceStore = create<FinanceState>()(
       syncBinanceNow: async () => {
         const state = get();
         const cfg = state.binanceConfig;
+        const effectiveProxy =
+          cfg.proxyUrl.trim() ||
+          ((import.meta.env.VITE_BINANCE_PROXY_URL as string | undefined) ?? '');
         const result = await fetchBinanceReadOnlyBalances({
-          proxyUrl: cfg.proxyUrl,
+          proxyUrl: effectiveProxy,
           apiKey: cfg.apiKey,
           apiSecret: cfg.apiSecret,
         });

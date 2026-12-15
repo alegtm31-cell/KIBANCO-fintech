@@ -35,6 +35,10 @@ export const IntegrationsPage: React.FC = () => {
 
   const [tab, setTab] = useState<'binance' | 'gmail'>('binance');
   const [showSecret, setShowSecret] = useState(false);
+  const [showAdvancedProxy, setShowAdvancedProxy] = useState(false);
+  const defaultEnvProxy =
+    (import.meta.env.VITE_BINANCE_PROXY_URL as string | undefined) ?? '';
+  const hasDefaultProxy = Boolean(defaultEnvProxy.trim());
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<BinanceSyncResult | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -239,21 +243,45 @@ export const IntegrationsPage: React.FC = () => {
               </select>
             </div>
 
-            <div>
-              <label className="text-xs font-medium text-[#526480] block mb-1">
-                URL de tu Cloudflare Worker (proxy de firma)
-              </label>
-              <input
-                type="url"
-                required
-                value={binanceConfig.proxyUrl}
-                onChange={(e) =>
-                  updateBinanceConfig({ proxyUrl: e.target.value })
-                }
-                placeholder="https://kibanco-binance.tu-usuario.workers.dev"
-                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235] placeholder:text-[#788BAB]"
-              />
-            </div>
+            {(!hasDefaultProxy || showAdvancedProxy) ? (
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-medium text-[#526480]">
+                    URL del Cloudflare Worker (proxy)
+                  </label>
+                  {hasDefaultProxy && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAdvancedProxy(false)}
+                      className="text-[11px] text-[#30476B] hover:underline"
+                    >
+                      Ocultar
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="url"
+                  required={!hasDefaultProxy}
+                  value={binanceConfig.proxyUrl || defaultEnvProxy}
+                  onChange={(e) =>
+                    updateBinanceConfig({ proxyUrl: e.target.value })
+                  }
+                  placeholder="https://kibanco-binance.tu-usuario.workers.dev"
+                  className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235] placeholder:text-[#788BAB]"
+                />
+              </div>
+            ) : (
+              <div className="flex items-center justify-between text-[11px] text-[#526480]">
+                <span>Servidor puente configurado automáticamente</span>
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedProxy(true)}
+                  className="text-[#30476B] font-semibold hover:underline"
+                >
+                  Cambiar URL
+                </button>
+              </div>
+            )}
 
             <div>
               <label className="text-xs font-medium text-[#526480] block mb-1">
