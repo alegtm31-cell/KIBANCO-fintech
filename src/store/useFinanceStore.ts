@@ -41,6 +41,8 @@ import {
   DEMO_SAVINGS_GOALS,
   DEMO_SHOPPING_LISTS,
   DEMO_TRANSACTIONS,
+  NEW_USER_ACCOUNTS,
+  NEW_USER_FINANCIAL_PROFILE,
 } from '../services/seedData';
 import { fetchLiveRates } from '../services/ratesService';
 import {
@@ -69,8 +71,10 @@ import {
   persistSubscription,
   persistTransaction,
   seedNewUserIfNeeded,
+  signInWithEmail,
   signInWithGoogle,
   signOutUser,
+  signUpWithEmail,
   subscribeBankInbox,
 } from '../services/firebase';
 import { buildDailyKibaBriefing } from '../services/aiService';
@@ -102,7 +106,9 @@ interface FinanceState {
 
   // Auth & Mode
   authUser: AuthUserSummary | null;
+  authResolved: boolean;
   isDemoMode: boolean;
+  hasChosenDemo: boolean;
 
   // Core Financial Data
   rates: RatesSettings;
@@ -287,7 +293,10 @@ interface FinanceState {
   // Actions — Auth & Sync
   hydrateFirebaseUser: (user: AuthUserSummary | null) => Promise<void>;
   loginGoogle: () => Promise<void>;
+  registerEmail: (name: string, email: string, password: string) => Promise<void>;
+  loginEmail: (email: string, password: string) => Promise<void>;
   logoutGoogle: () => Promise<void>;
+  enterDemoMode: () => void;
   resetDemoData: () => void;
 }
 
@@ -310,23 +319,27 @@ export const useFinanceStore = create<FinanceState>()(
       dismissedGuides: {},
 
       authUser: null,
+      authResolved: !isFirebaseConfigured,
       isDemoMode: !isFirebaseConfigured,
+      hasChosenDemo: !isFirebaseConfigured,
 
       rates: DEFAULT_RATES,
-      financialProfile: DEMO_FINANCIAL_PROFILE,
+      financialProfile: isFirebaseConfigured
+        ? NEW_USER_FINANCIAL_PROFILE
+        : DEMO_FINANCIAL_PROFILE,
       casheaProfile: DEFAULT_CASHEA_PROFILE,
       subscription: DEFAULT_SUBSCRIPTION,
-      accounts: DEMO_ACCOUNTS,
+      accounts: isFirebaseConfigured ? NEW_USER_ACCOUNTS : DEMO_ACCOUNTS,
       categories: DEFAULT_CATEGORIES,
       paymentMethods: DEFAULT_PAYMENT_METHODS,
-      transactions: DEMO_TRANSACTIONS,
-      savingsGoals: DEMO_SAVINGS_GOALS,
-      casheaPurchases: DEMO_CASHEA_PURCHASES,
-      budgets: DEMO_BUDGETS,
-      debts: DEMO_DEBTS,
-      shoppingLists: DEMO_SHOPPING_LISTS,
-      recurringPayments: DEMO_RECURRING_PAYMENTS,
-      bankInbox: DEMO_BANK_INBOX,
+      transactions: isFirebaseConfigured ? [] : DEMO_TRANSACTIONS,
+      savingsGoals: isFirebaseConfigured ? [] : DEMO_SAVINGS_GOALS,
+      casheaPurchases: isFirebaseConfigured ? [] : DEMO_CASHEA_PURCHASES,
+      budgets: isFirebaseConfigured ? {} : DEMO_BUDGETS,
+      debts: isFirebaseConfigured ? [] : DEMO_DEBTS,
+      shoppingLists: isFirebaseConfigured ? [] : DEMO_SHOPPING_LISTS,
+      recurringPayments: isFirebaseConfigured ? [] : DEMO_RECURRING_PAYMENTS,
+      bankInbox: isFirebaseConfigured ? [] : DEMO_BANK_INBOX,
       dailyBriefing: null,
       isGeneratingBriefing: false,
 
@@ -1740,10 +1753,19 @@ export const useFinanceStore = create<FinanceState>()(
           bankInboxUnsub = null;
         }
         if (!user) {
-          set({ authUser: null, isDemoMode: true });
+          set({
+            authUser: null,
+            authResolved: true,
+            isDemoMode: true,
+          });
           return;
         }
-        set({ authUser: user, isDemoMode: false });
+        set({
+          authUser: user,
+          authResolved: true,
+          isDemoMode: false,
+          hasChosenDemo: false,
+        });
         await seedNewUserIfNeeded(user.uid);
         const data = await loadUserFirestoreData(user.uid);
         if (data) {
@@ -1781,9 +1803,68 @@ export const useFinanceStore = create<FinanceState>()(
         }
       },
 
+      registerEmail: async (name, email, password) => {
+        if (!isFirebaseConfigured) return;
+        const user = await signUpWithEmail(name, email, password);
+        if (user) {
+          await get().hydrateFirebaseUser({
+            uid: user.uid,
+            displayName: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL,
+          });
+        }
+      },
+
+      loginEmail: async (email, password) => {
+        if (!isFirebaseConfigured) return;
+        const user = await signInWithEmail(email, password);
+        if (user) {
+          await get().hydrateFirebaseUser({
+            uid: user.uid,
+            displayName: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL,
+          });
+        }
+      },
+
       logoutGoogle: async () => {
         await signOutUser();
-        await get().hydrateFirebaseUser(null);
+        set({
+          authUser: null,
+          hasChosenDemo: false,
+          accounts: NEW_USER_ACCOUNTS,
+          financialProfile: NEW_USER_FINANCIAL_PROFILE,
+          transactions: [],
+          savingsGoals: [],
+          casheaPurchases: [],
+          budgets: {},
+          debts: [],
+          shoppingLists: [],
+          recurringPayments: [],
+          bankInbox: [],
+          dailyBriefing: null,
+        });
+      },
+
+      enterDemoMode: () => {
+        set({
+          hasChosenDemo: true,
+          isDemoMode: true,
+          accounts: DEMO_ACCOUNTS,
+          financialProfile: DEMO_FINANCIAL_PROFILE,
+          transactions: DEMO_TRANSACTIONS,
+          savingsGoals: DEMO_SAVINGS_GOALS,
+          casheaPurchases: DEMO_CASHEA_PURCHASES,
+          budgets: DEMO_BUDGETS,
+          debts: DEMO_DEBTS,
+          shoppingLists: DEMO_SHOPPING_LISTS,
+          recurringPayments: DEMO_RECURRING_PAYMENTS,
+          bankInbox: DEMO_BANK_INBOX,
+          categories: DEFAULT_CATEGORIES,
+          dailyBriefing: null,
+        });
       },
 
       resetDemoData: () => {

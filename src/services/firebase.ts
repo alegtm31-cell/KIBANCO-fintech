@@ -3,6 +3,9 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
   signOut,
   onAuthStateChanged,
   type Auth,
@@ -89,6 +92,28 @@ export async function signInWithGoogle(): Promise<User | null> {
   provider.setCustomParameters({ prompt: 'select_account' });
   const result = await signInWithPopup(auth, provider);
   return result.user;
+}
+
+export async function signUpWithEmail(
+  name: string,
+  email: string,
+  password: string
+): Promise<User | null> {
+  if (!auth) return null;
+  const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  if (name.trim()) {
+    await updateProfile(cred.user, { displayName: name.trim() });
+  }
+  return cred.user;
+}
+
+export async function signInWithEmail(
+  email: string,
+  password: string
+): Promise<User | null> {
+  if (!auth) return null;
+  const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+  return cred.user;
 }
 
 export async function signOutUser(): Promise<void> {

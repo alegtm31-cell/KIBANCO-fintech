@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
+import { AuthGateScreen } from './components/layout/AuthGateScreen';
 import { DashboardPage } from './pages/DashboardPage';
 import { PlanPage } from './pages/PlanPage';
 import { TransactionsPage } from './pages/TransactionsPage';
@@ -18,6 +20,9 @@ export const App: React.FC = () => {
   const {
     activeTab,
     subView,
+    authUser,
+    authResolved,
+    hasChosenDemo,
     rates,
     refreshLiveRates,
     hydrateFirebaseUser,
@@ -88,6 +93,19 @@ export const App: React.FC = () => {
         return <DashboardPage />;
     }
   };
+
+  if (isFirebaseConfigured && !authResolved) {
+    return (
+      <div className="min-h-dvh bg-[#090D16] text-[#F9FAFB] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-7 h-7 animate-spin text-[#10B981]" />
+        <p className="text-xs text-[#9CA3AF]">Conectando tu espacio Kibanco...</p>
+      </div>
+    );
+  }
+
+  if (isFirebaseConfigured && !authUser && !hasChosenDemo) {
+    return <AuthGateScreen />;
+  }
 
   return <AppShell>{renderContent()}</AppShell>;
 };
