@@ -96,9 +96,9 @@ export const App: React.FC = () => {
 
   if (isFirebaseConfigured && !authResolved) {
     return (
-      <div className="min-h-dvh bg-[#090D16] text-[#F9FAFB] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 animate-spin text-[#10B981]" />
-        <p className="text-xs text-[#9CA3AF]">Conectando tu espacio Kibanco...</p>
+      <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-7 h-7 animate-spin text-[#30476B]" />
+        <p className="text-xs text-[#526480]">Conectando tu espacio Kibanco...</p>
       </div>
     );
   }

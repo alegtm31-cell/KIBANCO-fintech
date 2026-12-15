@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ChevronDown,
-  ChevronUp,
-  HelpCircle,
-  Lightbulb,
-  X,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, HelpCircle, X } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 
 interface SectionGuideBannerProps {
@@ -34,38 +28,31 @@ export const SectionGuideBanner: React.FC<SectionGuideBannerProps> = ({
             toggleSectionGuide(sectionId, false);
             setExpanded(true);
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#111827] border border-[#1F2937] text-[10px] font-semibold text-[#38BDF8] hover:border-[#38BDF8]/50 transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#788BAB] hover:text-[#30476B] transition-colors"
         >
-          <HelpCircle className="w-3 h-3" />
-          ¿Cómo funciona esta sección?
+          <HelpCircle className="w-3.5 h-3.5" />
+          Ver guía
         </button>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl bg-gradient-to-r from-[#0F1B29] to-[#111827] border border-[#38BDF8]/30 px-3.5 py-2.5">
+    <div className="rounded-xl bg-[#EDF2F8] border border-[#DCE4F0] px-3 py-2">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
           className="flex items-center gap-2 text-left min-w-0 flex-1"
         >
-          <div className="w-6 h-6 rounded-lg bg-[#38BDF8]/15 text-[#38BDF8] flex items-center justify-center shrink-0">
-            <Lightbulb className="w-3.5 h-3.5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[#F9FAFB] truncate">{title}</p>
-            {!expanded && (
-              <p className="text-[10px] text-[#9CA3AF] truncate">
-                Toca para ver cómo funciona y cómo cargarla
-              </p>
-            )}
-          </div>
+          <HelpCircle className="w-4 h-4 text-[#30476B] shrink-0" />
+          <span className="text-xs font-semibold text-[#30476B] truncate">
+            {title}
+          </span>
           {expanded ? (
-            <ChevronUp className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+            <ChevronUp className="w-3.5 h-3.5 text-[#788BAB] shrink-0" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#788BAB] shrink-0" />
           )}
         </button>
 
@@ -73,24 +60,22 @@ export const SectionGuideBanner: React.FC<SectionGuideBannerProps> = ({
           type="button"
           onClick={() => toggleSectionGuide(sectionId, true)}
           title="Ocultar guía"
-          className="p-1 text-[#9CA3AF] hover:text-[#F9FAFB] shrink-0"
+          className="p-0.5 text-[#788BAB] hover:text-[#162235] shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
       {expanded && (
-        <div className="mt-2.5 pt-2.5 border-t border-[#1F2937]/80 space-y-2">
-          <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
-            {description}
-          </p>
+        <div className="mt-2 pt-2 border-t border-[#DCE4F0] space-y-2">
+          <p className="text-xs text-[#526480] leading-relaxed">{description}</p>
           <ol className="space-y-1">
             {steps.map((step, idx) => (
               <li
                 key={idx}
-                className="text-[11px] text-[#F9FAFB] flex items-start gap-2"
+                className="text-xs text-[#162235] flex items-start gap-2"
               >
-                <span className="w-4 h-4 rounded-full bg-[#10B981]/20 text-[#34D399] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-4 h-4 rounded-full bg-[#C7D5EB] text-[#30476B] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                   {idx + 1}
                 </span>
                 <span>{step}</span>

@@ -5,33 +5,30 @@ import {
   ClipboardCheck,
   EyeOff,
   Loader2,
+  MessageSquare,
   Mic,
   MicOff,
-  PawPrint,
   RefreshCw,
   Send,
   ShoppingBag,
-  Sparkles,
   X,
 } from 'lucide-react';
 import {
-  isSpeechRecognitionSupported,
-  startSpanishVoiceRecognition,
-} from '../../utils/voiceParser';
-import {
   askKibaAi,
   type BudgetAuditSuggestion,
-  type KibaResponse,
   type PurchaseSimulationPayload,
 } from '../../services/aiService';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { formatCurrency } from '../../utils/currency';
+import {
+  isSpeechRecognitionSupported,
+  startSpanishVoiceRecognition,
+} from '../../utils/voiceParser';
 
 interface UiChatMessage {
   id: string;
   role: 'user' | 'kiba';
   text: string;
-  badge?: string;
   simulation?: PurchaseSimulationPayload;
   simulationResolved?: string;
   auditSuggestions?: BudgetAuditSuggestion[];
@@ -43,20 +40,7 @@ const QUICK_CHIPS = [
   'Con qué moneda pagar hoy',
   'Auditar mi quincena',
   'Necesito guardar $50 para un regalo el 28 de este mes',
-  'Gasto como Bs 2.500 semanales en pasaje',
 ];
-
-const MODEL_LABELS: Record<KibaResponse['modelUsed'], string> = {
-  'capa-0-local': 'Capa 0 Local · 0 tokens',
-  'gemini-3.8-flash': 'Gemini 3.8 Flash · $0.00',
-  'gemini-3.1-flash-lite': 'Gemini 3.1 Flash Lite · $0.00',
-  'gemini-4-hydrogen': 'Gemini 4 Hydrogen · $0.00',
-  'gemini-2.5-flash': 'Gemini 2.5 Flash · $0.00',
-  'gemini-2.5-flash-lite': 'Gemini 2.5 Flash Lite · $0.00',
-  'openrouter-free': 'OpenRouter Free · Fallback $0.00',
-  'groq-gpt-oss-120b': 'Groq OSS 120B · Fallback $0.00',
-  'kiba-resilient-local': 'Kiba Motor Local · $0.00',
-};
 
 export const AiAdvisorDrawer: React.FC = () => {
   const {
@@ -94,8 +78,7 @@ export const AiAdvisorDrawer: React.FC = () => {
     {
       id: 'kiba-init',
       role: 'kiba',
-      text: '¡Hola! Soy Kiba AI. Puedo simular si te alcanza para una compra protegiendo tus metas ("¿Puedo gastar $35 en una cena hoy?"), calibrar tus metas o gastos semanales conversando, indicarte con qué moneda pagar según la brecha BCV/USDT o auditar tu quincena.',
-      badge: 'Copiloto Activo · Coste $0.00',
+      text: 'Hola. Puedo evaluar si te conviene una compra sin afectar tus metas, registrar metas o gastos semanales por texto/voz, recomendar con qué moneda pagar según la brecha cambiaria o auditar tu quincena.',
     },
   ]);
 
@@ -156,7 +139,7 @@ export const AiAdvisorDrawer: React.FC = () => {
             targetDate: response.autoCalibration.targetDate,
             priority: 'medium',
           });
-          calibrationAppliedLabel = `Meta creada en Plan: ${response.autoCalibration.name}`;
+          calibrationAppliedLabel = `Meta creada: ${response.autoCalibration.name}`;
         } else if (response.autoCalibration.kind === 'add_weekly_expense') {
           addWeeklyBaselineExpense({
             name: response.autoCalibration.name,
@@ -172,23 +155,22 @@ export const AiAdvisorDrawer: React.FC = () => {
         recordAiQueryUsage();
       }
 
-      const kibaMsg: UiChatMessage = {
-        id: `k-${Date.now() + 1}`,
-        role: 'kiba',
-        text: response.text,
-        badge: MODEL_LABELS[response.modelUsed],
-        simulation: response.simulation,
-        auditSuggestions: response.auditSuggestions,
-        calibrationAppliedLabel,
-      };
-
-      setMessages((prev) => [...prev, kibaMsg]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `k-${Date.now() + 1}`,
+          role: 'kiba',
+          text: response.text,
+          simulation: response.simulation,
+          auditSuggestions: response.auditSuggestions,
+          calibrationAppliedLabel,
+        },
+      ]);
     } finally {
       setIsThinking(false);
     }
   };
 
-  // Interactive Action 1: Postpone closest active goal +15 days
   const handlePostponeGoalFromSim = (
     msgId: string,
     sim: PurchaseSimulationPayload
@@ -212,13 +194,11 @@ export const AiAdvisorDrawer: React.FC = () => {
       {
         id: `k-post-${Date.now()}`,
         role: 'kiba',
-        text: `Listo: pospuse "${sim.primaryGoalName}" por 15 días para aliviar la cuota de este mes. Tu margen libre subió y ahora tienes mucha más holgura para decidir sobre "${sim.concept}".`,
-        badge: 'Ajuste aplicado · 0 tokens',
+        text: `Meta "${sim.primaryGoalName}" pospuesta 15 días. Tu margen libre se actualizó para evaluar "${sim.concept}".`,
       },
     ]);
   };
 
-  // Interactive Action 2: Recalculate decision excluding goals this time
   const handleRecalcWithoutGoals = (
     msgId: string,
     sim: PurchaseSimulationPayload
@@ -226,28 +206,22 @@ export const AiAdvisorDrawer: React.FC = () => {
     const remainingAfter = sim.freeMonthWithoutGoalsUsd - sim.amountUsd;
     const reply =
       remainingAfter >= 0
-        ? `Sin descontar la cuota de tus metas esta vez, tu disponible libre del mes pasa a ${formatCurrency(sim.freeMonthWithoutGoalsUsd, 'USD')}. Si realizas el gasto de ${formatCurrency(sim.amountUsd, 'USD')} en "${sim.concept}", aún te quedarían ${formatCurrency(remainingAfter, 'USD')} libres para terminar el mes.`
-        : `Incluso sin descontar tus metas (${formatCurrency(sim.freeMonthWithoutGoalsUsd, 'USD')} libres), "${sim.concept}" (${formatCurrency(sim.amountUsd, 'USD')}) superaría tu margen por ${formatCurrency(Math.abs(remainingAfter), 'USD')}. Te recomiendo posponer la compra o pagarla fraccionada.`;
+        ? `Excluyendo metas para esta compra, tu disponible mensual es ${formatCurrency(sim.freeMonthWithoutGoalsUsd, 'USD')}. Tras gastar ${formatCurrency(sim.amountUsd, 'USD')} en "${sim.concept}", te quedarían ${formatCurrency(remainingAfter, 'USD')} libres.`
+        : `Incluso sin descontar metas (${formatCurrency(sim.freeMonthWithoutGoalsUsd, 'USD')} libres), "${sim.concept}" supera tu margen por ${formatCurrency(Math.abs(remainingAfter), 'USD')}.`;
 
     setMessages((prev) => [
       ...prev.map((m) =>
         m.id === msgId
           ? {
               ...m,
-              simulationResolved: 'Recalculado excluyendo metas para esta decisión',
+              simulationResolved: 'Recalculado excluyendo metas',
             }
           : m
       ),
-      {
-        id: `k-nogoal-${Date.now()}`,
-        role: 'kiba',
-        text: reply,
-        badge: 'Simulación sin metas · 0 tokens',
-      },
+      { id: `k-nogoal-${Date.now()}`, role: 'kiba', text: reply },
     ]);
   };
 
-  // Interactive Action 3: Confirm and register expense directly
   const handleConfirmSimulatedExpense = (
     msgId: string,
     sim: PurchaseSimulationPayload
@@ -259,9 +233,8 @@ export const AiAdvisorDrawer: React.FC = () => {
       accountId: sim.suggestedAccountId,
       categoryId: 'cat-entretenimiento',
       source: 'ai_nlp',
-      note: `${sim.concept} (vía Kiba AI)`,
+      note: sim.concept,
     });
-    // Keep Kiba drawer open so user sees confirmation
     setKibaOpen(true);
 
     setMessages((prev) => [
@@ -276,30 +249,26 @@ export const AiAdvisorDrawer: React.FC = () => {
       {
         id: `k-conf-${Date.now()}`,
         role: 'kiba',
-        text: `¡Registrado! Desconté ${formatCurrency(sim.amountOriginal, sim.currencyOriginal)} (≈ ${formatCurrency(sim.amountUsd, 'USD')}) de ${sim.suggestedAccountName} bajo "${sim.concept}" y actualicé tu Safe-to-Spend.`,
-        badge: 'Movimiento guardado · Kiba AI',
+        text: `Registrado: ${formatCurrency(sim.amountOriginal, sim.currencyOriginal)} descontado de ${sim.suggestedAccountName} bajo "${sim.concept}".`,
       },
     ]);
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
-      <div className="w-full max-w-md h-[86dvh] bg-[#111827] border-t border-x border-[#1F2937] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
-        {/* Top Header + "Auditar mi quincena" CTA */}
-        <div className="px-4 py-3 border-b border-[#1F2937] flex items-center justify-between gap-2 bg-[#090D16]/80">
+    <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end justify-center">
+      <div className="w-full max-w-xl h-[84dvh] bg-[#FFFFFF] border-t border-x border-[#DCE4F0] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
+        {/* Calm Executive Header */}
+        <div className="px-4 py-3.5 border-b border-[#DCE4F0] flex items-center justify-between gap-2 bg-[#FFFFFF]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10B981]/20 to-[#38BDF8]/20 border border-[#10B981]/40 flex items-center justify-center text-[#10B981] shrink-0">
-              <PawPrint className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-[#30476B] flex items-center justify-center text-white shrink-0">
+              <MessageSquare className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-sm font-extrabold text-[#F9FAFB]">
-                  Kiba AI
-                </h2>
-                <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" />
-              </div>
-              <p className="text-[10px] text-[#9CA3AF] truncate">
-                Cascada Anti-Bloqueo · Coste $0.00
+              <h2 className="text-sm font-bold text-[#162235]">
+                Asistente Financiero
+              </h2>
+              <p className="text-[11px] text-[#526480] truncate">
+                Simulador, estrategia cambiaria y auditoría
               </p>
             </div>
           </div>
@@ -309,29 +278,29 @@ export const AiAdvisorDrawer: React.FC = () => {
               type="button"
               onClick={() => void sendPrompt('Auditar mi quincena')}
               disabled={isThinking}
-              className="px-2.5 py-1.5 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/35 text-[11px] font-bold text-[#38BDF8] flex items-center gap-1 hover:bg-[#38BDF8]/25 disabled:opacity-50 transition-colors"
+              className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] disabled:opacity-50 transition-colors"
             >
               <ClipboardCheck className="w-3.5 h-3.5" />
-              Auditar quincena
+              Auditar
             </button>
             <button
               type="button"
               onClick={() => setKibaOpen(false)}
-              className="w-8 h-8 rounded-full bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#F9FAFB]"
+              className="w-8 h-8 rounded-full bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235]"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Proactive Daily Briefing Strip */}
+        {/* Daily Summary Strip */}
         {dailyBriefing && (
-          <div className="px-4 py-2.5 bg-[#090D16]/90 border-b border-[#1F2937] flex items-start justify-between gap-2">
+          <div className="px-4 py-2.5 bg-[#F4F7FB] border-b border-[#DCE4F0] flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#34D399]">
-                Briefing del día ({dailyBriefing.dateKey})
+              <span className="text-[11px] font-semibold text-[#30476B]">
+                Resumen de hoy ({dailyBriefing.dateKey})
               </span>
-              <p className="text-[11px] text-[#9CA3AF] leading-snug mt-0.5">
+              <p className="text-xs text-[#526480] leading-snug mt-0.5">
                 {dailyBriefing.briefingText}
               </p>
             </div>
@@ -339,8 +308,8 @@ export const AiAdvisorDrawer: React.FC = () => {
               type="button"
               onClick={() => void ensureDailyBriefing(true)}
               disabled={isGeneratingBriefing}
-              title="Actualizar diagnóstico del día"
-              className="p-1.5 rounded-lg bg-[#111827] border border-[#1F2937] text-[#38BDF8] shrink-0"
+              title="Actualizar resumen"
+              className="p-1.5 rounded-lg text-[#788BAB] hover:text-[#30476B] shrink-0"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isGeneratingBriefing ? 'animate-spin' : ''}`}
@@ -349,8 +318,8 @@ export const AiAdvisorDrawer: React.FC = () => {
           </div>
         )}
 
-        {/* Chat Stream */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F4F7FB]">
           {messages.map((m) => (
             <div
               key={m.id}
@@ -359,30 +328,27 @@ export const AiAdvisorDrawer: React.FC = () => {
               }`}
             >
               <div
-                className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                   m.role === 'user'
-                    ? 'bg-[#10B981] text-[#090D16] font-semibold rounded-br-sm'
-                    : 'bg-[#090D16] border border-[#1F2937] text-[#F9FAFB] rounded-bl-sm'
+                    ? 'bg-[#30476B] text-white rounded-br-sm'
+                    : 'bg-[#FFFFFF] border border-[#DCE4F0] text-[#162235] rounded-bl-sm'
                 }`}
               >
                 {m.text}
               </div>
 
-              {/* Auto-Calibration Confirmation Chip */}
               {m.calibrationAppliedLabel && (
-                <div className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#10B981]/15 border border-[#10B981]/35 text-[11px] font-semibold text-[#34D399]">
+                <div className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E7F4F0] border border-[#C2E2D8] text-[11px] font-semibold text-[#1F6E58]">
                   <Check className="w-3.5 h-3.5" />
                   {m.calibrationAppliedLabel}
                 </div>
               )}
 
-              {/* Interactive "¿Me lo puedo permitir?" Action Buttons */}
               {m.simulation && !m.simulationResolved && (
-                <div className="mt-2 w-full max-w-[90%] rounded-2xl bg-[#090D16]/90 border border-[#38BDF8]/30 p-2.5 space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">
-                    Opciones rápidas de decisión
+                <div className="mt-2 w-full max-w-[88%] rounded-2xl bg-[#FFFFFF] border border-[#C7D5EB] p-3 space-y-2">
+                  <p className="text-[11px] font-semibold text-[#30476B]">
+                    Acciones disponibles
                   </p>
-
                   <div className="flex flex-wrap gap-1.5">
                     {m.simulation.primaryGoalId && (
                       <button
@@ -391,10 +357,10 @@ export const AiAdvisorDrawer: React.FC = () => {
                           m.simulation &&
                           handlePostponeGoalFromSim(m.id, m.simulation)
                         }
-                        className="px-2.5 py-1.5 rounded-xl bg-[#111827] border border-[#38BDF8]/40 text-[11px] font-bold text-[#38BDF8] flex items-center gap-1 hover:bg-[#38BDF8]/15"
+                        className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7]"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" />
-                        Posponer evento/meta
+                        Posponer meta
                       </button>
                     )}
 
@@ -404,10 +370,10 @@ export const AiAdvisorDrawer: React.FC = () => {
                         m.simulation &&
                         handleRecalcWithoutGoals(m.id, m.simulation)
                       }
-                      className="px-2.5 py-1.5 rounded-xl bg-[#111827] border border-[#FBBF24]/40 text-[11px] font-bold text-[#FBBF24] flex items-center gap-1 hover:bg-[#FBBF24]/15"
+                      className="px-2.5 py-1.5 rounded-xl bg-[#F5F0E5] border border-[#C0B296] text-xs font-semibold text-[#6B5830] flex items-center gap-1"
                     >
                       <EyeOff className="w-3.5 h-3.5" />
-                      No descontar de mis metas esta vez
+                      Excluir metas esta vez
                     </button>
 
                     <button
@@ -416,25 +382,24 @@ export const AiAdvisorDrawer: React.FC = () => {
                         m.simulation &&
                         handleConfirmSimulatedExpense(m.id, m.simulation)
                       }
-                      className="px-2.5 py-1.5 rounded-xl bg-[#10B981] text-[#090D16] text-[11px] font-extrabold flex items-center gap-1 hover:brightness-110"
+                      className="px-2.5 py-1.5 rounded-xl bg-[#30476B] text-white text-xs font-semibold flex items-center gap-1 hover:bg-[#243754]"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
-                      Confirmar gasto ({formatCurrency(m.simulation.amountUsd, 'USD')})
+                      Registrar gasto ({formatCurrency(m.simulation.amountUsd, 'USD')})
                     </button>
                   </div>
                 </div>
               )}
 
               {m.simulationResolved && (
-                <span className="mt-1 text-[10px] font-semibold text-[#34D399] px-1">
-                  ✓ {m.simulationResolved}
+                <span className="mt-1 text-[11px] font-medium text-[#1F6E58] px-1">
+                  {m.simulationResolved}
                 </span>
               )}
 
-              {/* Interactive Quincena Audit Budget Adjustment Chips */}
               {m.auditSuggestions && m.auditSuggestions.length > 0 && (
-                <div className="mt-2 w-full max-w-[90%] rounded-2xl bg-[#090D16]/90 border border-[#FBBF24]/30 p-2.5 space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#FBBF24]">
+                <div className="mt-2 w-full max-w-[88%] rounded-2xl bg-[#FFFFFF] border border-[#C0B296] p-3 space-y-2">
+                  <p className="text-[11px] font-semibold text-[#6B5830]">
                     Topes sugeridos para esta quincena
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -457,50 +422,44 @@ export const AiAdvisorDrawer: React.FC = () => {
                               [key]: true,
                             }));
                           }}
-                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1 ${
+                          className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 ${
                             done
-                              ? 'bg-[#10B981]/20 border-[#10B981]/40 text-[#34D399]'
-                              : 'bg-[#111827] border-[#FBBF24]/40 text-[#FBBF24] hover:bg-[#FBBF24]/15'
+                              ? 'bg-[#E7F4F0] border-[#C2E2D8] text-[#1F6E58]'
+                              : 'bg-[#F5F0E5] border-[#C0B296] text-[#6B5830]'
                           }`}
                         >
                           <Check className="w-3 h-3" />
                           {done
                             ? `${sug.categoryName} → ${formatCurrency(sug.suggestedLimitUsd, 'USD')}`
-                            : `Subir ${sug.categoryName} a ${formatCurrency(sug.suggestedLimitUsd, 'USD')}`}
+                            : `Ajustar ${sug.categoryName} a ${formatCurrency(sug.suggestedLimitUsd, 'USD')}`}
                         </button>
                       );
                     })}
                   </div>
                 </div>
               )}
-
-              {m.badge && (
-                <span className="text-[10px] text-[#38BDF8] mt-1 px-1">
-                  {m.badge}
-                </span>
-              )}
             </div>
           ))}
 
           {isThinking && (
-            <div className="flex items-center gap-2 text-xs text-[#9CA3AF] px-1">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#10B981]" />
-              <span>Kiba AI está analizando tus números...</span>
+            <div className="flex items-center gap-2 text-xs text-[#526480] px-1">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#30476B]" />
+              <span>Calculando respuesta...</span>
             </div>
           )}
 
           <div ref={scrollEndRef} />
         </div>
 
-        {/* Quick Prompt Carousel */}
-        <div className="px-4 pb-2 pt-1 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-[#1F2937]/50">
+        {/* Quick Prompts */}
+        <div className="px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-[#DCE4F0] bg-[#FFFFFF]">
           {QUICK_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => void sendPrompt(chip)}
               disabled={isThinking}
-              className="shrink-0 text-[11px] px-3 py-1.5 rounded-full bg-[#090D16] border border-[#1F2937] text-[#9CA3AF] hover:text-[#38BDF8] hover:border-[#38BDF8]/50 transition-colors disabled:opacity-50"
+              className="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#EDF2F8] border border-[#DCE4F0] text-[#30476B] hover:bg-[#E8EFFA] transition-colors disabled:opacity-50"
             >
               {chip}
             </button>
@@ -513,7 +472,7 @@ export const AiAdvisorDrawer: React.FC = () => {
             e.preventDefault();
             void sendPrompt(input);
           }}
-          className="p-3 border-t border-[#1F2937] bg-[#090D16] flex gap-2 pb-safe"
+          className="p-3 border-t border-[#DCE4F0] bg-[#FFFFFF] flex gap-2 pb-safe"
         >
           <button
             type="button"
@@ -534,11 +493,11 @@ export const AiAdvisorDrawer: React.FC = () => {
                 onEnd: () => setIsListeningVoice(false),
               });
             }}
-            title="Hablar con Kiba AI"
-            className={`px-3 rounded-xl border flex items-center justify-center transition-all ${
+            title="Dictar consulta por voz"
+            className={`px-3 rounded-xl border flex items-center justify-center transition-colors ${
               isListeningVoice
-                ? 'bg-[#F87171]/20 border-[#F87171] text-[#F87171] animate-pulse'
-                : 'bg-[#111827] border-[#1F2937] text-[#38BDF8] hover:border-[#38BDF8]'
+                ? 'bg-[#FBECEC] border-[#9E3B3B] text-[#9E3B3B]'
+                : 'bg-[#EDF2F8] border-[#DCE4F0] text-[#30476B] hover:bg-[#E8EFFA]'
             }`}
           >
             {isListeningVoice ? (
@@ -552,15 +511,15 @@ export const AiAdvisorDrawer: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             placeholder={
               isListeningVoice
-                ? 'Escuchando tu consulta...'
-                : 'Ej. "¿Puedo gastar $35 hoy?" o "Guardar $50..."'
+                ? 'Escuchando...'
+                : 'Escribe tu consulta (ej. "¿Puedo gastar $35 hoy?")'
             }
-            className="flex-1 bg-[#111827] border border-[#1F2937] rounded-xl px-3.5 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+            className="flex-1 bg-[#F4F7FB] border border-[#DCE4F0] rounded-xl px-3.5 py-2.5 text-xs text-[#162235] placeholder:text-[#788BAB] focus:outline-none focus:border-[#30476B]"
           />
           <button
             type="submit"
             disabled={isThinking || !input.trim()}
-            className="px-3.5 rounded-xl bg-[#10B981] text-[#090D16] flex items-center justify-center hover:brightness-110 disabled:opacity-40 transition-all"
+            className="px-3.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white flex items-center justify-center disabled:opacity-40 transition-colors"
           >
             <Send className="w-4 h-4" />
           </button>

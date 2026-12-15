@@ -58,15 +58,15 @@ export const ArbitragePage: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={closeSubView}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
           Herramientas
         </button>
-        <h1 className="text-sm font-bold text-[#F9FAFB]">
+        <h1 className="text-sm font-bold text-[#162235]">
           Arbitraje / Brecha VE
         </h1>
-        <span className="text-xs font-mono text-[#FBBF24]">
+        <span className="text-xs tabular-nums text-[#6B5830]">
           Brecha +{systemGapPct.toFixed(1)}%
         </span>
       </div>
@@ -83,30 +83,30 @@ export const ArbitragePage: React.FC = () => {
 
       {/* Reference Rates Strip */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-[#111827] border border-[#1F2937] p-3">
-          <p className="text-[10px] uppercase tracking-wider text-[#9CA3AF]">
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3">
+          <p className="text-[10px] uppercase tracking-wider text-[#526480]">
             Tasa Oficial BCV
           </p>
-          <p className="text-base font-extrabold font-mono text-[#34D399] mt-0.5">
+          <p className="text-base font-extrabold tabular-nums text-[#1F6E58] mt-0.5">
             Bs {formatRate(rates.bcvUsd)}
           </p>
         </div>
-        <div className="rounded-2xl bg-[#111827] border border-[#1F2937] p-3">
-          <p className="text-[10px] uppercase tracking-wider text-[#9CA3AF]">
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3">
+          <p className="text-[10px] uppercase tracking-wider text-[#526480]">
             Tasa USDT / Paralelo
           </p>
-          <p className="text-base font-extrabold font-mono text-[#38BDF8] mt-0.5">
+          <p className="text-base font-extrabold tabular-nums text-[#30476B] mt-0.5">
             Bs {formatRate(rates.parallelUsdt)}
           </p>
         </div>
       </div>
 
       {/* Merchant Price Comparison Inputs */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3.5">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Scale className="w-4 h-4 text-[#38BDF8]" />
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <Scale className="w-4 h-4 text-[#30476B]" />
+            <h2 className="text-sm font-bold text-[#162235]">
               Precios del Comercio
             </h2>
           </div>
@@ -114,7 +114,7 @@ export const ArbitragePage: React.FC = () => {
           <button
             type="button"
             onClick={() => setMerchantChargesAtBcv(priceUsd || 50)}
-            className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#090D16] border border-[#1F2937] text-[#38BDF8] hover:border-[#38BDF8]/50"
+            className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] text-[#30476B] hover:border-[#788BAB]"
           >
             Simular cobro exacto a BCV
           </button>
@@ -122,7 +122,7 @@ export const ArbitragePage: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[11px] text-[#9CA3AF] block mb-1">
+            <label className="text-[11px] text-[#526480] block mb-1">
               Precio si pagas en Bs
             </label>
             <input
@@ -131,17 +131,17 @@ export const ArbitragePage: React.FC = () => {
               value={priceVesStr}
               onChange={(e) => setPriceVesStr(e.target.value)}
               placeholder="0.00"
-              className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2.5 text-base font-bold font-mono text-[#F9FAFB] focus:outline-none focus:border-[#38BDF8]"
+              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-base font-bold tabular-nums text-[#162235] focus:outline-none focus:border-[#30476B]"
             />
             {valid && (
-              <p className="text-[10px] font-mono text-[#9CA3AF] mt-1">
+              <p className="text-[10px] tabular-nums text-[#526480] mt-1">
                 Equivale a {formatCurrency(bcvEquivalentOfVes, 'USD')} @ BCV
               </p>
             )}
           </div>
 
           <div>
-            <label className="text-[11px] text-[#9CA3AF] block mb-1">
+            <label className="text-[11px] text-[#526480] block mb-1">
               Precio si pagas en USD / Divisa
             </label>
             <input
@@ -150,10 +150,10 @@ export const ArbitragePage: React.FC = () => {
               value={priceUsdStr}
               onChange={(e) => setPriceUsdStr(e.target.value)}
               placeholder="0.00"
-              className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2.5 text-base font-bold font-mono text-[#34D399] focus:outline-none focus:border-[#10B981]"
+              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-base font-bold tabular-nums text-[#1F6E58] focus:outline-none focus:border-[#30476B]"
             />
             {valid && (
-              <p className="text-[10px] font-mono text-[#9CA3AF] mt-1">
+              <p className="text-[10px] tabular-nums text-[#526480] mt-1">
                 Valor de mercado: {formatCurrency(priceUsd * rates.parallelUsdt, 'VES')}
               </p>
             )}
@@ -163,14 +163,14 @@ export const ArbitragePage: React.FC = () => {
 
       {/* Verdict & Implicit Rate Card */}
       {valid && (
-        <section className="rounded-3xl bg-gradient-to-br from-[#111827] via-[#111827] to-[#0D2122] border border-[#10B981]/35 p-5 space-y-4 shadow-lg">
+        <section className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-5 space-y-4 shadow-lg">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#10B981]/15 border border-[#10B981]/35 text-[11px] font-bold text-[#34D399]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8EFFA] border border-[#C7D5EB] text-[11px] font-bold text-[#1F6E58]">
                 <Award className="w-3.5 h-3.5" />
                 Recomendación óptima
               </span>
-              <h3 className="text-lg font-extrabold text-[#F9FAFB] mt-2">
+              <h3 className="text-lg font-extrabold text-[#162235] mt-2">
                 {Math.abs(priceUsd - realUsdtCostOfPayingVes) < 0.05
                   ? 'Empate técnico (cualquier moneda)'
                   : payInVesIsCheaper
@@ -180,48 +180,48 @@ export const ArbitragePage: React.FC = () => {
             </div>
 
             <div className="text-right">
-              <p className="text-[10px] uppercase tracking-wider text-[#9CA3AF]">
+              <p className="text-[10px] uppercase tracking-wider text-[#526480]">
                 Te ahorras
               </p>
-              <p className="text-xl font-extrabold font-mono text-[#34D399]">
+              <p className="text-xl font-extrabold tabular-nums text-[#1F6E58]">
                 {formatCurrency(savingsRealUsd, 'USD')}
               </p>
-              <p className="text-[11px] font-mono text-[#38BDF8]">
+              <p className="text-[11px] tabular-nums text-[#30476B]">
                 ({savingsPct.toFixed(1)}% · ≈ {formatCurrency(savingsRealVes, 'VES', true)})
               </p>
             </div>
           </div>
 
           {/* Breakdown Table */}
-          <div className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5 space-y-2 text-xs">
+          <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#9CA3AF]">Tasa implícita del comercio</span>
-              <span className="font-mono font-bold text-[#FBBF24]">
+              <span className="text-[#526480]">Tasa implícita del comercio</span>
+              <span className="tabular-nums font-bold text-[#6B5830]">
                 Bs {formatRate(implicitRate)} / $
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#9CA3AF]">
+              <span className="text-[#526480]">
                 Costo real en USDT si pagas en Bs
               </span>
-              <span className="font-mono font-bold text-[#38BDF8]">
+              <span className="tabular-nums font-bold text-[#30476B]">
                 {formatCurrency(realUsdtCostOfPayingVes, 'USDT')}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#9CA3AF]">
+              <span className="text-[#526480]">
                 Costo real si entregas Divisas
               </span>
-              <span className="font-mono font-bold text-[#F9FAFB]">
+              <span className="tabular-nums font-bold text-[#162235]">
                 {formatCurrency(priceUsd, 'USD')}
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] text-[#9CA3AF] leading-relaxed flex items-start gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
+          <p className="text-[11px] text-[#526480] leading-relaxed flex items-start gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#30476B] shrink-0 mt-0.5" />
             <span>
               {payInVesIsCheaper
                 ? `La tasa implícita del comercio (Bs ${formatRate(implicitRate)}) es menor que la tasa USDT (Bs ${formatRate(rates.parallelUsdt)}). Cambiar ${formatCurrency(realUsdtCostOfPayingVes, 'USDT')} a Bs cubre toda la factura de ${formatCurrency(priceVes, 'VES')}.`
@@ -232,11 +232,11 @@ export const ArbitragePage: React.FC = () => {
       )}
 
       {/* Helpful tip */}
-      <div className="rounded-2xl bg-[#111827] border border-[#1F2937] p-3.5 flex items-center gap-2.5 text-xs text-[#9CA3AF]">
-        <TrendingDown className="w-4 h-4 text-[#34D399] shrink-0" />
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3.5 flex items-center gap-2.5 text-xs text-[#526480]">
+        <TrendingDown className="w-4 h-4 text-[#1F6E58] shrink-0" />
         <span>
           Regla rápida: Para que convenga pagar en USD físicos frente a un precio cobrado a BCV, el comercio debe darte al menos un{' '}
-          <strong className="text-[#F9FAFB] font-mono">
+          <strong className="text-[#162235] tabular-nums">
             {rates.parallelUsdt > 0
               ? ((1 - rates.bcvUsd / rates.parallelUsdt) * 100).toFixed(1)
               : '0.0'}

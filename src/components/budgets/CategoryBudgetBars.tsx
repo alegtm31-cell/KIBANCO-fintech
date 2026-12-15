@@ -11,12 +11,8 @@ interface CategoryBudgetBarsProps {
 export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
   quincenaKey,
 }) => {
-  const {
-    categories,
-    transactions,
-    budgets,
-    setCategoryBudgetAllocation,
-  } = useFinanceStore();
+  const { categories, transactions, budgets, setCategoryBudgetAllocation } =
+    useFinanceStore();
 
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
@@ -25,7 +21,6 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
   const allocations = budgets[quincenaKey]?.allocations ?? {};
   const expenseCategories = categories.filter((c) => c.type === 'expense');
 
-  // Aggregate spending per category in this quincenaKey
   const spentByCategory = transactions
     .filter((tx) => tx.type === 'expense' && tx.quincenaKey === quincenaKey)
     .reduce<Record<string, number>>((acc, tx) => {
@@ -50,67 +45,66 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
   };
 
   return (
-    <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3.5">
+    <section className="kb-card rounded-2xl p-4 space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-[#38BDF8]" />
+          <SlidersHorizontal className="w-4 h-4 text-[#30476B]" />
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
-              Semáforo por Categoría
+            <h2 className="text-sm font-bold text-[#162235]">
+              Control por Categoría
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
-              % gastado vs. {win.elapsedPct.toFixed(0)}% de días transcurridos
+            <p className="text-xs text-[#526480] tabular-nums">
+              % consumido vs. {win.elapsedPct.toFixed(0)}% del período
             </p>
           </div>
         </div>
-        <span className="text-[10px] text-[#9CA3AF]">Toca ✎ para tope</span>
+        <span className="text-[11px] text-[#788BAB]">Toca ✎ para tope</span>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-[#EDF2F8]">
         {expenseCategories.map((cat) => {
           const limitUsd = allocations[cat.id] ?? 0;
           const spentUsd = spentByCategory[cat.id] ?? 0;
           const hasBudget = limitUsd > 0;
           const spentPct = hasBudget ? (spentUsd / limitUsd) * 100 : 0;
 
-          // Dynamic semaphore comparing spentPct vs win.elapsedPct
-          let barColor = '#10B981'; // Emerald (healthy pace)
-          let statusLabel = 'A buen ritmo';
-          let textBadgeColor = 'text-[#34D399]';
+          // Semantic percentage color rules
+          let barColor = '#30476B';
+          let statusLabel = 'En ritmo';
+          let badgeClass = 'bg-[#E7F4F0] text-[#1F6E58] border-[#C2E2D8]';
 
           if (!hasBudget) {
-            barColor = spentUsd > 0 ? '#38BDF8' : '#1F2937';
-            statusLabel = spentUsd > 0 ? 'Gasto libre' : 'Sin tope';
-            textBadgeColor = 'text-[#9CA3AF]';
+            barColor = spentUsd > 0 ? '#788BAB' : '#DCE4F0';
+            statusLabel = spentUsd > 0 ? 'Sin tope' : '—';
+            badgeClass = 'bg-[#EDF2F8] text-[#526480] border-[#DCE4F0]';
           } else if (spentPct >= 100) {
-            barColor = '#F87171';
+            barColor = '#9E3B3B';
             statusLabel = 'Excedido';
-            textBadgeColor = 'text-[#F87171]';
+            badgeClass = 'bg-[#FBECEC] text-[#9E3B3B] border-[#ECCACA]';
           } else if (spentPct > win.elapsedPct + 5) {
-            barColor = '#FBBF24';
+            barColor = '#6B5830';
             statusLabel = 'Acelerado';
-            textBadgeColor = 'text-[#FBBF24]';
+            badgeClass = 'bg-[#F5F0E5] text-[#6B5830] border-[#C0B296]';
+          } else {
+            barColor = '#1F6E58';
           }
 
           const isEditing = editingCatId === cat.id;
 
           return (
-            <div
-              key={cat.id}
-              className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3 space-y-2"
-            >
+            <div key={cat.id} className="py-3 first:pt-0 last:pb-0 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: cat.color }}
-                  />
-                  <span className="text-xs font-semibold text-[#F9FAFB] truncate">
+                  <span className="text-xs font-semibold text-[#162235] truncate">
                     {cat.name}
                   </span>
-                  <span className={`text-[10px] font-semibold ${textBadgeColor}`}>
-                    · {statusLabel}
-                  </span>
+                  {hasBudget && (
+                    <span
+                      className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${badgeClass}`}
+                    >
+                      {statusLabel}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -129,21 +123,21 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
                         value={editValue}
                         onChange={(e) => setEditValue(e.target.value)}
                         placeholder="USD"
-                        className="w-16 rounded-lg bg-[#111827] border border-[#38BDF8] px-2 py-1 text-xs font-mono text-[#F9FAFB] focus:outline-none"
+                        className="w-16 rounded-lg bg-[#F4F7FB] border border-[#30476B] px-2 py-1 text-xs tabular-nums text-[#162235] focus:outline-none"
                       />
                       <button
                         type="submit"
-                        className="p-1 rounded-lg bg-[#10B981] text-[#090D16]"
+                        className="p-1 rounded-lg bg-[#30476B] text-white"
                       >
                         <Check className="w-3.5 h-3.5" />
                       </button>
                     </form>
                   ) : (
                     <>
-                      <span className="text-xs font-mono text-[#F9FAFB]">
+                      <span className="text-xs font-semibold tabular-nums text-[#162235]">
                         {formatCurrency(spentUsd, 'USD')}
                         {hasBudget && (
-                          <span className="text-[#9CA3AF]">
+                          <span className="text-[#788BAB] font-normal">
                             {' '}
                             / {formatCurrency(limitUsd, 'USD')}
                           </span>
@@ -153,7 +147,7 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
                         type="button"
                         onClick={() => startEditing(cat.id, limitUsd)}
                         aria-label={`Editar presupuesto de ${cat.name}`}
-                        className="p-1 rounded-lg bg-[#111827] border border-[#1F2937] text-[#9CA3AF] hover:text-[#38BDF8]"
+                        className="p-1 rounded-lg text-[#788BAB] hover:text-[#30476B] hover:bg-[#EDF2F8]"
                       >
                         <Pencil className="w-3 h-3" />
                       </button>
@@ -162,8 +156,7 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
                 </div>
               </div>
 
-              {/* Semaphore Progress Bar + Elapsed Time Benchmark Marker */}
-              <div className="relative h-2 rounded-full bg-[#111827] overflow-hidden">
+              <div className="relative h-2 rounded-full bg-[#EDF2F8] overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all"
                   style={{
@@ -179,15 +172,15 @@ export const CategoryBudgetBars: React.FC<CategoryBudgetBarsProps> = ({
                 />
                 {hasBudget && win.elapsedPct > 0 && win.elapsedPct < 100 && (
                   <div
-                    title={`Referencia de tiempo transcurrido (${win.elapsedPct.toFixed(0)}%)`}
-                    className="absolute top-0 bottom-0 w-0.5 bg-[#F9FAFB]/80"
+                    title={`Avance del período (${win.elapsedPct.toFixed(0)}%)`}
+                    className="absolute top-0 bottom-0 w-0.5 bg-[#30476B]"
                     style={{ left: `${win.elapsedPct}%` }}
                   />
                 )}
               </div>
 
               {hasBudget && (
-                <div className="flex justify-between text-[10px] text-[#9CA3AF] font-mono">
+                <div className="flex justify-between text-[11px] text-[#526480] tabular-nums">
                   <span>{spentPct.toFixed(0)}% consumido</span>
                   <span>
                     {limitUsd - spentUsd >= 0

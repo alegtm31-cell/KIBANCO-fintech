@@ -104,13 +104,13 @@ export const CasheaPage: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={closeSubView}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
           Herramientas
         </button>
-        <h1 className="text-sm font-bold text-[#F9FAFB]">Gestor Cashea</h1>
-        <span className="text-xs font-mono text-[#38BDF8]">
+        <h1 className="text-sm font-bold text-[#162235]">Gestor Cashea</h1>
+        <span className="text-xs tabular-nums text-[#30476B]">
           BCV {formatRate(rates.bcvUsd)}
         </span>
       </div>
@@ -127,17 +127,17 @@ export const CasheaPage: React.FC = () => {
       />
 
       {/* 1. Línea de Compra Disponible vs. Comprometida */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#111827] via-[#111827] to-[#231D0E] border border-[#FBBF24]/35 p-5 space-y-3.5">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#C0B296] p-5 space-y-3.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#FBBF24]/20 border border-[#FBBF24]/40 flex items-center justify-center text-[#FBBF24]">
+            <div className="w-9 h-9 rounded-xl bg-[#F5F0E5] border border-[#C0B296] flex items-center justify-center text-[#6B5830]">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#F9FAFB]">
+              <p className="text-xs font-bold text-[#162235]">
                 Línea de Compra Cashea
               </p>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Nivel inicial por defecto: {casheaProfile.defaultDownPaymentPct}%
               </p>
             </div>
@@ -150,7 +150,7 @@ export const CasheaPage: React.FC = () => {
               setDefaultPctInput(casheaProfile.defaultDownPaymentPct);
               setEditingProfile((v) => !v);
             }}
-            className="px-2.5 py-1.5 rounded-xl bg-[#090D16] border border-[#1F2937] text-[11px] font-semibold text-[#FBBF24] flex items-center gap-1 hover:border-[#FBBF24]/50"
+            className="px-2.5 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] font-semibold text-[#6B5830] flex items-center gap-1 hover:border-[#C0B296]"
           >
             <Pencil className="w-3 h-3" />
             Editar cupo
@@ -160,11 +160,11 @@ export const CasheaPage: React.FC = () => {
         {editingProfile && (
           <form
             onSubmit={handleSaveProfile}
-            className="rounded-2xl bg-[#090D16] border border-[#FBBF24]/40 p-3 space-y-2.5"
+            className="rounded-2xl bg-[#F4F7FB] border border-[#C0B296] p-3 space-y-2.5"
           >
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] text-[#9CA3AF] block mb-1">
+                <label className="text-[10px] text-[#526480] block mb-1">
                   Línea aprobada total (USD)
                 </label>
                 <input
@@ -172,17 +172,17 @@ export const CasheaPage: React.FC = () => {
                   step="5"
                   value={creditInput}
                   onChange={(e) => setCreditInput(e.target.value)}
-                  className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-3 py-1.5 text-xs font-mono text-[#F9FAFB]"
+                  className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-1.5 text-xs tabular-nums text-[#162235]"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-[#9CA3AF] block mb-1">
+                <label className="text-[10px] text-[#526480] block mb-1">
                   % Inicial de tu nivel
                 </label>
                 <select
                   value={defaultPctInput}
                   onChange={(e) => setDefaultPctInput(Number(e.target.value))}
-                  className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-1.5 text-xs text-[#F9FAFB]"
+                  className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
                 >
                   <option value={60}>60% (Nivel 1)</option>
                   <option value={50}>50% (Nivel 2)</option>
@@ -192,7 +192,7 @@ export const CasheaPage: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="w-full py-2 rounded-xl bg-[#FBBF24] text-[#090D16] text-xs font-extrabold flex items-center justify-center gap-1"
+              className="w-full py-2 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-xs font-extrabold flex items-center justify-center gap-1"
             >
               <Check className="w-3.5 h-3.5" />
               Guardar configuración Cashea
@@ -202,17 +202,17 @@ export const CasheaPage: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <p className="text-[11px] text-[#9CA3AF]">Disponible hoy</p>
-            <p className="text-2xl font-extrabold font-mono text-[#34D399]">
+            <p className="text-[11px] text-[#526480]">Disponible hoy</p>
+            <p className="text-2xl font-extrabold tabular-nums text-[#1F6E58]">
               {formatCurrency(summary.availableUsd, 'USD')}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] text-[#9CA3AF]">Comprometida</p>
-            <p className="text-xl font-extrabold font-mono text-[#FBBF24]">
+            <p className="text-[11px] text-[#526480]">Comprometida</p>
+            <p className="text-xl font-extrabold tabular-nums text-[#6B5830]">
               {formatCurrency(summary.committedUsd, 'USD')}
             </p>
-            <p className="text-[10px] text-[#9CA3AF] font-mono">
+            <p className="text-[10px] text-[#526480] tabular-nums">
               de {formatCurrency(summary.creditLineUsd, 'USD')}
             </p>
           </div>
@@ -220,19 +220,19 @@ export const CasheaPage: React.FC = () => {
 
         {/* Visual Utilization Bar */}
         <div className="space-y-1">
-          <div className="h-3 w-full rounded-full bg-[#090D16] border border-[#1F2937] overflow-hidden flex">
+          <div className="h-3 w-full rounded-full bg-[#F4F7FB] border border-[#DCE4F0] overflow-hidden flex">
             <div
-              className="h-full bg-[#FBBF24] transition-all"
+              className="h-full bg-[#6B5830] transition-all"
               style={{ width: `${summary.utilizationPct}%` }}
               title="Línea comprometida"
             />
             <div
-              className="h-full bg-[#10B981]/60 transition-all"
+              className="h-full bg-[#30476B]/60 transition-all"
               style={{ width: `${Math.max(0, 100 - summary.utilizationPct)}%` }}
               title="Línea disponible"
             />
           </div>
-          <div className="flex justify-between text-[10px] text-[#9CA3AF] font-mono">
+          <div className="flex justify-between text-[10px] text-[#526480] tabular-nums">
             <span>Ocupado: {summary.utilizationPct.toFixed(0)}%</span>
             <span>
               Libre: {(100 - summary.utilizationPct).toFixed(0)}%
@@ -242,14 +242,14 @@ export const CasheaPage: React.FC = () => {
       </section>
 
       {/* 2. Calculadora de Excedente en Caja */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3.5">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3.5">
         <div className="flex items-center gap-2">
-          <Calculator className="w-4 h-4 text-[#38BDF8]" />
+          <Calculator className="w-4 h-4 text-[#30476B]" />
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <h2 className="text-sm font-bold text-[#162235]">
               Calculadora de Excedente en Caja
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Simula cuánto pagas hoy si el precio supera tu línea disponible
             </p>
           </div>
@@ -257,7 +257,7 @@ export const CasheaPage: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-[#9CA3AF] block mb-1">
+            <label className="text-[10px] text-[#526480] block mb-1">
               Precio del producto (USD)
             </label>
             <input
@@ -266,11 +266,11 @@ export const CasheaPage: React.FC = () => {
               value={simPriceStr}
               onChange={(e) => setSimPriceStr(e.target.value)}
               placeholder="0.00"
-              className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-sm font-bold font-mono text-[#F9FAFB] focus:outline-none focus:border-[#38BDF8]"
+              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-sm font-bold tabular-nums text-[#162235] focus:outline-none focus:border-[#30476B]"
             />
           </div>
           <div>
-            <label className="text-[10px] text-[#9CA3AF] block mb-1">
+            <label className="text-[10px] text-[#526480] block mb-1">
               Comercio (opcional)
             </label>
             <input
@@ -278,14 +278,14 @@ export const CasheaPage: React.FC = () => {
               value={simMerchant}
               onChange={(e) => setSimMerchant(e.target.value)}
               placeholder="Ej. SoyTechno, IVOO"
-              className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB] focus:outline-none focus:border-[#38BDF8]"
+              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235] focus:outline-none focus:border-[#30476B]"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-[#9CA3AF] block mb-1">
+            <label className="text-[10px] text-[#526480] block mb-1">
               % Inicial ({simDownPct}%)
             </label>
             <div className="grid grid-cols-3 gap-1">
@@ -296,8 +296,8 @@ export const CasheaPage: React.FC = () => {
                   onClick={() => setSimDownPct(pct)}
                   className={`py-1.5 rounded-lg text-xs font-bold border ${
                     simDownPct === pct
-                      ? 'bg-[#FBBF24]/20 border-[#FBBF24] text-[#FBBF24]'
-                      : 'bg-[#090D16] border-[#1F2937] text-[#9CA3AF]'
+                      ? 'bg-[#F5F0E5] border-[#6B5830] text-[#6B5830]'
+                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
                   }`}
                 >
                   {pct}%
@@ -307,7 +307,7 @@ export const CasheaPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] text-[#9CA3AF] block mb-1">
+            <label className="text-[10px] text-[#526480] block mb-1">
               Modalidad de cuotas
             </label>
             <div className="grid grid-cols-4 gap-1">
@@ -318,8 +318,8 @@ export const CasheaPage: React.FC = () => {
                   onClick={() => setSimInstallments(n)}
                   className={`py-1.5 rounded-lg text-xs font-bold border ${
                     simInstallments === n
-                      ? 'bg-[#38BDF8]/20 border-[#38BDF8] text-[#38BDF8]'
-                      : 'bg-[#090D16] border-[#1F2937] text-[#9CA3AF]'
+                      ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
+                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
                   }`}
                 >
                   {n}
@@ -330,54 +330,54 @@ export const CasheaPage: React.FC = () => {
         </div>
 
         {simPrice > 0 && (
-          <div className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5 space-y-2 text-xs">
-            <div className="flex justify-between text-[#9CA3AF]">
+          <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-2 text-xs">
+            <div className="flex justify-between text-[#526480]">
               <span>Inicial base ({simDownPct}%)</span>
-              <span className="font-mono text-[#F9FAFB]">
+              <span className="tabular-nums text-[#162235]">
                 {formatCurrency(sim.standardDownPaymentUsd, 'USD')}
               </span>
             </div>
 
             {sim.excessCashUsd > 0 && (
-              <div className="flex justify-between text-[#FBBF24]">
+              <div className="flex justify-between text-[#6B5830]">
                 <span className="flex items-center gap-1 font-semibold">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   Excedente sobre tu cupo disponible
                 </span>
-                <span className="font-mono font-bold">
+                <span className="tabular-nums font-bold">
                   +{formatCurrency(sim.excessCashUsd, 'USD')}
                 </span>
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#1F2937] flex items-baseline justify-between">
+            <div className="pt-2 border-t border-[#DCE4F0] flex items-baseline justify-between">
               <div>
-                <p className="font-bold text-[#F9FAFB]">
+                <p className="font-bold text-[#162235]">
                   Toca pagar HOY en caja
                 </p>
-                <p className="text-[10px] text-[#9CA3AF]">
+                <p className="text-[10px] text-[#526480]">
                   Inicial {sim.excessCashUsd > 0 ? '+ Excedente' : 'sin excedente'}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-extrabold font-mono text-[#FBBF24]">
+                <p className="text-lg font-extrabold tabular-nums text-[#6B5830]">
                   {formatCurrency(sim.totalCashTodayUsd, 'USD')}
                 </p>
-                <p className="text-[11px] font-mono text-[#38BDF8]">
+                <p className="text-[11px] tabular-nums text-[#30476B]">
                   ≈ {formatCurrency(sim.totalCashTodayUsd * rates.bcvUsd, 'VES')} (BCV)
                 </p>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#1F2937] flex items-center justify-between">
-              <span className="text-[#9CA3AF]">
-                Quedan <strong className="text-[#F9FAFB]">{simInstallments} cuotas</strong> cada 14 días:
+            <div className="pt-2 border-t border-[#DCE4F0] flex items-center justify-between">
+              <span className="text-[#526480]">
+                Quedan <strong className="text-[#162235]">{simInstallments} cuotas</strong> cada 14 días:
               </span>
               <div className="text-right">
-                <p className="font-mono font-extrabold text-[#34D399]">
+                <p className="tabular-nums font-extrabold text-[#1F6E58]">
                   {formatCurrency(sim.installmentAmountUsd, 'USD')} c/u
                 </p>
-                <p className="text-[10px] font-mono text-[#9CA3AF]">
+                <p className="text-[10px] tabular-nums text-[#526480]">
                   ≈ {formatCurrency(sim.installmentAmountUsd * rates.bcvUsd, 'VES')} c/u
                 </p>
               </div>
@@ -386,7 +386,7 @@ export const CasheaPage: React.FC = () => {
             <button
               type="button"
               onClick={handleRegisterSimulatedPurchase}
-              className="w-full mt-1 py-2.5 rounded-xl bg-[#10B981]/20 border border-[#10B981]/40 text-[#34D399] font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-[#10B981]/30 transition-colors"
+              className="w-full mt-1 py-2.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[#1F6E58] font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-[#30476B]/30 transition-colors"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               Registrar esta compra usando {selectedAccount?.name ?? 'cuenta'}
@@ -396,13 +396,13 @@ export const CasheaPage: React.FC = () => {
       </section>
 
       {/* 3. Pagar / Adelantar Cuotas Activas */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <h2 className="text-sm font-bold text-[#162235]">
               Tus Compras y Cuotas
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Paga o adelanta a tasa BCV y libera cupo al instante
             </p>
           </div>
@@ -410,7 +410,7 @@ export const CasheaPage: React.FC = () => {
           <select
             value={selectedAccount?.id ?? ''}
             onChange={(e) => setPayAccountId(e.target.value)}
-            className="rounded-xl bg-[#090D16] border border-[#1F2937] px-2.5 py-1.5 text-[11px] text-[#F9FAFB]"
+            className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1.5 text-[11px] text-[#162235]"
           >
             {accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
@@ -421,7 +421,7 @@ export const CasheaPage: React.FC = () => {
         </div>
 
         {casheaPurchases.length === 0 ? (
-          <p className="text-xs text-[#9CA3AF] text-center py-6">
+          <p className="text-xs text-[#526480] text-center py-6">
             No tienes compras Cashea registradas.
           </p>
         ) : (
@@ -434,14 +434,14 @@ export const CasheaPage: React.FC = () => {
               return (
                 <div
                   key={purchase.id}
-                  className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5 space-y-2.5"
+                  className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-bold text-[#F9FAFB]">
+                      <p className="text-xs font-bold text-[#162235]">
                         {purchase.merchant}
                       </p>
-                      <p className="text-[11px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-[#526480]">
                         Total {formatCurrency(purchase.totalAmountUsd, 'USD')} ·
                         Inicial {formatCurrency(purchase.downPaymentUsd, 'USD')}
                       </p>
@@ -449,8 +449,8 @@ export const CasheaPage: React.FC = () => {
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         pendingCount === 0
-                          ? 'bg-[#34D399]/15 text-[#34D399]'
-                          : 'bg-[#FBBF24]/15 text-[#FBBF24]'
+                          ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                          : 'bg-[#F5F0E5] text-[#6B5830]'
                       }`}
                     >
                       {pendingCount === 0
@@ -459,7 +459,7 @@ export const CasheaPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <ul className="divide-y divide-[#1F2937]/70">
+                  <ul className="divide-y divide-[#EDF2F8]">
                     {purchase.installments.map((inst) => {
                       const bsBcv = inst.amountUsd * rates.bcvUsd;
                       const isPaid = inst.status === 'paid';
@@ -469,22 +469,22 @@ export const CasheaPage: React.FC = () => {
                           className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
                         >
                           <div>
-                            <p className="text-xs font-semibold text-[#F9FAFB]">
+                            <p className="text-xs font-semibold text-[#162235]">
                               Cuota #{inst.number} ·{' '}
-                              <span className="font-mono">
+                              <span className="tabular-nums">
                                 {formatCurrency(inst.amountUsd, 'USD')}
                               </span>
                             </p>
-                            <p className="text-[10px] text-[#9CA3AF]">
+                            <p className="text-[10px] text-[#526480]">
                               {formatShortDate(inst.dueDate)} ({inst.quincenaKey}) ·{' '}
-                              <span className="font-mono text-[#38BDF8]">
+                              <span className="tabular-nums text-[#30476B]">
                                 ≈ {formatCurrency(bsBcv, 'VES')}
                               </span>
                             </p>
                           </div>
 
                           {isPaid ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#34D399]">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1F6E58]">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Pagada
                             </span>
@@ -499,7 +499,7 @@ export const CasheaPage: React.FC = () => {
                                   accountId: selectedAccount.id,
                                 })
                               }
-                              className="px-2.5 py-1.5 rounded-xl bg-[#FBBF24] text-[#090D16] text-[11px] font-extrabold hover:brightness-110"
+                              className="px-2.5 py-1.5 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-[11px] font-extrabold hover:brightness-110"
                             >
                               Pagar / Adelantar
                             </button>

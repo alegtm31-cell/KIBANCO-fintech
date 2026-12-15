@@ -79,22 +79,22 @@ export const PlanPage: React.FC = () => {
         ]}
       />
       {/* 1. Month Selector + Segmented Switch (1 — 14 | 15 — 31) */}
-      <div className="rounded-3xl bg-[#111827] border border-[#1F2937] p-3 space-y-2.5">
+      <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-3 space-y-2.5">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={handlePrevMonth}
             aria-label="Mes anterior"
-            className="w-8 h-8 rounded-xl bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#F9FAFB]"
+            className="w-8 h-8 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div className="text-center">
-            <h1 className="text-sm font-extrabold text-[#F9FAFB]">
+            <h1 className="text-sm font-extrabold text-[#162235]">
               {MONTH_NAMES[selectedMonth - 1]} {selectedYear}
             </h1>
-            <p className="text-[10px] font-mono text-[#9CA3AF]">
+            <p className="text-[10px] tabular-nums text-[#526480]">
               {activeQuincenaKey}
             </p>
           </div>
@@ -103,21 +103,21 @@ export const PlanPage: React.FC = () => {
             type="button"
             onClick={handleNextMonth}
             aria-label="Mes siguiente"
-            className="w-8 h-8 rounded-xl bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#F9FAFB]"
+            className="w-8 h-8 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
         {/* Segmented Quincena Switch: 1 — 14 and 15 — 31 (or actual end day of month) */}
-        <div className="grid grid-cols-2 gap-1.5 bg-[#090D16] p-1 rounded-2xl border border-[#1F2937]">
+        <div className="grid grid-cols-2 gap-1.5 bg-[#F4F7FB] p-1 rounded-2xl border border-[#DCE4F0]">
           <button
             type="button"
             onClick={() => setSelectedHalf(1)}
             className={`py-2 rounded-xl text-xs font-bold transition-all ${
               selectedHalf === 1
-                ? 'bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/40 shadow-sm'
-                : 'text-[#9CA3AF] hover:text-[#F9FAFB]'
+                ? 'bg-[#E8EFFA] text-[#1F6E58] border border-[#C7D5EB] shadow-sm'
+                : 'text-[#526480] hover:text-[#162235]'
             }`}
           >
             1 — 14 <span className="text-[10px] opacity-75">(Q1)</span>
@@ -127,8 +127,8 @@ export const PlanPage: React.FC = () => {
             onClick={() => setSelectedHalf(2)}
             className={`py-2 rounded-xl text-xs font-bold transition-all ${
               selectedHalf === 2
-                ? 'bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/40 shadow-sm'
-                : 'text-[#9CA3AF] hover:text-[#F9FAFB]'
+                ? 'bg-[#E8EFFA] text-[#1F6E58] border border-[#C7D5EB] shadow-sm'
+                : 'text-[#526480] hover:text-[#162235]'
             }`}
           >
             15 — {daysInSelectedMonth}{' '}
@@ -153,34 +153,34 @@ export const PlanPage: React.FC = () => {
       <CategoryBudgetBars quincenaKey={activeQuincenaKey} />
 
       {/* 7. Configurador de Ingreso Base y Gastos Semanales Estimados */}
-      <div className="rounded-3xl bg-[#111827] border border-[#1F2937] overflow-hidden">
+      <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] overflow-hidden">
         <button
           type="button"
           onClick={() => setShowBaselineConfig((v) => !v)}
-          className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#090D16]/40 transition-colors"
+          className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#EDF2F8] transition-colors"
         >
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#38BDF8]/15 text-[#38BDF8] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center">
               <Settings2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#F9FAFB]">
+              <p className="text-xs font-bold text-[#162235]">
                 Configurar Ingresos y Gastos Semanales Base
               </p>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Pasaje, comidas semanales en Bs/USD y ahorro meta mensual
               </p>
             </div>
           </div>
           {showBaselineConfig ? (
-            <ChevronUp className="w-4 h-4 text-[#9CA3AF]" />
+            <ChevronUp className="w-4 h-4 text-[#526480]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-[#9CA3AF]" />
+            <ChevronDown className="w-4 h-4 text-[#526480]" />
           )}
         </button>
 
         {showBaselineConfig && (
-          <div className="p-3 pt-0 border-t border-[#1F2937]/70">
+          <div className="p-3 pt-0 border-t border-[#EDF2F8]">
             <BaselineExpensesConfigurator />
           </div>
         )}

@@ -114,29 +114,29 @@ export const ShoppingListsPage: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={closeSubView}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
           Herramientas
         </button>
-        <h1 className="text-sm font-bold text-[#F9FAFB]">Lista de Compras</h1>
-        <span className="text-xs text-[#9CA3AF]">
+        <h1 className="text-sm font-bold text-[#162235]">Lista de Compras</h1>
+        <span className="text-xs text-[#526480]">
           {shoppingLists.length} {shoppingLists.length === 1 ? 'lista' : 'listas'}
         </span>
       </div>
 
       {/* Historical Monthly Market Chart */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-2.5">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <h2 className="text-sm font-bold text-[#162235]">
               Egresos de Mercado · Histórico Mensual
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Evolución de compras de supermercado (USD)
             </p>
           </div>
-          <ShoppingCart className="w-4 h-4 text-[#10B981]" />
+          <ShoppingCart className="w-4 h-4 text-[#30476B]" />
         </div>
 
         <div className="h-36 w-full pt-1">
@@ -147,30 +147,30 @@ export const ShoppingListsPage: React.FC = () => {
             >
               <XAxis
                 dataKey="label"
-                tick={{ fill: '#9CA3AF', fontSize: 10 }}
+                tick={{ fill: '#526480', fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: '#9CA3AF', fontSize: 10 }}
+                tick={{ fill: '#526480', fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: '#1F2937', opacity: 0.35 }}
+                cursor={{ fill: '#EDF2F8', opacity: 0.35 }}
                 contentStyle={{
-                  backgroundColor: '#090D16',
-                  borderColor: '#1F2937',
+                  backgroundColor: '#FFFFFF',
+                  borderColor: '#DCE4F0',
                   borderRadius: '12px',
                   fontSize: '11px',
-                  color: '#F9FAFB',
+                  color: '#162235',
                 }}
                 formatter={(val: number) => [
                   formatCurrency(val, 'USD'),
                   'Mercado',
                 ]}
               />
-              <Bar dataKey="usd" fill="#10B981" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="usd" fill="#30476B" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -183,11 +183,11 @@ export const ShoppingListsPage: React.FC = () => {
           value={newListTitle}
           onChange={(e) => setNewListTitle(e.target.value)}
           placeholder="Nueva lista (ej. Mercado Fin de Semana, Farmacia...)"
-          className="flex-1 rounded-2xl bg-[#111827] border border-[#1F2937] px-3.5 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+          className="flex-1 rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] px-3.5 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
         />
         <button
           type="submit"
-          className="px-3.5 rounded-2xl bg-[#10B981] text-[#090D16] text-xs font-extrabold flex items-center gap-1"
+          className="px-3.5 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center gap-1"
         >
           <Plus className="w-4 h-4" />
           Crear
@@ -215,16 +215,16 @@ export const ShoppingListsPage: React.FC = () => {
           return (
             <section
               key={list.id}
-              className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3"
+              className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#F9FAFB]">
+                  <h3 className="text-sm font-extrabold text-[#162235]">
                     {list.title}
                   </h3>
-                  <p className="text-[11px] text-[#9CA3AF]">
+                  <p className="text-[11px] text-[#526480]">
                     En carrito:{' '}
-                    <strong className="font-mono text-[#34D399]">
+                    <strong className="tabular-nums text-[#1F6E58]">
                       {formatCurrency(checkedUsd, 'USD')}
                     </strong>{' '}
                     (≈ {formatCurrency(checkedVes, 'VES', true)}) · Total est.{' '}
@@ -233,7 +233,7 @@ export const ShoppingListsPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => deleteShoppingList(list.id)}
-                  className="p-1.5 text-[#9CA3AF] hover:text-[#F87171]"
+                  className="p-1.5 text-[#526480] hover:text-[#9E3B3B]"
                   title="Eliminar lista"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -245,7 +245,7 @@ export const ShoppingListsPage: React.FC = () => {
                 {list.items.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 flex items-center justify-between gap-2"
+                    className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 flex items-center justify-between gap-2"
                   >
                     <button
                       type="button"
@@ -253,15 +253,15 @@ export const ShoppingListsPage: React.FC = () => {
                       className="flex items-center gap-2.5 text-left min-w-0 flex-1"
                     >
                       {item.checked ? (
-                        <CheckSquare className="w-4 h-4 text-[#10B981] shrink-0" />
+                        <CheckSquare className="w-4 h-4 text-[#30476B] shrink-0" />
                       ) : (
-                        <Square className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+                        <Square className="w-4 h-4 text-[#526480] shrink-0" />
                       )}
                       <span
                         className={`text-xs truncate ${
                           item.checked
-                            ? 'line-through text-[#9CA3AF]'
-                            : 'text-[#F9FAFB] font-medium'
+                            ? 'line-through text-[#526480]'
+                            : 'text-[#162235] font-medium'
                         }`}
                       >
                         {item.name}
@@ -269,13 +269,13 @@ export const ShoppingListsPage: React.FC = () => {
                     </button>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-mono text-[#38BDF8]">
+                      <span className="text-xs tabular-nums text-[#30476B]">
                         {formatCurrency(item.estimatedUsd, 'USD')}
                       </span>
                       <button
                         type="button"
                         onClick={() => removeShoppingListItem(list.id, item.id)}
-                        className="text-[#9CA3AF] hover:text-[#F87171]"
+                        className="text-[#526480] hover:text-[#9E3B3B]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -299,7 +299,7 @@ export const ShoppingListsPage: React.FC = () => {
                     }))
                   }
                   placeholder="Producto..."
-                  className="col-span-5 rounded-xl bg-[#090D16] border border-[#1F2937] px-2.5 py-1.5 text-xs text-[#F9FAFB]"
+                  className="col-span-5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
                 />
                 <input
                   type="number"
@@ -312,7 +312,7 @@ export const ShoppingListsPage: React.FC = () => {
                     }))
                   }
                   placeholder="Precio"
-                  className="col-span-3 rounded-xl bg-[#090D16] border border-[#1F2937] px-2 py-1.5 text-xs font-mono text-[#F9FAFB]"
+                  className="col-span-3 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-1.5 text-xs tabular-nums text-[#162235]"
                 />
                 <select
                   value={draft.currency}
@@ -325,14 +325,14 @@ export const ShoppingListsPage: React.FC = () => {
                       },
                     }))
                   }
-                  className="col-span-2 rounded-xl bg-[#090D16] border border-[#1F2937] px-1.5 py-1.5 text-[11px] text-[#F9FAFB]"
+                  className="col-span-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-1.5 py-1.5 text-[11px] text-[#162235]"
                 >
                   <option value="USD">USD</option>
                   <option value="VES">Bs</option>
                 </select>
                 <button
                   type="submit"
-                  className="col-span-2 rounded-xl bg-[#10B981]/20 border border-[#10B981]/40 text-[#34D399] flex items-center justify-center"
+                  className="col-span-2 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[#1F6E58] flex items-center justify-center"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -340,11 +340,11 @@ export const ShoppingListsPage: React.FC = () => {
 
               {/* 1-Tap Market Checkout */}
               {checkedUsd > 0 && (
-                <div className="pt-2 border-t border-[#1F2937] flex items-center gap-2">
+                <div className="pt-2 border-t border-[#DCE4F0] flex items-center gap-2">
                   <select
                     value={checkoutAccId}
                     onChange={(e) => setCheckoutAccId(e.target.value)}
-                    className="rounded-xl bg-[#090D16] border border-[#1F2937] px-2.5 py-2 text-[11px] text-[#F9FAFB]"
+                    className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235]"
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
@@ -357,7 +357,7 @@ export const ShoppingListsPage: React.FC = () => {
                     onClick={() =>
                       checkoutCheckedShoppingItems(list.id, checkoutAccId)
                     }
-                    className="flex-1 py-2 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-extrabold hover:brightness-110"
+                    className="flex-1 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold hover:brightness-110"
                   >
                     Registrar compra ({formatCurrency(checkedUsd, 'USD')})
                   </button>

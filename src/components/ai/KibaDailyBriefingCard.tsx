@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, PawPrint, RefreshCw, Sparkles } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 
 export const KibaDailyBriefingCard: React.FC = () => {
@@ -13,49 +13,36 @@ export const KibaDailyBriefingCard: React.FC = () => {
   if (!dailyBriefing && !isGeneratingBriefing) return null;
 
   return (
-    <section className="rounded-3xl bg-gradient-to-r from-[#111827] via-[#0F1B29] to-[#111827] border border-[#38BDF8]/30 p-4 space-y-2.5">
+    <section className="kb-card rounded-2xl p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 flex items-center justify-center text-[#10B981]">
-            <PawPrint className="w-4 h-4" />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="text-xs font-extrabold text-[#F9FAFB]">
-              Diagnóstico Diario · Kiba AI
-            </h2>
-            <Sparkles className="w-3 h-3 text-[#38BDF8]" />
-          </div>
-        </div>
-
+        <h2 className="text-xs font-bold text-[#162235]">Resumen del día</h2>
         <button
           type="button"
           onClick={() => void ensureDailyBriefing(true)}
           disabled={isGeneratingBriefing}
-          aria-label="Actualizar briefing de Kiba AI"
-          className="p-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[#9CA3AF] hover:text-[#38BDF8]"
+          aria-label="Actualizar resumen"
+          className="p-1.5 rounded-lg text-[#788BAB] hover:text-[#30476B] hover:bg-[#EDF2F8] transition-colors"
         >
           <RefreshCw
-            className={`w-3 h-3 ${isGeneratingBriefing ? 'animate-spin text-[#38BDF8]' : ''}`}
+            className={`w-3.5 h-3.5 ${isGeneratingBriefing ? 'animate-spin text-[#30476B]' : ''}`}
           />
         </button>
       </div>
 
-      <p className="text-xs text-[#9CA3AF] leading-relaxed">
+      <p className="text-xs text-[#526480] leading-relaxed">
         {dailyBriefing
           ? dailyBriefing.briefingText
-          : 'Generando tu diagnóstico financiero del día...'}
+          : 'Calculando el resumen financiero de hoy...'}
       </p>
 
-      <div className="flex items-center justify-between pt-1">
-        <span className="text-[10px] font-mono text-[#9CA3AF]">
-          Cache diario · Coste $0.00
-        </span>
+      <div className="flex justify-end pt-0.5">
         <button
           type="button"
           onClick={() => setKibaOpen(true)}
-          className="text-xs font-bold text-[#38BDF8] inline-flex items-center gap-0.5 hover:underline"
+          className="text-xs font-semibold text-[#30476B] inline-flex items-center gap-0.5 hover:underline underline-offset-4"
         >
-          Simular compra o auditar <ChevronRight className="w-3.5 h-3.5" />
+          Simular compra o auditar quincena
+          <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>
     </section>

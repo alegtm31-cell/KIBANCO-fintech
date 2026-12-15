@@ -116,17 +116,17 @@ export const AccountsPage: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={closeSubView}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
           Volver
         </button>
-        <h1 className="text-sm font-bold text-[#F9FAFB]">
+        <h1 className="text-sm font-bold text-[#162235]">
           Cuentas y Bancos
         </h1>
         <button
           onClick={() => setIsCreating((v) => !v)}
-          className="px-2.5 py-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 text-xs font-bold text-[#34D399] flex items-center gap-1"
+          className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#1F6E58] flex items-center gap-1"
         >
           {isCreating ? (
             <>
@@ -155,15 +155,15 @@ export const AccountsPage: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreateAccount}
-          className="rounded-3xl bg-[#111827] border border-[#10B981]/40 p-4 space-y-3"
+          className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-3"
         >
-          <p className="text-xs font-bold text-[#F9FAFB]">
+          <p className="text-xs font-bold text-[#162235]">
             Agregar Banco, Wallet o Efectivo
           </p>
 
           {/* Venezuelan & Digital Wallet Presets */}
           <div>
-            <p className="text-[10px] text-[#9CA3AF] mb-1.5">
+            <p className="text-[10px] text-[#526480] mb-1.5">
               Selección rápida de bancos / wallets:
             </p>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -174,8 +174,8 @@ export const AccountsPage: React.FC = () => {
                   onClick={() => handleSelectPreset(preset)}
                   className={`shrink-0 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors ${
                     newName === preset.name
-                      ? 'bg-[#10B981]/20 border-[#10B981] text-[#34D399]'
-                      : 'bg-[#090D16] border-[#1F2937] text-[#9CA3AF] hover:text-[#F9FAFB]'
+                      ? 'bg-[#E8EFFA] border-[#30476B] text-[#1F6E58]'
+                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480] hover:text-[#162235]'
                   }`}
                 >
                   {preset.name}
@@ -190,18 +190,18 @@ export const AccountsPage: React.FC = () => {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Nombre del banco o cuenta (ej. Banco de Venezuela, Zelle...)"
-            className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB]"
+            className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
           />
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Moneda
               </label>
               <select
                 value={newCurrency}
                 onChange={(e) => setNewCurrency(e.target.value as CurrencyCode)}
-                className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-2 py-2 text-xs text-[#F9FAFB]"
+                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-2 text-xs text-[#162235]"
               >
                 <option value="VES">Bs (VES)</option>
                 <option value="USD">USD</option>
@@ -211,13 +211,13 @@ export const AccountsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Tasa ref.
               </label>
               <select
                 value={newRateType}
                 onChange={(e) => setNewRateType(e.target.value as RateMode)}
-                className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-2 py-2 text-xs text-[#F9FAFB]"
+                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-2 text-xs text-[#162235]"
               >
                 <option value="BCV">BCV</option>
                 <option value="PARALLEL">USDT / Par.</option>
@@ -225,7 +225,7 @@ export const AccountsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Saldo inicial
               </label>
               <input
@@ -233,14 +233,14 @@ export const AccountsPage: React.FC = () => {
                 step="0.01"
                 value={newBalanceStr}
                 onChange={(e) => setNewBalanceStr(e.target.value)}
-                className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-2.5 py-2 text-xs font-mono text-[#F9FAFB]"
+                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs tabular-nums text-[#162235]"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-extrabold flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
           >
             <Check className="w-4 h-4" />
             Guardar Cuenta
@@ -250,26 +250,26 @@ export const AccountsPage: React.FC = () => {
 
       {/* 1-Click Quick Reconciliation Banner (Primary Bank / VES Account) */}
       {primaryBankAccount && (
-        <section className="rounded-3xl bg-gradient-to-br from-[#111827] to-[#0E1B2A] border border-[#38BDF8]/30 p-4">
+        <section className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#38BDF8]/15 border border-[#38BDF8]/30 flex items-center justify-center text-[#38BDF8]">
+              <div className="w-10 h-10 rounded-2xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center justify-center text-[#30476B]">
                 <Landmark className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-bold text-[#F9FAFB]">
+                <p className="text-xs font-bold text-[#162235]">
                   Reconciliación 1-Clic ({primaryBankAccount.name})
                 </p>
-                <p className="text-[11px] text-[#9CA3AF]">
+                <p className="text-[11px] text-[#526480]">
                   Saldo en Kibanco:{' '}
-                  <span className="font-mono text-[#38BDF8]">
+                  <span className="tabular-nums text-[#30476B]">
                     {formatCurrency(
                       primaryBankAccount.balance,
                       primaryBankAccount.currency
                     )}
                   </span>
                   {' · '}Total global:{' '}
-                  <strong className="font-mono text-[#34D399]">
+                  <strong className="tabular-nums text-[#1F6E58]">
                     {formatCurrency(totalUsd, 'USD')}
                   </strong>
                 </p>
@@ -279,7 +279,7 @@ export const AccountsPage: React.FC = () => {
 
           <button
             onClick={() => setReconcilingAccount(primaryBankAccount)}
-            className="w-full mt-3 py-2.5 rounded-xl bg-[#38BDF8] text-[#090D16] font-bold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 active:scale-[0.99] transition-all"
+            className="w-full mt-3 py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white font-bold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 active:scale-[0.99] transition-all"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Actualizar saldo real {primaryBankAccount.name}
@@ -289,11 +289,11 @@ export const AccountsPage: React.FC = () => {
 
       {/* Devaluation Alert on VES Balances */}
       {vesLossUsd > 0.25 && (
-        <div className="rounded-2xl bg-[#FBBF24]/10 border border-[#FBBF24]/30 px-3.5 py-3 flex items-center gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-[#FBBF24] shrink-0" />
-          <p className="text-xs text-[#F9FAFB]">
+        <div className="rounded-2xl bg-[#F5F0E5] border border-[#C0B296] px-3.5 py-3 flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-[#6B5830] shrink-0" />
+          <p className="text-xs text-[#162235]">
             Bolívares en mano · ya perdieron{' '}
-            <strong className="font-mono text-[#FBBF24]">
+            <strong className="tabular-nums text-[#6B5830]">
               {formatCurrency(vesLossUsd, 'USD')}
             </strong>{' '}
             frente a su costo histórico de entrada.
@@ -302,16 +302,16 @@ export const AccountsPage: React.FC = () => {
       )}
 
       {/* Bank Inbox (Modo Lectura — any VES bank) */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Inbox className="w-4 h-4 text-[#38BDF8]" />
+            <Inbox className="w-4 h-4 text-[#30476B]" />
             <div>
-              <h2 className="text-sm font-bold text-[#F9FAFB]">
+              <h2 className="text-sm font-bold text-[#162235]">
                 Bandeja Bancaria (Modo Lectura)
               </h2>
-              <p className="text-[10px] text-[#9CA3AF]">
-                Listener en <code className="text-[#38BDF8]">bank_inbox</code> ·
+              <p className="text-[10px] text-[#526480]">
+                Listener en <code className="text-[#30476B]">bank_inbox</code> ·
                 BNC, BDV, Mercantil, Banesco
               </p>
             </div>
@@ -319,7 +319,7 @@ export const AccountsPage: React.FC = () => {
           {isDemoMode && (
             <button
               onClick={simulateBncInboxNotification}
-              className="px-2.5 py-1.5 rounded-xl bg-[#090D16] border border-[#1F2937] text-[10px] font-semibold text-[#38BDF8] flex items-center gap-1 hover:border-[#38BDF8]/50"
+              className="px-2.5 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-[10px] font-semibold text-[#30476B] flex items-center gap-1 hover:border-[#788BAB]"
             >
               <MailPlus className="w-3 h-3" />
               Simular alerta
@@ -328,12 +328,12 @@ export const AccountsPage: React.FC = () => {
         </div>
 
         {pendingInbox.length > 0 && (
-          <div className="flex items-center justify-between gap-2 text-[11px] bg-[#090D16] border border-[#1F2937] rounded-xl px-3 py-2">
-            <span className="text-[#9CA3AF]">Aplicar alertas a cuenta:</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] bg-[#F4F7FB] border border-[#DCE4F0] rounded-xl px-3 py-2">
+            <span className="text-[#526480]">Aplicar alertas a cuenta:</span>
             <select
               value={inboxTargetAccId}
               onChange={(e) => setInboxTargetAccId(e.target.value)}
-              className="rounded-lg bg-[#111827] border border-[#1F2937] px-2 py-1 text-[11px] text-[#F9FAFB]"
+              className="rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-[11px] text-[#162235]"
             >
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
@@ -345,7 +345,7 @@ export const AccountsPage: React.FC = () => {
         )}
 
         {pendingInbox.length === 0 ? (
-          <div className="rounded-2xl bg-[#090D16]/70 border border-[#1F2937] p-4 text-center text-xs text-[#9CA3AF]">
+          <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-4 text-center text-xs text-[#526480]">
             Sin correos bancarios pendientes por conciliar.
           </div>
         ) : (
@@ -371,37 +371,37 @@ export const AccountsPage: React.FC = () => {
               return (
                 <div
                   key={msg.id}
-                  className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3 space-y-2.5"
+                  className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           isIncome
-                            ? 'bg-[#34D399]/15 text-[#34D399]'
-                            : 'bg-[#F87171]/15 text-[#F87171]'
+                            ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                            : 'bg-[#FBECEC] text-[#9E3B3B]'
                         }`}
                       >
                         {isIncome ? 'Ingreso' : 'Egreso'} {msg.bank ?? 'Banco'} ·
                         Ref {msg.reference}
                       </span>
-                      <p className="text-[11px] text-[#9CA3AF] mt-1.5 leading-snug">
+                      <p className="text-[11px] text-[#526480] mt-1.5 leading-snug">
                         {msg.rawText}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p
-                        className={`text-xs font-extrabold font-mono ${
-                          isIncome ? 'text-[#34D399]' : 'text-[#F87171]'
+                        className={`text-xs font-extrabold tabular-nums ${
+                          isIncome ? 'text-[#1F6E58]' : 'text-[#9E3B3B]'
                         }`}
                       >
                         {isIncome ? '+' : '-'}
                         {formatCurrency(msg.amount, 'VES')}
                       </p>
-                      <p className="text-[10px] font-mono text-[#38BDF8]">
+                      <p className="text-[10px] tabular-nums text-[#30476B]">
                         ≈ {formatCurrency(usdVal, 'USD')}
                       </p>
-                      <p className="text-[10px] text-[#9CA3AF]">
+                      <p className="text-[10px] text-[#526480]">
                         {formatShortDate(msg.date)}
                       </p>
                     </div>
@@ -416,7 +416,7 @@ export const AccountsPage: React.FC = () => {
                           [msg.id]: e.target.value,
                         }))
                       }
-                      className="flex-1 rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-1.5 text-[11px] text-[#F9FAFB]"
+                      className="flex-1 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-[11px] text-[#162235]"
                     >
                       {catOptions.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -429,7 +429,7 @@ export const AccountsPage: React.FC = () => {
                         targetAcc &&
                         processBankInboxMessage(msg.id, targetAcc.id, chosenCat)
                       }
-                      className="px-3 py-1.5 rounded-xl bg-[#10B981] text-[#090D16] text-[11px] font-bold flex items-center gap-1 hover:brightness-110"
+                      className="px-3 py-1.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-[11px] font-bold flex items-center gap-1 hover:brightness-110"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Aprobar
@@ -437,7 +437,7 @@ export const AccountsPage: React.FC = () => {
                     <button
                       onClick={() => dismissBankInboxMessage(msg.id)}
                       aria-label="Descartar alerta bancaria"
-                      className="p-1.5 rounded-xl bg-[#111827] border border-[#1F2937] text-[#9CA3AF] hover:text-[#F87171]"
+                      className="p-1.5 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] text-[#526480] hover:text-[#9E3B3B]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -451,31 +451,31 @@ export const AccountsPage: React.FC = () => {
 
       {/* Percentage Breakdown by Account inside each Currency */}
       <section className="space-y-3">
-        <h2 className="text-sm font-bold text-[#F9FAFB] px-0.5">
+        <h2 className="text-sm font-bold text-[#162235] px-0.5">
           Desglose por Divisa
         </h2>
 
         {groupedByCurrency.map((group) => (
           <div
             key={group.currency}
-            className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3"
+            className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
           >
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-2.5">
+            <div className="flex items-center justify-between border-b border-[#DCE4F0] pb-2.5">
               <div>
-                <span className="text-xs font-extrabold tracking-wide text-[#F9FAFB]">
+                <span className="text-xs font-extrabold tracking-wide text-[#162235]">
                   {group.currency}
                 </span>
-                <span className="text-[11px] text-[#9CA3AF] ml-2">
+                <span className="text-[11px] text-[#526480] ml-2">
                   {group.items.length}{' '}
                   {group.items.length === 1 ? 'cuenta' : 'cuentas'}
                 </span>
               </div>
               <div className="text-right">
-                <p className="text-sm font-extrabold font-mono text-[#F9FAFB]">
+                <p className="text-sm font-extrabold tabular-nums text-[#162235]">
                   {formatCurrency(group.totalNative, group.currency)}
                 </p>
                 {group.currency !== 'USD' && (
-                  <p className="text-[10px] font-mono text-[#38BDF8]">
+                  <p className="text-[10px] tabular-nums text-[#30476B]">
                     ≈ {formatCurrency(group.totalGroupUsd, 'USD')}
                   </p>
                 )}
@@ -499,10 +499,10 @@ export const AccountsPage: React.FC = () => {
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: acc.color }}
                           />
-                          <span className="text-xs font-semibold text-[#F9FAFB] truncate">
+                          <span className="text-xs font-semibold text-[#162235] truncate">
                             {acc.name}
                           </span>
-                          <span className="text-[10px] font-mono text-[#9CA3AF]">
+                          <span className="text-[10px] tabular-nums text-[#526480]">
                             ({sharePct.toFixed(0)}%)
                           </span>
                         </div>
@@ -510,17 +510,17 @@ export const AccountsPage: React.FC = () => {
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <div className="text-right">
-                          <p className="text-xs font-bold font-mono text-[#F9FAFB]">
+                          <p className="text-xs font-bold tabular-nums text-[#162235]">
                             {formatCurrency(acc.balance, acc.currency)}
                           </p>
-                          <p className="text-[10px] font-mono text-[#9CA3AF]">
+                          <p className="text-[10px] tabular-nums text-[#526480]">
                             ≈ {formatCurrency(usdVal, 'USD')}
                           </p>
                         </div>
                         <button
                           onClick={() => setReconcilingAccount(acc)}
                           title={`Ajustar saldo real de ${acc.name}`}
-                          className="p-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[#38BDF8] hover:border-[#38BDF8]/60"
+                          className="p-1.5 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] text-[#30476B] hover:border-[#788BAB]"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                         </button>
@@ -528,7 +528,7 @@ export const AccountsPage: React.FC = () => {
                           <button
                             onClick={() => deleteAccount(acc.id)}
                             title={`Eliminar ${acc.name}`}
-                            className="p-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[#9CA3AF] hover:text-[#F87171]"
+                            className="p-1.5 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] text-[#526480] hover:text-[#9E3B3B]"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -536,7 +536,7 @@ export const AccountsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="h-1.5 rounded-full bg-[#090D16] overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-[#F4F7FB] overflow-hidden">
                       <div
                         className="h-full rounded-full transition-all"
                         style={{

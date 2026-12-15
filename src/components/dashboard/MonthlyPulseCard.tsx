@@ -30,41 +30,41 @@ export const MonthlyPulseCard: React.FC = () => {
 
   return (
     <section className="space-y-4">
-      {/* Monthly Income vs Expense Comparison */}
-      <div className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4">
+      {/* Monthly Income vs Expense */}
+      <div className="kb-card rounded-2xl p-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#F9FAFB]">Resumen del Mes</h2>
-          <span className="text-[11px] text-[#9CA3AF]">Equivalente USD</span>
+          <h2 className="text-sm font-bold text-[#162235]">Resumen del Mes</h2>
+          <span className="text-xs text-[#788BAB]">Equivalente USD</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3">
-            <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF]">
-              <ArrowDownLeft className="w-3.5 h-3.5 text-[#34D399]" />
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs text-[#526480]">
+              <ArrowDownLeft className="w-3.5 h-3.5 text-[#1F6E58]" />
               <span>Ingresos</span>
             </div>
-            <p className="text-base font-extrabold font-mono text-[#34D399] mt-1">
+            <p className="text-lg font-bold tabular-nums text-[#1F6E58] mt-1">
               {formatCurrency(totalIncomeUsd, 'USD')}
             </p>
-            <div className="h-1.5 rounded-full bg-[#1F2937] mt-2 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-[#EDF2F8] mt-2 overflow-hidden">
               <div
-                className="h-full bg-[#34D399] rounded-full"
+                className="h-full bg-[#1F6E58] rounded-full"
                 style={{ width: `${(totalIncomeUsd / maxBar) * 100}%` }}
               />
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3">
-            <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF]">
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#F87171]" />
+          <div>
+            <div className="flex items-center gap-1.5 text-xs text-[#526480]">
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#9E3B3B]" />
               <span>Egresos</span>
             </div>
-            <p className="text-base font-extrabold font-mono text-[#F87171] mt-1">
+            <p className="text-lg font-bold tabular-nums text-[#9E3B3B] mt-1">
               {formatCurrency(totalExpenseUsd, 'USD')}
             </p>
-            <div className="h-1.5 rounded-full bg-[#1F2937] mt-2 overflow-hidden">
+            <div className="h-1.5 rounded-full bg-[#EDF2F8] mt-2 overflow-hidden">
               <div
-                className="h-full bg-[#F87171] rounded-full"
+                className="h-full bg-[#9E3B3B] rounded-full"
                 style={{ width: `${(totalExpenseUsd / maxBar) * 100}%` }}
               />
             </div>
@@ -73,26 +73,26 @@ export const MonthlyPulseCard: React.FC = () => {
       </div>
 
       {/* Latest 5 Movements */}
-      <div className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4">
+      <div className="kb-card rounded-2xl p-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-[#F9FAFB]">
+          <h2 className="text-sm font-bold text-[#162235]">
             Últimos Movimientos
           </h2>
           <button
             onClick={() => setActiveTab('movimientos')}
-            className="text-xs font-semibold text-[#38BDF8] flex items-center gap-0.5 hover:underline"
+            className="text-xs font-semibold text-[#30476B] flex items-center gap-0.5 hover:underline underline-offset-4"
           >
             Ver todos <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {recentFive.length === 0 ? (
-          <div className="py-6 text-center text-xs text-[#9CA3AF]">
-            <ReceiptText className="w-6 h-6 mx-auto mb-1.5 opacity-50" />
+          <div className="py-6 text-center text-xs text-[#526480]">
+            <ReceiptText className="w-6 h-6 mx-auto mb-1.5 text-[#788BAB]" />
             Aún no hay movimientos registrados. Toca el botón + para empezar.
           </div>
         ) : (
-          <ul className="divide-y divide-[#1F2937]/70">
+          <ul className="divide-y divide-[#EDF2F8]">
             {recentFive.map((tx) => {
               const account = accounts.find((a) => a.id === tx.accountId);
               const category = categories.find((c) => c.id === tx.categoryId);
@@ -106,12 +106,12 @@ export const MonthlyPulseCard: React.FC = () => {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border border-[#1F2937] ${
+                      className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center ${
                         isTransfer
-                          ? 'bg-[#38BDF8]/10 text-[#38BDF8]'
+                          ? 'bg-[#E8EFFA] text-[#30476B]'
                           : isIncome
-                            ? 'bg-[#34D399]/10 text-[#34D399]'
-                            : 'bg-[#F87171]/10 text-[#F87171]'
+                            ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                            : 'bg-[#FBECEC] text-[#9E3B3B]'
                       }`}
                     >
                       {isTransfer ? (
@@ -123,45 +123,31 @@ export const MonthlyPulseCard: React.FC = () => {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#F9FAFB] truncate">
+                      <p className="text-xs font-semibold text-[#162235] truncate">
                         {tx.note || category?.name || 'Movimiento'}
                       </p>
-                      <p className="text-[11px] text-[#9CA3AF] truncate">
+                      <p className="text-[11px] text-[#526480] truncate">
                         {account?.name ?? 'Cuenta'} · {formatShortDate(tx.date)}
-                        {tx.source === 'bank_sync' && (
-                          <span className="ml-1.5 text-[10px] text-[#38BDF8]">
-                            BNC
-                          </span>
-                        )}
-                        {tx.source === 'sms_parser' && (
-                          <span className="ml-1.5 text-[10px] text-[#38BDF8]">
-                            SMS
-                          </span>
-                        )}
-                        {tx.source === 'cashea' && (
-                          <span className="ml-1.5 text-[10px] text-[#FBBF24]">
-                            Cashea
-                          </span>
-                        )}
+                        {tx.paymentMethod && ` · ${tx.paymentMethod}`}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
                     <p
-                      className={`text-xs font-bold font-mono ${
+                      className={`text-xs font-bold tabular-nums ${
                         isTransfer
-                          ? 'text-[#38BDF8]'
+                          ? 'text-[#30476B]'
                           : isIncome
-                            ? 'text-[#34D399]'
-                            : 'text-[#F87171]'
+                            ? 'text-[#1F6E58]'
+                            : 'text-[#9E3B3B]'
                       }`}
                     >
                       {isTransfer ? '⇄ ' : isIncome ? '+' : '-'}
                       {formatCurrency(tx.amountOriginal, tx.currencyOriginal)}
                     </p>
                     {tx.currencyOriginal !== 'USD' && (
-                      <p className="text-[10px] font-mono text-[#9CA3AF]">
+                      <p className="text-[11px] tabular-nums text-[#788BAB]">
                         ≈ {formatCurrency(tx.amountUsdEquivalent, 'USD')}
                       </p>
                     )}

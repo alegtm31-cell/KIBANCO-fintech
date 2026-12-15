@@ -1,31 +1,59 @@
 @import "tailwindcss";
 
 @theme {
-  --color-midnight: #090D16;
-  --color-surface: #111827;
-  --color-border-subtle: #1F2937;
-  --color-emerald-fintech: #10B981;
-  --color-cyan-electric: #38BDF8;
-  --color-income: #34D399;
-  --color-expense: #F87171;
-  --color-warning: #FBBF24;
-  --color-text-primary: #F9FAFB;
-  --color-text-secondary: #9CA3AF;
+  /* Core 5-Swatch Institutional Palette */
+  --color-navy: #30476B;
+  --color-navy-hover: #243754;
+  --color-bronze: #6B5830;
+  --color-bronze-hover: #574726;
+  --color-steel: #788BAB;
+  --color-sand: #C0B296;
+  --color-periwinkle: #C7D5EB;
+
+  /* Tinted Neutrals (derived from #30476B & #C7D5EB) */
+  --color-canvas: #F4F7FB;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #EDF2F8;
+  --color-border-subtle: #DCE4F0;
+  --color-ink: #162235;
+  --color-ink-muted: #526480;
+
+  /* Semantic Finance States */
+  --color-positive: #1F6E58;
+  --color-positive-bg: #E7F4F0;
+  --color-negative: #9E3B3B;
+  --color-negative-bg: #FBECEC;
+  --color-warning: #6B5830;
+  --color-warning-bg: #F5F0E5;
+
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer base {
   html,
   body {
-    background-color: #090D16;
-    color: #F9FAFB;
+    background-color: #F4F7FB;
+    color: #162235;
     font-family: var(--font-sans);
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
+    caret-color: #30476B;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #30476B;
   }
 }
 
-/* Custom clean scrollbars for horizontal carousels */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -34,7 +62,13 @@
   scrollbar-width: none;
 }
 
-/* Safe area padding helpers for standalone PWA */
 .pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);
+}
+
+/* Subtle architectural card elevation */
+.kb-card {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4F0;
+  box-shadow: 0 2px 10px -3px rgba(48, 71, 107, 0.06);
 }

@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: 'Kibanco',
         description:
           'Finanzas personales multimoneda para Venezuela con conversión en tiempo real, control Cashea y Kiba AI.',
-        theme_color: '#090D16',
-        background_color: '#090D16',
+        theme_color: '#30476B',
+        background_color: '#F4F7FB',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',

@@ -107,17 +107,17 @@ export const CategoriesPage: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={closeSubView}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
           Herramientas
         </button>
-        <h1 className="text-sm font-bold text-[#F9FAFB]">
+        <h1 className="text-sm font-bold text-[#162235]">
           Categorías y Pagos
         </h1>
         <button
           onClick={() => setIsCreating((v) => !v)}
-          className="px-2.5 py-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 text-xs font-bold text-[#34D399] flex items-center gap-1"
+          className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#1F6E58] flex items-center gap-1"
         >
           {isCreating ? (
             <>
@@ -145,24 +145,24 @@ export const CategoriesPage: React.FC = () => {
       {/* Search + Expense/Income Switch */}
       <div className="space-y-2">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#526480] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar categoría o subcategoría (ej. farmacia, delivery)..."
-            className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] pl-9 pr-3 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+            className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] pl-9 pr-3 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 bg-[#111827] p-1 rounded-2xl border border-[#1F2937]">
+        <div className="grid grid-cols-2 gap-1.5 bg-[#FFFFFF] p-1 rounded-2xl border border-[#DCE4F0]">
           <button
             type="button"
             onClick={() => setTypeFilter('expense')}
             className={`py-2 rounded-xl text-xs font-bold transition-colors ${
               typeFilter === 'expense'
-                ? 'bg-[#F87171]/20 text-[#F87171]'
-                : 'text-[#9CA3AF]'
+                ? 'bg-[#FBECEC] text-[#9E3B3B]'
+                : 'text-[#526480]'
             }`}
           >
             Egresos ({categories.filter((c) => c.type === 'expense').length})
@@ -172,8 +172,8 @@ export const CategoriesPage: React.FC = () => {
             onClick={() => setTypeFilter('income')}
             className={`py-2 rounded-xl text-xs font-bold transition-colors ${
               typeFilter === 'income'
-                ? 'bg-[#34D399]/20 text-[#34D399]'
-                : 'text-[#9CA3AF]'
+                ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                : 'text-[#526480]'
             }`}
           >
             Ingresos ({categories.filter((c) => c.type === 'income').length})
@@ -185,9 +185,9 @@ export const CategoriesPage: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreateCategory}
-          className="rounded-3xl bg-[#111827] border border-[#10B981]/40 p-4 space-y-3"
+          className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-3"
         >
-          <p className="text-xs font-bold text-[#F9FAFB]">
+          <p className="text-xs font-bold text-[#162235]">
             Nueva categoría de {typeFilter === 'expense' ? 'egreso' : 'ingreso'}
           </p>
 
@@ -197,7 +197,7 @@ export const CategoriesPage: React.FC = () => {
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
             placeholder="Nombre (ej. Vehículo, Emprendimiento, Suscripciones...)"
-            className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB]"
+            className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
           />
 
           <input
@@ -205,11 +205,11 @@ export const CategoriesPage: React.FC = () => {
             value={newCatSubs}
             onChange={(e) => setNewCatSubs(e.target.value)}
             placeholder="Subcategorías separadas por coma (ej. Aceite, Cauchos, Seguro)"
-            className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB]"
+            className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
           />
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#9CA3AF]">Color:</span>
+            <span className="text-[11px] text-[#526480]">Color:</span>
             <div className="flex gap-1.5 flex-wrap">
               {COLOR_PALETTE.map((col) => (
                 <button
@@ -227,7 +227,7 @@ export const CategoriesPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-extrabold flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
           >
             <Check className="w-4 h-4" />
             Crear Categoría
@@ -243,7 +243,7 @@ export const CategoriesPage: React.FC = () => {
           return (
             <div
               key={cat.id}
-              className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3"
+              className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 {isEditing ? (
@@ -262,11 +262,11 @@ export const CategoriesPage: React.FC = () => {
                       autoFocus
                       value={editCatName}
                       onChange={(e) => setEditCatName(e.target.value)}
-                      className="flex-1 rounded-xl bg-[#090D16] border border-[#38BDF8] px-2.5 py-1.5 text-xs text-[#F9FAFB]"
+                      className="flex-1 rounded-xl bg-[#F4F7FB] border border-[#30476B] px-2.5 py-1.5 text-xs text-[#162235]"
                     />
                     <button
                       type="submit"
-                      className="p-1.5 rounded-xl bg-[#10B981] text-[#090D16]"
+                      className="p-1.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white"
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>
@@ -277,10 +277,10 @@ export const CategoriesPage: React.FC = () => {
                       className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: cat.color }}
                     />
-                    <h3 className="text-xs font-extrabold text-[#F9FAFB] truncate">
+                    <h3 className="text-xs font-extrabold text-[#162235] truncate">
                       {cat.name}
                     </h3>
-                    <span className="text-[10px] text-[#9CA3AF]">
+                    <span className="text-[10px] text-[#526480]">
                       ({cat.subcategories.length})
                     </span>
                   </div>
@@ -293,7 +293,7 @@ export const CategoriesPage: React.FC = () => {
                       setEditingCatId(cat.id);
                       setEditCatName(cat.name);
                     }}
-                    className="p-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[#9CA3AF] hover:text-[#38BDF8]"
+                    className="p-1.5 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] text-[#526480] hover:text-[#30476B]"
                     title="Editar nombre"
                   >
                     <Pencil className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export const CategoriesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => deleteCategory(cat.id)}
-                    className="p-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[#9CA3AF] hover:text-[#F87171]"
+                    className="p-1.5 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] text-[#526480] hover:text-[#9E3B3B]"
                     title="Eliminar categoría"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -314,14 +314,14 @@ export const CategoriesPage: React.FC = () => {
                 {cat.subcategories.map((sub) => (
                   <span
                     key={sub.id}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090D16] border border-[#1F2937] text-[11px] text-[#F9FAFB]"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] text-[#162235]"
                   >
-                    <Tag className="w-2.5 h-2.5 text-[#38BDF8]" />
+                    <Tag className="w-2.5 h-2.5 text-[#30476B]" />
                     <span>{sub.name}</span>
                     <button
                       type="button"
                       onClick={() => removeSubcategory(cat.id, sub.id)}
-                      className="text-[#9CA3AF] hover:text-[#F87171]"
+                      className="text-[#526480] hover:text-[#9E3B3B]"
                       aria-label={`Eliminar subcategoría ${sub.name}`}
                     >
                       <X className="w-3 h-3" />
@@ -345,11 +345,11 @@ export const CategoriesPage: React.FC = () => {
                     }))
                   }
                   placeholder="+ Agregar subcategoría..."
-                  className="flex-1 rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-1.5 text-[11px] text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+                  className="flex-1 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-1.5 text-[11px] text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded-xl bg-[#090D16] border border-[#10B981]/40 text-[#34D399] text-[11px] font-bold"
+                  className="px-3 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#C7D5EB] text-[#1F6E58] text-[11px] font-bold"
                 >
                   Añadir
                 </button>
@@ -360,14 +360,14 @@ export const CategoriesPage: React.FC = () => {
       </div>
 
       {/* Customizable Payment Methods */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <CreditCard className="w-4 h-4 text-[#FBBF24]" />
+          <CreditCard className="w-4 h-4 text-[#6B5830]" />
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <h2 className="text-sm font-bold text-[#162235]">
               Formas / Tipos de Pago Personalizables
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Aparecen al registrar cualquier ingreso o egreso
             </p>
           </div>
@@ -377,13 +377,13 @@ export const CategoriesPage: React.FC = () => {
           {paymentMethods.map((pm) => (
             <span
               key={pm}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#090D16] border border-[#1F2937] text-[11px] text-[#F9FAFB]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] text-[#162235]"
             >
               <span>{pm}</span>
               <button
                 type="button"
                 onClick={() => removePaymentMethod(pm)}
-                className="text-[#9CA3AF] hover:text-[#F87171]"
+                className="text-[#526480] hover:text-[#9E3B3B]"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -397,11 +397,11 @@ export const CategoriesPage: React.FC = () => {
             value={newPayMethod}
             onChange={(e) => setNewPayMethod(e.target.value)}
             placeholder="Ej. Cripto P2P, Tarjeta Internacional, Efectivo EUR..."
-            className="flex-1 rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB]"
+            className="flex-1 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
           />
           <button
             type="submit"
-            className="px-3.5 py-2 rounded-xl bg-[#FBBF24] text-[#090D16] text-xs font-extrabold"
+            className="px-3.5 py-2 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-xs font-extrabold"
           >
             Agregar
           </button>

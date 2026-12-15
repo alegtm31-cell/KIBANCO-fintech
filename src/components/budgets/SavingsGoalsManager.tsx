@@ -24,13 +24,13 @@ const GOAL_CATEGORY_META: Record<
   GoalCategory,
   { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  gift: { label: 'Regalo', icon: Gift, color: '#F472B6' },
-  party: { label: 'Fiesta', icon: PartyPopper, color: '#A78BFA' },
-  event: { label: 'Viaje / Evento', icon: Plane, color: '#38BDF8' },
+  gift: { label: 'Regalo', icon: Gift, color: '#6B5830' },
+  party: { label: 'Fiesta', icon: PartyPopper, color: '#788BAB' },
+  event: { label: 'Viaje / Evento', icon: Plane, color: '#30476B' },
   general_savings: {
     label: 'Ahorro general',
     icon: PiggyBank,
-    color: '#34D399',
+    color: '#1F6E58',
   },
 };
 
@@ -151,16 +151,16 @@ export const SavingsGoalsManager: React.FC = () => {
       : 0;
 
   return (
-    <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3.5">
+    <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3.5">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Target className="w-4 h-4 text-[#34D399]" />
+          <Target className="w-4 h-4 text-[#1F6E58]" />
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <h2 className="text-sm font-bold text-[#162235]">
               Metas, Eventos y Regalos
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Bóvedas con cuota quincenal/semanal dinámica
             </p>
           </div>
@@ -169,7 +169,7 @@ export const SavingsGoalsManager: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsCreating((v) => !v)}
-          className="px-2.5 py-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 text-xs font-bold text-[#34D399] flex items-center gap-1 hover:bg-[#10B981]/25 transition-colors"
+          className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#1F6E58] flex items-center gap-1 hover:bg-[#30476B]/25 transition-colors"
         >
           {isCreating ? (
             <>
@@ -187,9 +187,9 @@ export const SavingsGoalsManager: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreateGoal}
-          className="rounded-2xl bg-[#090D16] border border-[#10B981]/35 p-3.5 space-y-2.5"
+          className="rounded-2xl bg-[#F4F7FB] border border-[#C7D5EB] p-3.5 space-y-2.5"
         >
-          <p className="text-xs font-bold text-[#F9FAFB]">
+          <p className="text-xs font-bold text-[#162235]">
             Crear Bóveda de Evento o Ahorro
           </p>
 
@@ -206,8 +206,8 @@ export const SavingsGoalsManager: React.FC = () => {
                   onClick={() => setCategory(catKey)}
                   className={`py-2 px-1 rounded-xl border text-[10px] font-bold flex flex-col items-center gap-1 transition-all ${
                     selected
-                      ? 'bg-[#111827] border-[#10B981] text-[#F9FAFB]'
-                      : 'bg-[#111827]/50 border-[#1F2937] text-[#9CA3AF]'
+                      ? 'bg-[#FFFFFF] border-[#30476B] text-[#162235]'
+                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -223,12 +223,12 @@ export const SavingsGoalsManager: React.FC = () => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nombre (ej. Regalo aniversario, Viaje Mérida...)"
-            className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+            className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
           />
 
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Monto objetivo
               </label>
               <input
@@ -238,17 +238,17 @@ export const SavingsGoalsManager: React.FC = () => {
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
                 placeholder="0.00"
-                className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-3 py-2 text-xs font-mono text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+                className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-xs tabular-nums text-[#162235] focus:outline-none focus:border-[#30476B]"
               />
             </div>
             <div>
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Moneda
               </label>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as 'USD' | 'VES')}
-                className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2 py-2 text-xs text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+                className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-2 text-xs text-[#162235] focus:outline-none focus:border-[#30476B]"
               >
                 <option value="USD">USD</option>
                 <option value="VES">Bs (VES)</option>
@@ -257,7 +257,7 @@ export const SavingsGoalsManager: React.FC = () => {
           </div>
 
           {previewUsdOnCreate > 0 && (
-            <p className="text-[11px] font-mono text-[#38BDF8]">
+            <p className="text-[11px] tabular-nums text-[#30476B]">
               Se guardará protegida en USD: ≈{' '}
               {formatCurrency(previewUsdOnCreate, 'USD')}
             </p>
@@ -265,24 +265,24 @@ export const SavingsGoalsManager: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Fecha límite (opcional)
               </label>
               <input
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-1.5 text-xs text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+                className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235] focus:outline-none focus:border-[#30476B]"
               />
             </div>
             <div>
-              <label className="text-[10px] text-[#9CA3AF] block mb-1">
+              <label className="text-[10px] text-[#526480] block mb-1">
                 Prioridad
               </label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as GoalPriority)}
-                className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-1.5 text-xs text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+                className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235] focus:outline-none focus:border-[#30476B]"
               >
                 <option value="high">Alta</option>
                 <option value="medium">Media</option>
@@ -293,7 +293,7 @@ export const SavingsGoalsManager: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-extrabold flex items-center justify-center gap-1.5 hover:brightness-110"
+            className="w-full py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 hover:brightness-110"
           >
             <Check className="w-4 h-4" />
             Guardar Meta de Ahorro
@@ -303,7 +303,7 @@ export const SavingsGoalsManager: React.FC = () => {
 
       {/* Goals Cards */}
       {savingsGoals.length === 0 ? (
-        <div className="rounded-2xl bg-[#090D16]/70 border border-dashed border-[#1F2937] p-5 text-center text-xs text-[#9CA3AF]">
+        <div className="rounded-2xl bg-[#F4F7FB] border border-dashed border-[#DCE4F0] p-5 text-center text-xs text-[#526480]">
           Aún no tienes metas o eventos programados. Crea uno para que Kibanco aparte la cuota automáticamente.
         </div>
       ) : (
@@ -339,13 +339,13 @@ export const SavingsGoalsManager: React.FC = () => {
             return (
               <div
                 key={goal.id}
-                className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3.5 space-y-2.5"
+                className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-2.5"
               >
                 {/* Card Top */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border border-[#1F2937]"
+                      className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border border-[#DCE4F0]"
                       style={{
                         backgroundColor: `${meta.color}1A`,
                         color: meta.color,
@@ -355,16 +355,16 @@ export const SavingsGoalsManager: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-bold text-[#F9FAFB] truncate">
+                        <p className="text-xs font-bold text-[#162235] truncate">
                           {goal.name}
                         </p>
                         {isCompleted && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#34D399]/20 text-[#34D399]">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#E7F4F0] text-[#1F6E58]">
                             Lograda
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-[#526480]">
                         {meta.label}
                         {goal.targetDate
                           ? ` · ${formatShortDate(goal.targetDate)} (${cadence.daysLeft}d)`
@@ -375,14 +375,14 @@ export const SavingsGoalsManager: React.FC = () => {
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     <div className="text-right">
-                      <p className="text-xs font-extrabold font-mono text-[#F9FAFB]">
+                      <p className="text-xs font-extrabold tabular-nums text-[#162235]">
                         {formatCurrency(goal.savedAmountUsd, 'USD')}{' '}
-                        <span className="text-[#9CA3AF] font-normal">
+                        <span className="text-[#526480] font-normal">
                           / {formatCurrency(goal.targetAmountUsd, 'USD')}
                         </span>
                       </p>
                       {!isCompleted && (
-                        <p className="text-[10px] font-mono text-[#38BDF8]">
+                        <p className="text-[10px] tabular-nums text-[#30476B]">
                           Faltan {formatCurrency(remainingVes, 'VES', true)}
                         </p>
                       )}
@@ -391,7 +391,7 @@ export const SavingsGoalsManager: React.FC = () => {
                       type="button"
                       onClick={() => deleteSavingsGoal(goal.id)}
                       title="Eliminar meta"
-                      className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F87171]"
+                      className="p-1.5 rounded-lg text-[#526480] hover:text-[#9E3B3B]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -399,7 +399,7 @@ export const SavingsGoalsManager: React.FC = () => {
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-2 rounded-full bg-[#111827] overflow-hidden">
+                <div className="h-2 rounded-full bg-[#FFFFFF] overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
@@ -411,11 +411,11 @@ export const SavingsGoalsManager: React.FC = () => {
 
                 {/* Required Quota per Quincena / Week */}
                 {!isCompleted && (
-                  <div className="rounded-xl bg-[#111827]/80 border border-[#1F2937] px-3 py-2 flex items-center justify-between text-[11px]">
-                    <span className="text-[#9CA3AF]">Cuota requerida:</span>
-                    <span className="font-mono font-bold text-[#34D399]">
+                  <div className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 flex items-center justify-between text-[11px]">
+                    <span className="text-[#526480]">Cuota requerida:</span>
+                    <span className="tabular-nums font-bold text-[#1F6E58]">
                       {formatCurrency(cadence.perQuincenaUsd, 'USD')}/quincena ·{' '}
-                      <span className="text-[#38BDF8]">
+                      <span className="text-[#30476B]">
                         {formatCurrency(cadence.perWeekUsd, 'USD')}/sem
                       </span>
                     </span>
@@ -436,8 +436,8 @@ export const SavingsGoalsManager: React.FC = () => {
                       }
                       className={`py-1.5 rounded-xl text-[11px] font-bold border flex items-center justify-center gap-1 transition-colors ${
                         isContributing
-                          ? 'bg-[#10B981] text-[#090D16] border-[#10B981]'
-                          : 'bg-[#111827] border-[#1F2937] text-[#34D399] hover:border-[#10B981]/50'
+                          ? 'bg-[#30476B] hover:bg-[#243754] text-white border-[#30476B]'
+                          : 'bg-[#FFFFFF] border-[#DCE4F0] text-[#1F6E58] hover:border-[#788BAB]'
                       }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -455,8 +455,8 @@ export const SavingsGoalsManager: React.FC = () => {
                       }
                       className={`py-1.5 rounded-xl text-[11px] font-bold border flex items-center justify-center gap-1 transition-colors ${
                         isPostponing
-                          ? 'bg-[#38BDF8] text-[#090D16] border-[#38BDF8]'
-                          : 'bg-[#111827] border-[#1F2937] text-[#38BDF8] hover:border-[#38BDF8]/50'
+                          ? 'bg-[#30476B] hover:bg-[#243754] text-white border-[#30476B]'
+                          : 'bg-[#FFFFFF] border-[#DCE4F0] text-[#30476B] hover:border-[#788BAB]'
                       }`}
                     >
                       <CalendarPlus className="w-3.5 h-3.5" />
@@ -469,7 +469,7 @@ export const SavingsGoalsManager: React.FC = () => {
                 {isContributing && (
                   <form
                     onSubmit={(e) => handleContribute(e, goal.id)}
-                    className="rounded-xl bg-[#111827] border border-[#10B981]/40 p-2.5 space-y-2"
+                    className="rounded-xl bg-[#FFFFFF] border border-[#C7D5EB] p-2.5 space-y-2"
                   >
                     <div className="grid grid-cols-3 gap-1.5">
                       <input
@@ -480,7 +480,7 @@ export const SavingsGoalsManager: React.FC = () => {
                         value={contribAmount}
                         onChange={(e) => setContribAmount(e.target.value)}
                         placeholder="Monto"
-                        className="col-span-2 rounded-lg bg-[#090D16] border border-[#1F2937] px-2.5 py-1.5 text-xs font-mono text-[#F9FAFB]"
+                        className="col-span-2 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1.5 text-xs tabular-nums text-[#162235]"
                       />
                       <select
                         value={contribCurrency}
@@ -489,7 +489,7 @@ export const SavingsGoalsManager: React.FC = () => {
                             e.target.value as 'USD' | 'VES' | 'USDT'
                           )
                         }
-                        className="rounded-lg bg-[#090D16] border border-[#1F2937] px-2 py-1.5 text-xs text-[#F9FAFB]"
+                        className="rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-1.5 text-xs text-[#162235]"
                       >
                         <option value="USD">USD</option>
                         <option value="USDT">USDT</option>
@@ -500,7 +500,7 @@ export const SavingsGoalsManager: React.FC = () => {
                     <select
                       value={contribAccountId}
                       onChange={(e) => setContribAccountId(e.target.value)}
-                      className="w-full rounded-lg bg-[#090D16] border border-[#1F2937] px-2.5 py-1.5 text-[11px] text-[#F9FAFB]"
+                      className="w-full rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1.5 text-[11px] text-[#162235]"
                     >
                       <option value="VIRTUAL">
                         Solo apartar en meta (sin debitar cuenta)
@@ -515,7 +515,7 @@ export const SavingsGoalsManager: React.FC = () => {
 
                     <button
                       type="submit"
-                      className="w-full py-1.5 rounded-lg bg-[#10B981] text-[#090D16] text-xs font-bold"
+                      className="w-full py-1.5 rounded-lg bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold"
                     >
                       Confirmar Abono
                     </button>
@@ -524,19 +524,19 @@ export const SavingsGoalsManager: React.FC = () => {
 
                 {/* Inline Panel: Posponer Fecha */}
                 {isPostponing && (
-                  <div className="rounded-xl bg-[#111827] border border-[#38BDF8]/40 p-2.5 space-y-2">
+                  <div className="rounded-xl bg-[#FFFFFF] border border-[#C7D5EB] p-2.5 space-y-2">
                     <div className="grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => shiftDateByDays(goal, 15)}
-                        className="py-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8]"
+                        className="py-1.5 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] font-semibold text-[#30476B] hover:border-[#30476B]"
                       >
                         +15 días (1 quincena)
                       </button>
                       <button
                         type="button"
                         onClick={() => shiftDateByDays(goal, 30)}
-                        className="py-1.5 rounded-lg bg-[#090D16] border border-[#1F2937] text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8]"
+                        className="py-1.5 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] font-semibold text-[#30476B] hover:border-[#30476B]"
                       >
                         +1 mes (30 días)
                       </button>
@@ -546,7 +546,7 @@ export const SavingsGoalsManager: React.FC = () => {
                         type="date"
                         value={customPostponeDate}
                         onChange={(e) => setCustomPostponeDate(e.target.value)}
-                        className="flex-1 rounded-lg bg-[#090D16] border border-[#1F2937] px-2.5 py-1 text-xs text-[#F9FAFB]"
+                        className="flex-1 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1 text-xs text-[#162235]"
                       />
                       <button
                         type="button"
@@ -560,7 +560,7 @@ export const SavingsGoalsManager: React.FC = () => {
                           setCustomPostponeDate('');
                           setActiveAction(null);
                         }}
-                        className="px-3 py-1 rounded-lg bg-[#38BDF8] text-[#090D16] text-xs font-bold disabled:opacity-40"
+                        className="px-3 py-1 rounded-lg bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold disabled:opacity-40"
                       >
                         Aplicar
                       </button>
@@ -569,15 +569,15 @@ export const SavingsGoalsManager: React.FC = () => {
                 )}
 
                 {/* Switch: Considerar en mi disponible */}
-                <label className="flex items-center justify-between pt-1.5 border-t border-[#1F2937]/70 cursor-pointer">
-                  <span className="text-[11px] text-[#9CA3AF]">
+                <label className="flex items-center justify-between pt-1.5 border-t border-[#EDF2F8] cursor-pointer">
+                  <span className="text-[11px] text-[#526480]">
                     Considerar en mi disponible (Safe-to-Spend)
                   </span>
                   <input
                     type="checkbox"
                     checked={goal.includeInSafeToSpend}
                     onChange={() => toggleGoalInSafeToSpend(goal.id)}
-                    className="accent-[#10B981] w-4 h-4"
+                    className="accent-[#30476B] w-4 h-4"
                   />
                 </label>
               </div>

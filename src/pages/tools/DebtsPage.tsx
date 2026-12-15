@@ -97,15 +97,15 @@ export const DebtsPage: React.FC = () => {
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={closeSubView}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
           Herramientas
         </button>
-        <h1 className="text-sm font-bold text-[#F9FAFB]">Pagar / Cobrar</h1>
+        <h1 className="text-sm font-bold text-[#162235]">Pagar / Cobrar</h1>
         <button
           onClick={() => setIsCreating((v) => !v)}
-          className="px-2.5 py-1.5 rounded-xl bg-[#10B981]/15 border border-[#10B981]/40 text-xs font-bold text-[#34D399] flex items-center gap-1"
+          className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#1F6E58] flex items-center gap-1"
         >
           {isCreating ? (
             <>
@@ -121,22 +121,22 @@ export const DebtsPage: React.FC = () => {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-[#111827] border border-[#1F2937] p-3.5">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF]">
-            <ArrowDownLeft className="w-3.5 h-3.5 text-[#34D399]" />
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3.5">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#526480]">
+            <ArrowDownLeft className="w-3.5 h-3.5 text-[#1F6E58]" />
             <span>Me deben (Por cobrar)</span>
           </div>
-          <p className="text-lg font-extrabold font-mono text-[#34D399] mt-1">
+          <p className="text-lg font-extrabold tabular-nums text-[#1F6E58] mt-1">
             {formatCurrency(totalReceivableUsd, 'USD')}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#111827] border border-[#1F2937] p-3.5">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#9CA3AF]">
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#F87171]" />
+        <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3.5">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#526480]">
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#9E3B3B]" />
             <span>Yo debo (Por pagar)</span>
           </div>
-          <p className="text-lg font-extrabold font-mono text-[#F87171] mt-1">
+          <p className="text-lg font-extrabold tabular-nums text-[#9E3B3B] mt-1">
             {formatCurrency(totalPayableUsd, 'USD')}
           </p>
         </div>
@@ -146,7 +146,7 @@ export const DebtsPage: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreate}
-          className="rounded-3xl bg-[#111827] border border-[#10B981]/40 p-4 space-y-2.5"
+          className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-2.5"
         >
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -154,8 +154,8 @@ export const DebtsPage: React.FC = () => {
               onClick={() => setDirection('receivable')}
               className={`py-2 rounded-xl text-xs font-bold border ${
                 direction === 'receivable'
-                  ? 'bg-[#34D399]/15 border-[#34D399] text-[#34D399]'
-                  : 'bg-[#090D16] border-[#1F2937] text-[#9CA3AF]'
+                  ? 'bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58]'
+                  : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
               }`}
             >
               Me deben (Cobrar)
@@ -165,8 +165,8 @@ export const DebtsPage: React.FC = () => {
               onClick={() => setDirection('payable')}
               className={`py-2 rounded-xl text-xs font-bold border ${
                 direction === 'payable'
-                  ? 'bg-[#F87171]/15 border-[#F87171] text-[#F87171]'
-                  : 'bg-[#090D16] border-[#1F2937] text-[#9CA3AF]'
+                  ? 'bg-[#FBECEC] border-[#9E3B3B] text-[#9E3B3B]'
+                  : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
               }`}
             >
               Yo debo (Pagar)
@@ -179,7 +179,7 @@ export const DebtsPage: React.FC = () => {
             value={person}
             onChange={(e) => setPerson(e.target.value)}
             placeholder="Nombre de la persona o contacto..."
-            className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs text-[#F9FAFB]"
+            className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
           />
 
           <div className="grid grid-cols-3 gap-2">
@@ -190,14 +190,14 @@ export const DebtsPage: React.FC = () => {
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
               placeholder="Monto"
-              className="col-span-2 rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-xs font-mono text-[#F9FAFB]"
+              className="col-span-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs tabular-nums text-[#162235]"
             />
             <select
               value={currency}
               onChange={(e) =>
                 setCurrency(e.target.value as 'USD' | 'USDT' | 'VES')
               }
-              className="rounded-xl bg-[#090D16] border border-[#1F2937] px-2 py-2 text-xs text-[#F9FAFB]"
+              className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-2 text-xs text-[#162235]"
             >
               <option value="USD">USD</option>
               <option value="USDT">USDT</option>
@@ -210,20 +210,20 @@ export const DebtsPage: React.FC = () => {
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="rounded-xl bg-[#090D16] border border-[#1F2937] px-2.5 py-2 text-xs text-[#F9FAFB]"
+              className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235]"
             />
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Concepto / nota..."
-              className="rounded-xl bg-[#090D16] border border-[#1F2937] px-2.5 py-2 text-xs text-[#F9FAFB]"
+              className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235]"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-extrabold flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
           >
             <Check className="w-4 h-4" />
             Guardar Cuenta
@@ -232,7 +232,7 @@ export const DebtsPage: React.FC = () => {
       )}
 
       {/* Filter Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 bg-[#111827] p-1 rounded-2xl border border-[#1F2937]">
+      <div className="grid grid-cols-3 gap-1.5 bg-[#FFFFFF] p-1 rounded-2xl border border-[#DCE4F0]">
         {(
           [
             { id: 'all', label: 'Todos' },
@@ -245,8 +245,8 @@ export const DebtsPage: React.FC = () => {
             onClick={() => setFilter(t.id)}
             className={`py-1.5 rounded-xl text-xs font-bold transition-colors ${
               filter === t.id
-                ? 'bg-[#090D16] text-[#F9FAFB] border border-[#1F2937]'
-                : 'text-[#9CA3AF]'
+                ? 'bg-[#F4F7FB] text-[#162235] border border-[#DCE4F0]'
+                : 'text-[#526480]'
             }`}
           >
             {t.label}
@@ -257,7 +257,7 @@ export const DebtsPage: React.FC = () => {
       {/* Debt Cards */}
       <div className="space-y-3">
         {visibleDebts.length === 0 ? (
-          <div className="rounded-3xl bg-[#111827] border border-[#1F2937] p-6 text-center text-xs text-[#9CA3AF]">
+          <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-6 text-center text-xs text-[#526480]">
             <HandCoins className="w-6 h-6 mx-auto mb-1.5 opacity-50" />
             No hay cuentas registradas en esta vista.
           </div>
@@ -283,7 +283,7 @@ export const DebtsPage: React.FC = () => {
             return (
               <div
                 key={debt.id}
-                className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-2.5"
+                className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -291,17 +291,17 @@ export const DebtsPage: React.FC = () => {
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                           isReceivable
-                            ? 'bg-[#34D399]/15 text-[#34D399]'
-                            : 'bg-[#F87171]/15 text-[#F87171]'
+                            ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                            : 'bg-[#FBECEC] text-[#9E3B3B]'
                         }`}
                       >
                         {isReceivable ? 'Por cobrar' : 'Por pagar'}
                       </span>
-                      <p className="text-xs font-extrabold text-[#F9FAFB]">
+                      <p className="text-xs font-extrabold text-[#162235]">
                         {debt.person}
                       </p>
                     </div>
-                    <p className="text-[11px] text-[#9CA3AF] mt-1">
+                    <p className="text-[11px] text-[#526480] mt-1">
                       {debt.note || 'Sin nota'}
                       {debt.dueDate
                         ? ` · Vence ${formatShortDate(debt.dueDate)}`
@@ -311,16 +311,16 @@ export const DebtsPage: React.FC = () => {
 
                   <div className="flex items-center gap-1.5">
                     <div className="text-right">
-                      <p className="text-sm font-extrabold font-mono text-[#F9FAFB]">
+                      <p className="text-sm font-extrabold tabular-nums text-[#162235]">
                         {formatCurrency(remainingUsd, 'USD')}
                       </p>
-                      <p className="text-[10px] font-mono text-[#9CA3AF]">
+                      <p className="text-[10px] tabular-nums text-[#526480]">
                         de {formatCurrency(debt.totalAmountUsd, 'USD')}
                       </p>
                     </div>
                     <button
                       onClick={() => deleteDebtItem(debt.id)}
-                      className="p-1.5 text-[#9CA3AF] hover:text-[#F87171]"
+                      className="p-1.5 text-[#526480] hover:text-[#9E3B3B]"
                       title="Eliminar registro"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -329,7 +329,7 @@ export const DebtsPage: React.FC = () => {
                 </div>
 
                 {/* Progress bar */}
-                <div className="h-2 rounded-full bg-[#090D16] overflow-hidden">
+                <div className="h-2 rounded-full bg-[#F4F7FB] overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
@@ -344,13 +344,13 @@ export const DebtsPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#9CA3AF] font-mono">
+                  <span className="text-[#526480] tabular-nums">
                     Abonado: {formatCurrency(debt.paidAmountUsd, 'USD')} (
                     {pct.toFixed(0)}%)
                   </span>
 
                   {isSettled ? (
-                    <span className="inline-flex items-center gap-1 text-[#34D399] font-bold">
+                    <span className="inline-flex items-center gap-1 text-[#1F6E58] font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Saldada
                     </span>
@@ -362,7 +362,7 @@ export const DebtsPage: React.FC = () => {
                         setPayAmountStr(String(remainingUsd));
                         setPayCurrency('USD');
                       }}
-                      className="px-2.5 py-1 rounded-xl bg-[#090D16] border border-[#38BDF8]/40 text-[#38BDF8] font-bold hover:bg-[#38BDF8]/15"
+                      className="px-2.5 py-1 rounded-xl bg-[#F4F7FB] border border-[#C7D5EB] text-[#30476B] font-bold hover:bg-[#E8EFFA]"
                     >
                       {isPayingThis
                         ? 'Cancelar'
@@ -374,7 +374,7 @@ export const DebtsPage: React.FC = () => {
                 {isPayingThis && (
                   <form
                     onSubmit={(e) => handlePartialPayment(e, debt.id)}
-                    className="rounded-2xl bg-[#090D16] border border-[#38BDF8]/35 p-3 space-y-2"
+                    className="rounded-2xl bg-[#F4F7FB] border border-[#C7D5EB] p-3 space-y-2"
                   >
                     <div className="grid grid-cols-3 gap-1.5">
                       <input
@@ -384,7 +384,7 @@ export const DebtsPage: React.FC = () => {
                         value={payAmountStr}
                         onChange={(e) => setPayAmountStr(e.target.value)}
                         placeholder="Monto abono"
-                        className="col-span-2 rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-1.5 text-xs font-mono text-[#F9FAFB]"
+                        className="col-span-2 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs tabular-nums text-[#162235]"
                       />
                       <select
                         value={payCurrency}
@@ -393,7 +393,7 @@ export const DebtsPage: React.FC = () => {
                             e.target.value as 'USD' | 'USDT' | 'VES'
                           )
                         }
-                        className="rounded-xl bg-[#111827] border border-[#1F2937] px-2 py-1.5 text-xs text-[#F9FAFB]"
+                        className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1.5 text-xs text-[#162235]"
                       >
                         <option value="USD">USD</option>
                         <option value="USDT">USDT</option>
@@ -404,7 +404,7 @@ export const DebtsPage: React.FC = () => {
                     <select
                       value={payAccountId}
                       onChange={(e) => setPayAccountId(e.target.value)}
-                      className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-1.5 text-[11px] text-[#F9FAFB]"
+                      className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-[11px] text-[#162235]"
                     >
                       <option value="NONE">
                         Solo actualizar deuda (no mover saldos de cuentas)
@@ -419,7 +419,7 @@ export const DebtsPage: React.FC = () => {
 
                     <button
                       type="submit"
-                      className="w-full py-2 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-extrabold"
+                      className="w-full py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold"
                     >
                       Confirmar Abono
                     </button>

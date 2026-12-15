@@ -93,26 +93,26 @@ export const SmsParserModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-md max-h-[90dvh] bg-[#111827] border border-[#1F2937] rounded-t-3xl sm:rounded-3xl p-5 pb-safe flex flex-col overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-md max-h-[90dvh] bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-3xl p-5 pb-safe flex flex-col overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/30 flex items-center justify-center text-[#38BDF8]">
+            <div className="w-9 h-9 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center justify-center text-[#30476B]">
               <MessageSquareText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#F9FAFB]">
+              <h2 className="text-sm font-bold text-[#162235]">
                 Parser SMS / Pago Móvil VE
               </h2>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 BNC · BDV · Mercantil · Banesco (Regex local)
               </p>
             </div>
           </div>
           <button
             onClick={() => setSmsModalOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF]"
+            className="w-8 h-8 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -120,8 +120,8 @@ export const SmsParserModal: React.FC = () => {
 
         {/* Sample Preset Chips */}
         <div className="mb-2.5">
-          <p className="text-[10px] uppercase tracking-wider text-[#9CA3AF] mb-1.5 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#10B981]" />
+          <p className="text-[10px] uppercase tracking-wider text-[#526480] mb-1.5 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[#30476B]" />
             Probar formato de banco:
           </p>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -133,7 +133,7 @@ export const SmsParserModal: React.FC = () => {
                   setRawText(tpl.sample);
                   setOverrideType('auto');
                 }}
-                className="shrink-0 px-2.5 py-1 rounded-full bg-[#090D16] border border-[#1F2937] text-[11px] text-[#38BDF8] hover:border-[#38BDF8]/60"
+                className="shrink-0 px-2.5 py-1 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] text-[#30476B] hover:border-[#788BAB]"
               >
                 {tpl.label}
               </button>
@@ -149,12 +149,12 @@ export const SmsParserModal: React.FC = () => {
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder="Pega aquí el texto del SMS o notificación de Pago Móvil (ej. BNC Informa: Pago Móvil enviado por Bs. 1.250,00 Ref: 004829)..."
-              className="w-full rounded-2xl bg-[#090D16] border border-[#1F2937] p-3 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#38BDF8]"
+              className="w-full rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
             />
             <button
               type="button"
               onClick={() => void handlePasteClipboard()}
-              className="absolute right-2.5 bottom-2.5 px-2.5 py-1 rounded-lg bg-[#111827] border border-[#1F2937] text-[10px] font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] flex items-center gap-1"
+              className="absolute right-2.5 bottom-2.5 px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] text-[10px] font-semibold text-[#526480] hover:text-[#162235] flex items-center gap-1"
             >
               <ClipboardPaste className="w-3 h-3" />
               Portapapeles
@@ -163,7 +163,7 @@ export const SmsParserModal: React.FC = () => {
 
           {/* Extraction Preview Card */}
           {rawText.trim() && !parsed && (
-            <div className="rounded-2xl bg-[#F87171]/10 border border-[#F87171]/30 p-3 flex items-center gap-2 text-xs text-[#F87171]">
+            <div className="rounded-2xl bg-[#FBECEC] border border-[#ECCACA] p-3 flex items-center gap-2 text-xs text-[#9E3B3B]">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>
                 No se detectó un monto en Bolívares (ej. <code>Bs. 1.250,00</code>). Verifica el texto pegado.
@@ -172,27 +172,27 @@ export const SmsParserModal: React.FC = () => {
           )}
 
           {parsed && (
-            <div className="rounded-2xl bg-[#090D16] border border-[#10B981]/40 p-3.5 space-y-2.5">
+            <div className="rounded-2xl bg-[#F4F7FB] border border-[#C7D5EB] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8EFFA] text-[#30476B]">
                     {parsed.bank}
                   </span>
-                  <span className="text-[11px] text-[#9CA3AF]">
-                    Ref: <strong className="font-mono text-[#F9FAFB]">{parsed.reference}</strong>
+                  <span className="text-[11px] text-[#526480]">
+                    Ref: <strong className="tabular-nums text-[#162235]">{parsed.reference}</strong>
                   </span>
                 </div>
-                <span className="text-[10px] text-[#9CA3AF]">
+                <span className="text-[10px] text-[#526480]">
                   Fecha: {parsed.detectedDateLabel}
                 </span>
               </div>
 
-              <div className="flex items-baseline justify-between pt-1 border-t border-[#1F2937]">
+              <div className="flex items-baseline justify-between pt-1 border-t border-[#DCE4F0]">
                 <div>
-                  <p className="text-[10px] text-[#9CA3AF]">Monto extraído</p>
+                  <p className="text-[10px] text-[#526480]">Monto extraído</p>
                   <p
-                    className={`text-lg font-extrabold font-mono ${
-                      finalType === 'income' ? 'text-[#34D399]' : 'text-[#F87171]'
+                    className={`text-lg font-extrabold tabular-nums ${
+                      finalType === 'income' ? 'text-[#1F6E58]' : 'text-[#9E3B3B]'
                     }`}
                   >
                     {finalType === 'income' ? '+' : '-'}
@@ -200,8 +200,8 @@ export const SmsParserModal: React.FC = () => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-[#9CA3AF]">Equivalente USD</p>
-                  <p className="text-sm font-bold font-mono text-[#38BDF8]">
+                  <p className="text-[10px] text-[#526480]">Equivalente USD</p>
+                  <p className="text-sm font-bold tabular-nums text-[#30476B]">
                     ≈ {formatCurrency(usdPreview, 'USD')}
                   </p>
                 </div>
@@ -210,7 +210,7 @@ export const SmsParserModal: React.FC = () => {
               {/* Type Override + Account + Category */}
               <div className="grid grid-cols-3 gap-1.5 pt-1">
                 <div>
-                  <label className="text-[10px] text-[#9CA3AF] block mb-1">
+                  <label className="text-[10px] text-[#526480] block mb-1">
                     Tipo
                   </label>
                   <select
@@ -218,7 +218,7 @@ export const SmsParserModal: React.FC = () => {
                     onChange={(e) =>
                       setOverrideType(e.target.value as 'expense' | 'income')
                     }
-                    className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2 py-1.5 text-[11px] text-[#F9FAFB]"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1.5 text-[11px] text-[#162235]"
                   >
                     <option value="expense">Egreso</option>
                     <option value="income">Ingreso</option>
@@ -226,13 +226,13 @@ export const SmsParserModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-[#9CA3AF] block mb-1">
+                  <label className="text-[10px] text-[#526480] block mb-1">
                     Cuenta Bs
                   </label>
                   <select
                     value={selectedAccount?.id ?? ''}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2 py-1.5 text-[11px] text-[#F9FAFB]"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1.5 text-[11px] text-[#162235]"
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
@@ -243,13 +243,13 @@ export const SmsParserModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-[#9CA3AF] block mb-1">
+                  <label className="text-[10px] text-[#526480] block mb-1">
                     Categoría
                   </label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full rounded-xl bg-[#111827] border border-[#1F2937] px-2 py-1.5 text-[11px] text-[#F9FAFB]"
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1.5 text-[11px] text-[#162235]"
                   >
                     {availableCategories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -265,7 +265,7 @@ export const SmsParserModal: React.FC = () => {
           <button
             type="submit"
             disabled={!parsed}
-            className="w-full py-3 rounded-xl bg-[#10B981] text-[#090D16] font-extrabold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 disabled:opacity-40 transition-all"
+            className="w-full py-3 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 disabled:opacity-40 transition-all"
           >
             <CheckCircle2 className="w-4 h-4" />
             Registrar Comprobante en Kibanco

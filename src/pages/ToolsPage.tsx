@@ -135,8 +135,8 @@ export const ToolsPage: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-base font-bold text-[#F9FAFB]">Herramientas</h1>
-        <span className="text-[11px] text-[#9CA3AF]">Suite Financiera VE</span>
+        <h1 className="text-base font-bold text-[#162235]">Herramientas</h1>
+        <span className="text-[11px] text-[#526480]">Suite Financiera VE</span>
       </div>
 
       <SectionGuideBanner
@@ -151,14 +151,14 @@ export const ToolsPage: React.FC = () => {
       />
 
       {/* Cloud Sync & Subscription Status */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                 authUser
-                  ? 'bg-[#10B981]/15 text-[#34D399]'
-                  : 'bg-[#38BDF8]/15 text-[#38BDF8]'
+                  ? 'bg-[#E8EFFA] text-[#1F6E58]'
+                  : 'bg-[#E8EFFA] text-[#30476B]'
               }`}
             >
               {authUser ? (
@@ -168,14 +168,14 @@ export const ToolsPage: React.FC = () => {
               )}
             </div>
             <div>
-              <p className="text-xs font-bold text-[#F9FAFB]">
+              <p className="text-xs font-bold text-[#162235]">
                 {authUser
                   ? authUser.displayName ?? authUser.email
                   : 'Modo Local Offline-First'}
               </p>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Plan{' '}
-                <strong className="uppercase text-[#34D399]">
+                <strong className="uppercase text-[#1F6E58]">
                   {subscription.plan}
                 </strong>{' '}
                 ·{' '}
@@ -194,7 +194,7 @@ export const ToolsPage: React.FC = () => {
             authUser ? (
               <button
                 onClick={() => void logoutGoogle()}
-                className="flex-1 py-2 rounded-xl bg-[#090D16] border border-[#1F2937] text-xs font-semibold text-[#F87171] flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-xs font-semibold text-[#9E3B3B] flex items-center justify-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Cerrar sesión
@@ -202,7 +202,7 @@ export const ToolsPage: React.FC = () => {
             ) : (
               <button
                 onClick={() => void loginGoogle()}
-                className="flex-1 py-2 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-bold flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Conectar con Google
@@ -211,7 +211,7 @@ export const ToolsPage: React.FC = () => {
           ) : (
             <button
               onClick={resetDemoData}
-              className="flex-1 py-2 rounded-xl bg-[#090D16] border border-[#1F2937] text-xs font-semibold text-[#9CA3AF] hover:text-[#F9FAFB] flex items-center justify-center gap-1.5"
+              className="flex-1 py-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-xs font-semibold text-[#526480] hover:text-[#162235] flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Restaurar datos demo
@@ -225,135 +225,135 @@ export const ToolsPage: React.FC = () => {
         {/* 1. Cuentas & Sync Bancario */}
         <button
           onClick={() => openAccountsView(null)}
-          className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#38BDF8]/50 p-3.5 flex items-center justify-between text-left transition-all"
+          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#38BDF8]/15 text-[#38BDF8] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center">
               <Landmark className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-xs font-bold text-[#F9FAFB]">
+                <p className="text-xs font-bold text-[#162235]">
                   Cuentas, Bancos & Sync
                 </p>
                 {pendingInbox > 0 && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#38BDF8]">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E8EFFA] text-[#30476B]">
                     {pendingInbox} nuevos
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Agrega bancos (BDV, Mercantil, Banesco, BNC), wallets y cuadra saldos
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+          <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
 
         {/* 1b. Categorías, Subcategorías y Tipos de Pago */}
         <button
           onClick={() => openSubView('categorias')}
-          className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#10B981]/50 p-3.5 flex items-center justify-between text-left transition-all"
+          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#10B981]/15 text-[#34D399] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#E8EFFA] text-[#1F6E58] flex items-center justify-center">
               <Tag className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#F9FAFB]">
+              <p className="text-xs font-bold text-[#162235]">
                 Categorías y Tipos de Pago
               </p>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Edita categorías, subcategorías y formas de pago ({categories.length} cat.)
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+          <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
 
         {/* 2. Gestor Completo de Cashea */}
         <button
           onClick={() => openSubView('cashea')}
-          className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#FBBF24]/50 p-3.5 flex items-center justify-between text-left transition-all"
+          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#C0B296] p-3.5 flex items-center justify-between text-left transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FBBF24]/15 text-[#FBBF24] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#F5F0E5] text-[#6B5830] flex items-center justify-center">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-xs font-bold text-[#F9FAFB]">
+                <p className="text-xs font-bold text-[#162235]">
                   Gestor Cashea & Excedente
                 </p>
-                <span className="text-[10px] font-mono font-bold text-[#34D399]">
+                <span className="text-[10px] tabular-nums font-bold text-[#1F6E58]">
                   {formatCurrency(casheaSummary.availableUsd, 'USD')} disp.
                 </span>
               </div>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Línea aprobada, calculadora en caja y adelanto de cuotas
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+          <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
 
         {/* 3. Calculadora de Arbitraje / Brecha Cambiaria */}
         <button
           onClick={() => openSubView('arbitraje')}
-          className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#10B981]/50 p-3.5 flex items-center justify-between text-left transition-all"
+          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#10B981]/15 text-[#34D399] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#E8EFFA] text-[#1F6E58] flex items-center justify-center">
               <Scale className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-xs font-bold text-[#F9FAFB]">
+                <p className="text-xs font-bold text-[#162235]">
                   Calculadora de Arbitraje Cambiario
                 </p>
-                <span className="text-[10px] font-mono font-bold text-[#FBBF24]">
+                <span className="text-[10px] tabular-nums font-bold text-[#6B5830]">
                   +{gapPct.toFixed(1)}%
                 </span>
               </div>
-              <p className="text-[11px] text-[#9CA3AF]">
+              <p className="text-[11px] text-[#526480]">
                 Compara Bs vs Divisas, tasa implícita y ahorro real
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+          <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
 
         {/* Grid of 3 Practical Organizers: Pagar/Cobrar | Lista de Compras | Recurrentes */}
         <div className="grid grid-cols-3 gap-2 pt-1">
           <button
             onClick={() => openSubView('deudas')}
-            className="rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#34D399]/50 p-3 text-left transition-all"
+            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#C2E2D8] p-3 text-left transition-all"
           >
-            <HandCoins className="w-5 h-5 text-[#34D399] mb-2" />
-            <p className="text-xs font-bold text-[#F9FAFB]">Pagar / Cobrar</p>
-            <p className="text-[10px] text-[#9CA3AF] mt-0.5">
+            <HandCoins className="w-5 h-5 text-[#1F6E58] mb-2" />
+            <p className="text-xs font-bold text-[#162235]">Pagar / Cobrar</p>
+            <p className="text-[10px] text-[#526480] mt-0.5">
               {openDebtsCount} activas
             </p>
           </button>
 
           <button
             onClick={() => openSubView('compras')}
-            className="rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#38BDF8]/50 p-3 text-left transition-all"
+            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3 text-left transition-all"
           >
-            <ShoppingCart className="w-5 h-5 text-[#38BDF8] mb-2" />
-            <p className="text-xs font-bold text-[#F9FAFB]">Compras</p>
-            <p className="text-[10px] text-[#9CA3AF] mt-0.5">
+            <ShoppingCart className="w-5 h-5 text-[#30476B] mb-2" />
+            <p className="text-xs font-bold text-[#162235]">Compras</p>
+            <p className="text-[10px] text-[#526480] mt-0.5">
               {shoppingLists.length} listas + gráfica
             </p>
           </button>
 
           <button
             onClick={() => openSubView('recurrentes')}
-            className="rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#A78BFA]/50 p-3 text-left transition-all"
+            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3 text-left transition-all"
           >
-            <Repeat className="w-5 h-5 text-[#A78BFA] mb-2" />
-            <p className="text-xs font-bold text-[#F9FAFB]">Recurrentes</p>
-            <p className="text-[10px] text-[#9CA3AF] mt-0.5">
+            <Repeat className="w-5 h-5 text-[#788BAB] mb-2" />
+            <p className="text-xs font-bold text-[#162235]">Recurrentes</p>
+            <p className="text-[10px] text-[#526480] mt-0.5">
               {activeRecurringCount} fijos/mes
             </p>
           </button>
@@ -361,12 +361,12 @@ export const ToolsPage: React.FC = () => {
       </section>
 
       {/* Exportación Total (100% Libre — CSV & JSON Backup/Restore) */}
-      <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div>
-          <h2 className="text-sm font-bold text-[#F9FAFB]">
+          <h2 className="text-sm font-bold text-[#162235]">
             Exportación y Respaldo Libre (100% Tuyo)
           </h2>
-          <p className="text-[11px] text-[#9CA3AF]">
+          <p className="text-[11px] text-[#526480]">
             Descarga tus datos para Excel o guarda/restaura tu base completa
           </p>
         </div>
@@ -375,13 +375,13 @@ export const ToolsPage: React.FC = () => {
           <button
             type="button"
             onClick={handleCsvDownload}
-            className="w-full py-2.5 px-3.5 rounded-xl bg-[#090D16] border border-[#1F2937] hover:border-[#10B981]/50 text-xs font-bold text-[#34D399] flex items-center justify-between transition-colors"
+            className="w-full py-2.5 px-3.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#788BAB] text-xs font-bold text-[#1F6E58] flex items-center justify-between transition-colors"
           >
             <span className="flex items-center gap-2">
               <Download className="w-4 h-4" />
               Descargar Movimientos (.CSV para Excel)
             </span>
-            <span className="text-[10px] font-mono text-[#9CA3AF]">
+            <span className="text-[10px] tabular-nums text-[#526480]">
               {transactions.length} filas
             </span>
           </button>
@@ -390,7 +390,7 @@ export const ToolsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleJsonBackupDownload}
-              className="py-2.5 px-3 rounded-xl bg-[#090D16] border border-[#1F2937] hover:border-[#38BDF8]/50 text-xs font-bold text-[#38BDF8] flex items-center justify-center gap-1.5 transition-colors"
+              className="py-2.5 px-3 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#788BAB] text-xs font-bold text-[#30476B] flex items-center justify-center gap-1.5 transition-colors"
             >
               <FileJson className="w-4 h-4" />
               Respaldar (.JSON)
@@ -399,7 +399,7 @@ export const ToolsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="py-2.5 px-3 rounded-xl bg-[#090D16] border border-[#1F2937] hover:border-[#FBBF24]/50 text-xs font-bold text-[#FBBF24] flex items-center justify-center gap-1.5 transition-colors"
+              className="py-2.5 px-3 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] hover:border-[#C0B296] text-xs font-bold text-[#6B5830] flex items-center justify-center gap-1.5 transition-colors"
             >
               <DatabaseBackup className="w-4 h-4" />
               Restaurar (.JSON)
@@ -419,8 +419,8 @@ export const ToolsPage: React.FC = () => {
           <div
             className={`rounded-2xl p-3 flex items-center gap-2 text-xs border ${
               restoreFeedback.type === 'ok'
-                ? 'bg-[#10B981]/10 border-[#10B981]/35 text-[#34D399]'
-                : 'bg-[#F87171]/10 border-[#F87171]/35 text-[#F87171]'
+                ? 'bg-[#E7F4F0] border-[#C7D5EB] text-[#1F6E58]'
+                : 'bg-[#FBECEC] border-[#ECCACA] text-[#9E3B3B]'
             }`}
           >
             {restoreFeedback.type === 'ok' ? (
@@ -434,13 +434,13 @@ export const ToolsPage: React.FC = () => {
       </section>
 
       {/* Aviso Legal e Independencia */}
-      <section className="rounded-3xl bg-[#090D16] border border-[#1F2937] p-4 flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-[#9CA3AF] shrink-0 mt-0.5" />
+      <section className="rounded-3xl bg-[#F4F7FB] border border-[#DCE4F0] p-4 flex items-start gap-3">
+        <ShieldAlert className="w-5 h-5 text-[#526480] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <h3 className="text-xs font-bold text-[#F9FAFB]">
+          <h3 className="text-xs font-bold text-[#162235]">
             Aviso Legal e Independencia
           </h3>
-          <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
+          <p className="text-[11px] text-[#526480] leading-relaxed">
             <strong>Kibanco</strong> es una herramienta independiente de gestión y planificación financiera personal. No posee afiliación, patrocinio, representación ni conexión bancaria oficial con ninguna entidad financiera ni plataforma comercial mencionada por el usuario en sus registros (incluyendo BNC, BDV, Mercantil, Banesco, Cashea o Binance).
           </p>
         </div>

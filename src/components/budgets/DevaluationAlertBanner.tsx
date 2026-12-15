@@ -23,8 +23,8 @@ export const DevaluationAlertBanner: React.FC = () => {
     <section
       className={`rounded-2xl border p-3.5 transition-all ${
         hasLoss
-          ? 'bg-[#FBBF24]/10 border-[#FBBF24]/35'
-          : 'bg-[#111827] border-[#1F2937]'
+          ? 'bg-[#F5F0E5] border-[#C0B296]'
+          : 'bg-[#FFFFFF] border-[#DCE4F0]'
       }`}
     >
       <button
@@ -36,8 +36,8 @@ export const DevaluationAlertBanner: React.FC = () => {
           <div
             className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center ${
               hasLoss
-                ? 'bg-[#FBBF24]/20 text-[#FBBF24]'
-                : 'bg-[#10B981]/15 text-[#34D399]'
+                ? 'bg-[#F5F0E5] text-[#6B5830]'
+                : 'bg-[#E8EFFA] text-[#1F6E58]'
             }`}
           >
             {hasLoss ? (
@@ -47,11 +47,11 @@ export const DevaluationAlertBanner: React.FC = () => {
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-[#F9FAFB] truncate">
+            <p className="text-xs font-bold text-[#162235] truncate">
               {hasLoss ? (
                 <>
                   Bolívares en mano · ya perdieron{' '}
-                  <span className="font-mono text-[#FBBF24]">
+                  <span className="tabular-nums text-[#6B5830]">
                     {formatCurrency(totalLossUsd, 'USD')}
                   </span>
                 </>
@@ -59,16 +59,16 @@ export const DevaluationAlertBanner: React.FC = () => {
                 'Bolívares en mano · sin pérdida cambiaria acumulada'
               )}
             </p>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Total en VES:{' '}
-              <span className="font-mono text-[#F9FAFB]">
+              <span className="tabular-nums text-[#162235]">
                 {formatCurrency(totalVesBalance, 'VES')}
               </span>
             </p>
           </div>
         </div>
 
-        <span className="text-[#9CA3AF] shrink-0">
+        <span className="text-[#526480] shrink-0">
           {expanded ? (
             <ChevronUp className="w-4 h-4" />
           ) : (
@@ -78,7 +78,7 @@ export const DevaluationAlertBanner: React.FC = () => {
       </button>
 
       {expanded && (
-        <div className="mt-3 pt-2.5 border-t border-[#1F2937]/80 space-y-2">
+        <div className="mt-3 pt-2.5 border-t border-[#DCE4F0] space-y-2">
           {vesAccounts.map((acc) => {
             const currentUsd = convertToUsd(
               acc.balance,
@@ -91,23 +91,23 @@ export const DevaluationAlertBanner: React.FC = () => {
             return (
               <div
                 key={acc.id}
-                className="rounded-xl bg-[#090D16]/80 border border-[#1F2937] px-3 py-2 flex items-center justify-between text-xs"
+                className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 flex items-center justify-between text-xs"
               >
                 <div>
-                  <p className="font-semibold text-[#F9FAFB]">
+                  <p className="font-semibold text-[#162235]">
                     {acc.name}{' '}
-                    <span className="text-[10px] text-[#9CA3AF]">
+                    <span className="text-[10px] text-[#526480]">
                       ({formatCurrency(acc.balance, 'VES')})
                     </span>
                   </p>
-                  <p className="text-[10px] text-[#9CA3AF] font-mono">
+                  <p className="text-[10px] text-[#526480] tabular-nums">
                     Costo entrada: {formatCurrency(acc.costBasisUsd, 'USD')} →
                     Hoy: {formatCurrency(currentUsd, 'USD')}
                   </p>
                 </div>
                 <span
-                  className={`font-mono font-bold ${
-                    accLoss >= 0.05 ? 'text-[#FBBF24]' : 'text-[#34D399]'
+                  className={`tabular-nums font-bold ${
+                    accLoss >= 0.05 ? 'text-[#6B5830]' : 'text-[#1F6E58]'
                   }`}
                 >
                   {accLoss >= 0.05

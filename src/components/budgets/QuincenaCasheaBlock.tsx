@@ -82,27 +82,27 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
     accounts.find((a) => a.id === payAccountId) ?? defaultPayAccount;
 
   return (
-    <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3.5">
+    <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#FBBF24]/15 text-[#FBBF24] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-[#F5F0E5] text-[#6B5830] flex items-center justify-center">
             <CreditCard className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[#F9FAFB]">
+            <h2 className="text-sm font-bold text-[#162235]">
               Compromisos Cashea · Quincena
             </h2>
-            <p className="text-[11px] text-[#9CA3AF]">
+            <p className="text-[11px] text-[#526480]">
               Equivalente en Bs a tasa BCV ({formatRate(rates.bcvUsd)})
             </p>
           </div>
         </div>
 
         <div className="text-right">
-          <p className="text-sm font-extrabold font-mono text-[#FBBF24]">
+          <p className="text-sm font-extrabold tabular-nums text-[#6B5830]">
             {formatCurrency(pendingQuincenaUsd, 'USD')}
           </p>
-          <p className="text-[10px] font-mono text-[#38BDF8]">
+          <p className="text-[10px] tabular-nums text-[#30476B]">
             ≈ {formatCurrency(pendingQuincenaVesBcv, 'VES')}
           </p>
         </div>
@@ -111,12 +111,12 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
       {/* Payment Account Selector */}
       {(quincenaItems.some((i) => i.status === 'pending') ||
         (showFutureAdvanceable && otherPendingItems.length > 0)) && (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2">
-          <span className="text-[11px] text-[#9CA3AF]">Pagar cuotas desde:</span>
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2">
+          <span className="text-[11px] text-[#526480]">Pagar cuotas desde:</span>
           <select
             value={selectedPayAcc?.id ?? ''}
             onChange={(e) => setPayAccountId(e.target.value)}
-            className="rounded-lg bg-[#111827] border border-[#1F2937] px-2 py-1 text-[11px] text-[#F9FAFB] focus:outline-none focus:border-[#FBBF24]"
+            className="rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-[11px] text-[#162235] focus:outline-none focus:border-[#6B5830]"
           >
             {accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
@@ -129,7 +129,7 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
 
       {/* Installments in active Quincena */}
       {quincenaItems.length === 0 ? (
-        <div className="rounded-2xl bg-[#090D16]/70 border border-[#1F2937] p-3.5 text-center text-xs text-[#9CA3AF]">
+        <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 text-center text-xs text-[#526480]">
           No tienes cuotas de Cashea con vencimiento en {quincenaKey}.
         </div>
       ) : (
@@ -141,30 +141,30 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
             return (
               <li
                 key={`${item.purchaseId}-${item.number}`}
-                className="rounded-2xl bg-[#090D16] border border-[#1F2937] p-3 flex items-center justify-between gap-2.5"
+                className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 flex items-center justify-between gap-2.5"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#F9FAFB] truncate">
+                  <p className="text-xs font-bold text-[#162235] truncate">
                     {item.merchant}{' '}
-                    <span className="text-[#9CA3AF] font-normal">
+                    <span className="text-[#526480] font-normal">
                       · Cuota #{item.number}/{item.totalInstallments}
                     </span>
                   </p>
-                  <p className="text-[11px] text-[#9CA3AF]">
+                  <p className="text-[11px] text-[#526480]">
                     Vence {formatShortDate(item.dueDate)} ·{' '}
-                    <span className="font-mono text-[#38BDF8]">
+                    <span className="tabular-nums text-[#30476B]">
                       ≈ {formatCurrency(vesAtBcv, 'VES')} (BCV)
                     </span>
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-extrabold font-mono text-[#F9FAFB]">
+                  <span className="text-xs font-extrabold tabular-nums text-[#162235]">
                     {formatCurrency(item.amountUsd, 'USD')}
                   </span>
 
                   {isPaid ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#34D399]/15 text-[#34D399] text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#E7F4F0] text-[#1F6E58] text-[11px] font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Pagada
                     </span>
@@ -179,7 +179,7 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
                           accountId: selectedPayAcc.id,
                         })
                       }
-                      className="px-2.5 py-1.5 rounded-xl bg-[#FBBF24] text-[#090D16] text-[11px] font-extrabold hover:brightness-110 transition-all"
+                      className="px-2.5 py-1.5 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-[11px] font-extrabold hover:brightness-110 transition-all"
                     >
                       Pagar hoy
                     </button>
@@ -197,7 +197,7 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
           <button
             type="button"
             onClick={() => setShowFutureAdvanceable((v) => !v)}
-            className="w-full py-2 rounded-xl bg-[#090D16] border border-[#1F2937] text-[11px] font-semibold text-[#38BDF8] flex items-center justify-center gap-1.5 hover:border-[#38BDF8]/50"
+            className="w-full py-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-[11px] font-semibold text-[#30476B] flex items-center justify-center gap-1.5 hover:border-[#788BAB]"
           >
             <FastForward className="w-3.5 h-3.5" />
             {showFutureAdvanceable
@@ -212,18 +212,18 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
                 return (
                   <li
                     key={`adv-${item.purchaseId}-${item.number}`}
-                    className="rounded-2xl bg-[#090D16]/75 border border-[#1F2937] p-3 flex items-center justify-between gap-2.5"
+                    className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 flex items-center justify-between gap-2.5"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3 text-[#38BDF8] shrink-0" />
-                        <p className="text-xs font-semibold text-[#F9FAFB] truncate">
+                        <Sparkles className="w-3 h-3 text-[#30476B] shrink-0" />
+                        <p className="text-xs font-semibold text-[#162235] truncate">
                           {item.merchant} (#{item.number}/{item.totalInstallments})
                         </p>
                       </div>
-                      <p className="text-[11px] text-[#9CA3AF]">
+                      <p className="text-[11px] text-[#526480]">
                         {item.quincenaKey} ({formatShortDate(item.dueDate)}) ·{' '}
-                        <span className="font-mono text-[#38BDF8]">
+                        <span className="tabular-nums text-[#30476B]">
                           {formatCurrency(vesAtBcv, 'VES')}
                         </span>
                       </p>
@@ -239,7 +239,7 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
                           accountId: selectedPayAcc.id,
                         })
                       }
-                      className="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#38BDF8]/20 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold hover:bg-[#38BDF8]/30"
+                      className="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[#30476B] text-[11px] font-bold hover:bg-[#C7D5EB]/60"
                     >
                       Adelantar ({formatCurrency(item.amountUsd, 'USD')})
                     </button>

@@ -182,8 +182,8 @@ export const TransactionsPage: React.FC = () => {
       {/* Header + SMS Parser Shortcut + View Mode Switch */}
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-base font-bold text-[#F9FAFB]">Movimientos</h1>
-          <p className="text-[11px] text-[#9CA3AF]">
+          <h1 className="text-base font-bold text-[#162235]">Movimientos</h1>
+          <p className="text-[11px] text-[#526480]">
             {visibleList.length}{' '}
             {visibleList.length === 1 ? 'registro' : 'registros'}
             {selectedDayKey ? ` · ${selectedDayKey}` : ''}
@@ -193,13 +193,13 @@ export const TransactionsPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setSmsModalOpen(true)}
-            className="px-2.5 py-1.5 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/30 text-[11px] font-bold text-[#38BDF8] flex items-center gap-1 hover:bg-[#38BDF8]/25 transition-colors"
+            className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[11px] font-bold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
           >
             <MessageSquareText className="w-3.5 h-3.5" />
             SMS / PM
           </button>
 
-          <div className="flex bg-[#111827] border border-[#1F2937] rounded-xl p-0.5">
+          <div className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl p-0.5">
             <button
               onClick={() => {
                 setViewMode('list');
@@ -208,8 +208,8 @@ export const TransactionsPage: React.FC = () => {
               aria-label="Vista de lista"
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-[#10B981]/20 text-[#34D399]'
-                  : 'text-[#9CA3AF] hover:text-[#F9FAFB]'
+                  ? 'bg-[#E8EFFA] text-[#1F6E58]'
+                  : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
               <List className="w-4 h-4" />
@@ -219,8 +219,8 @@ export const TransactionsPage: React.FC = () => {
               aria-label="Vista de calendario"
               className={`p-1.5 rounded-lg transition-colors ${
                 viewMode === 'calendar'
-                  ? 'bg-[#10B981]/20 text-[#34D399]'
-                  : 'text-[#9CA3AF] hover:text-[#F9FAFB]'
+                  ? 'bg-[#E8EFFA] text-[#1F6E58]'
+                  : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
               <CalendarIcon className="w-4 h-4" />
@@ -242,18 +242,18 @@ export const TransactionsPage: React.FC = () => {
 
       {/* Real-time Search */}
       <div className="relative">
-        <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-[#526480] absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar comercio, nota, referencia o categoría..."
-          className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] pl-9 pr-9 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] pl-9 pr-9 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
         />
         {query && (
           <button
             onClick={() => setQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#F9FAFB]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526480] hover:text-[#162235]"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -265,7 +265,7 @@ export const TransactionsPage: React.FC = () => {
         <select
           value={accountFilter}
           onChange={(e) => setAccountFilter(e.target.value)}
-          className="rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-2 text-[11px] text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+          className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
         >
           <option value="ALL">Cuentas: Todas</option>
           {accounts.map((acc) => (
@@ -278,7 +278,7 @@ export const TransactionsPage: React.FC = () => {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-2 text-[11px] text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+          className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
         >
           <option value="ALL">Categoría: Todas</option>
           {categories.map((cat) => (
@@ -293,7 +293,7 @@ export const TransactionsPage: React.FC = () => {
           onChange={(e) =>
             setCurrencyFilter(e.target.value as 'ALL' | CurrencyCode)
           }
-          className="rounded-xl bg-[#111827] border border-[#1F2937] px-2.5 py-2 text-[11px] text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+          className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
         >
           <option value="ALL">Moneda: Todas</option>
           <option value="VES">Bs (VES)</option>
@@ -307,7 +307,7 @@ export const TransactionsPage: React.FC = () => {
         <div className="flex justify-end">
           <button
             onClick={clearFilters}
-            className="text-[11px] text-[#38BDF8] hover:underline"
+            className="text-[11px] text-[#30476B] hover:underline"
           >
             Limpiar filtros activos
           </button>
@@ -316,20 +316,20 @@ export const TransactionsPage: React.FC = () => {
 
       {/* Interactive Calendar Grid */}
       {viewMode === 'calendar' && (
-        <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
+        <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <button
               onClick={prevMonth}
-              className="w-8 h-8 rounded-xl bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#F9FAFB]"
+              className="w-8 h-8 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-xs font-bold text-[#F9FAFB]">
+            <span className="text-xs font-bold text-[#162235]">
               {MONTH_NAMES[calMonth]} {calYear}
             </span>
             <button
               onClick={nextMonth}
-              className="w-8 h-8 rounded-xl bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#F9FAFB]"
+              className="w-8 h-8 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -339,7 +339,7 @@ export const TransactionsPage: React.FC = () => {
             {WEEKDAYS.map((wd) => (
               <span
                 key={wd}
-                className="text-[10px] font-semibold text-[#9CA3AF] py-1"
+                className="text-[10px] font-semibold text-[#526480] py-1"
               >
                 {wd}
               </span>
@@ -372,10 +372,10 @@ export const TransactionsPage: React.FC = () => {
                   }
                   className={`h-12 rounded-xl border flex flex-col items-center justify-between py-1 px-0.5 transition-all ${
                     isSelected
-                      ? 'bg-[#10B981]/20 border-[#10B981] text-[#F9FAFB]'
+                      ? 'bg-[#E8EFFA] border-[#30476B] text-[#162235]'
                       : isToday
-                        ? 'bg-[#090D16] border-[#38BDF8]/60 text-[#F9FAFB]'
-                        : 'bg-[#090D16]/60 border-[#1F2937]/60 text-[#9CA3AF] hover:border-[#1F2937]'
+                        ? 'bg-[#F4F7FB] border-[#788BAB] text-[#162235]'
+                        : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480] hover:border-[#DCE4F0]'
                   }`}
                 >
                   <span className="text-[11px] font-bold leading-none">
@@ -383,7 +383,7 @@ export const TransactionsPage: React.FC = () => {
                   </span>
 
                   {dayExpenseUsd > 0 ? (
-                    <span className="text-[8px] font-mono text-[#F87171] leading-none truncate max-w-full">
+                    <span className="text-[8px] tabular-nums text-[#9E3B3B] leading-none truncate max-w-full">
                       -${Math.round(dayExpenseUsd)}
                     </span>
                   ) : (
@@ -392,13 +392,13 @@ export const TransactionsPage: React.FC = () => {
 
                   <div className="flex items-center gap-0.5 h-1.5">
                     {hasIncome && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#1F6E58]" />
                     )}
                     {hasExpense && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F87171]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#9E3B3B]" />
                     )}
                     {hasTransfer && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#30476B]" />
                     )}
                   </div>
                 </button>
@@ -407,13 +407,13 @@ export const TransactionsPage: React.FC = () => {
           </div>
 
           {selectedDayKey && (
-            <div className="flex items-center justify-between pt-2 border-t border-[#1F2937] text-xs">
-              <span className="text-[#9CA3AF]">
-                Filtrando día: <strong className="text-[#F9FAFB]">{selectedDayKey}</strong>
+            <div className="flex items-center justify-between pt-2 border-t border-[#DCE4F0] text-xs">
+              <span className="text-[#526480]">
+                Filtrando día: <strong className="text-[#162235]">{selectedDayKey}</strong>
               </span>
               <button
                 onClick={() => setSelectedDayKey(null)}
-                className="text-[11px] text-[#38BDF8] hover:underline"
+                className="text-[11px] text-[#30476B] hover:underline"
               >
                 Ver todo el mes
               </button>
@@ -423,13 +423,13 @@ export const TransactionsPage: React.FC = () => {
       )}
 
       {/* Transactions List */}
-      <div className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4">
+      <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4">
         {visibleList.length === 0 ? (
-          <p className="text-center text-xs text-[#9CA3AF] py-8">
+          <p className="text-center text-xs text-[#526480] py-8">
             No hay movimientos para mostrar en este período o filtro.
           </p>
         ) : (
-          <ul className="divide-y divide-[#1F2937]/70">
+          <ul className="divide-y divide-[#EDF2F8]">
             {visibleList.map((tx) => {
               const acc = accounts.find((a) => a.id === tx.accountId);
               const toAcc = accounts.find((a) => a.id === tx.toAccountId);
@@ -449,12 +449,12 @@ export const TransactionsPage: React.FC = () => {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border border-[#1F2937] ${
+                      className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center border border-[#DCE4F0] ${
                         isTransfer
-                          ? 'bg-[#38BDF8]/10 text-[#38BDF8]'
+                          ? 'bg-[#E8EFFA] text-[#30476B]'
                           : isIncome
-                            ? 'bg-[#34D399]/10 text-[#34D399]'
-                            : 'bg-[#F87171]/10 text-[#F87171]'
+                            ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                            : 'bg-[#FBECEC] text-[#9E3B3B]'
                       }`}
                     >
                       {isTransfer ? (
@@ -467,10 +467,10 @@ export const TransactionsPage: React.FC = () => {
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#F9FAFB] truncate">
+                      <p className="text-xs font-semibold text-[#162235] truncate">
                         {tx.note || cat?.name || 'Movimiento'}
                       </p>
-                      <div className="flex flex-wrap items-center gap-1 text-[11px] text-[#9CA3AF] mt-0.5">
+                      <div className="flex flex-wrap items-center gap-1 text-[11px] text-[#526480] mt-0.5">
                         <span>
                           {isTransfer
                             ? `${acc?.name ?? 'Origen'} → ${toAcc?.name ?? 'Destino'}`
@@ -479,32 +479,32 @@ export const TransactionsPage: React.FC = () => {
                         <span>· {formatShortDate(tx.date)}</span>
 
                         {tx.paymentMethod && (
-                          <span className="px-1.5 py-0.2 rounded bg-[#1F2937] text-[#F9FAFB] text-[10px] font-medium">
+                          <span className="px-1.5 py-0.2 rounded bg-[#EDF2F8] text-[#162235] text-[10px] font-medium">
                             {tx.paymentMethod}
                           </span>
                         )}
                         {tx.source === 'voice' && (
-                          <span className="px-1.5 py-0.2 rounded bg-[#10B981]/15 text-[#34D399] text-[10px] font-semibold">
+                          <span className="px-1.5 py-0.2 rounded bg-[#E8EFFA] text-[#1F6E58] text-[10px] font-semibold">
                             Voz
                           </span>
                         )}
                         {tx.source === 'cashea' && (
-                          <span className="px-1.5 py-0.2 rounded bg-[#FBBF24]/15 text-[#FBBF24] text-[10px] font-semibold">
+                          <span className="px-1.5 py-0.2 rounded bg-[#F5F0E5] text-[#6B5830] text-[10px] font-semibold">
                             Cashea
                           </span>
                         )}
                         {tx.source === 'sms_parser' && (
-                          <span className="px-1.5 py-0.2 rounded bg-[#38BDF8]/15 text-[#38BDF8] text-[10px] font-semibold">
+                          <span className="px-1.5 py-0.2 rounded bg-[#E8EFFA] text-[#30476B] text-[10px] font-semibold">
                             SMS
                           </span>
                         )}
                         {tx.source === 'bank_sync' && (
-                          <span className="px-1.5 py-0.2 rounded bg-[#38BDF8]/15 text-[#38BDF8] text-[10px] font-semibold">
+                          <span className="px-1.5 py-0.2 rounded bg-[#E8EFFA] text-[#30476B] text-[10px] font-semibold">
                             BNC
                           </span>
                         )}
                         {goal && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-[#10B981]/15 text-[#34D399] text-[10px] font-semibold">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-[#E8EFFA] text-[#1F6E58] text-[10px] font-semibold">
                             <Target className="w-2.5 h-2.5" />
                             {goal.name}
                           </span>
@@ -515,19 +515,19 @@ export const TransactionsPage: React.FC = () => {
 
                   <div className="text-right shrink-0">
                     <p
-                      className={`text-xs font-bold font-mono ${
+                      className={`text-xs font-bold tabular-nums ${
                         isTransfer
-                          ? 'text-[#38BDF8]'
+                          ? 'text-[#30476B]'
                           : isIncome
-                            ? 'text-[#34D399]'
-                            : 'text-[#F87171]'
+                            ? 'text-[#1F6E58]'
+                            : 'text-[#9E3B3B]'
                       }`}
                     >
                       {isTransfer ? '⇄ ' : isIncome ? '+' : '-'}
                       {formatCurrency(tx.amountOriginal, tx.currencyOriginal)}
                     </p>
                     {tx.currencyOriginal !== 'USD' && (
-                      <p className="text-[10px] font-mono text-[#9CA3AF]">
+                      <p className="text-[10px] tabular-nums text-[#526480]">
                         ≈ {formatCurrency(tx.amountUsdEquivalent, 'USD')}
                       </p>
                     )}

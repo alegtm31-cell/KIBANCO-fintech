@@ -4,7 +4,6 @@ import {
   Loader2,
   LogIn,
   Mail,
-  PawPrint,
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
@@ -29,7 +28,9 @@ export const AuthGateScreen: React.FC = () => {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes('popup-closed-by-user')) {
-        setErrorMsg('Cerraste la ventana de Google antes de completar el ingreso.');
+        setErrorMsg(
+          'Cerraste la ventana de Google antes de completar el ingreso.'
+        );
       } else {
         setErrorMsg(
           'No se pudo iniciar sesión con Google. Verifica que el proveedor Google esté habilitado en Firebase Authentication.'
@@ -53,7 +54,9 @@ export const AuthGateScreen: React.FC = () => {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes('email-already-in-use')) {
-        setErrorMsg('Este correo ya está registrado. Cambia a "Ya tengo cuenta".');
+        setErrorMsg(
+          'Este correo ya está registrado. Cambia a "Ya tengo cuenta".'
+        );
       } else if (msg.includes('weak-password')) {
         setErrorMsg('La contraseña debe tener al menos 6 caracteres.');
       } else if (
@@ -73,37 +76,35 @@ export const AuthGateScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-[#090D16] text-[#F9FAFB] flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-3xl bg-[#111827] border border-[#1F2937] p-6 space-y-5 shadow-2xl">
+    <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-7 space-y-5 shadow-[0_12px_32px_-8px_rgba(48,71,107,0.12)]">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#10B981]/20 to-[#38BDF8]/20 border border-[#10B981]/40 flex items-center justify-center">
-            <span className="font-black text-2xl bg-gradient-to-tr from-[#10B981] to-[#38BDF8] bg-clip-text text-transparent">
-              K
-            </span>
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#30476B] flex items-center justify-center">
+            <span className="font-bold text-xl text-white">K</span>
           </div>
-          <h1 className="text-xl font-extrabold tracking-tight text-[#F9FAFB]">
-            Bienvenido a Kibanco
+          <h1 className="text-xl font-bold tracking-tight text-[#162235]">
+            Kibanco
           </h1>
-          <p className="text-xs text-[#9CA3AF] leading-relaxed">
-            Tu copiloto financiero multimoneda VE. Regístrate para sincronizar tus bancos, metas, Cashea y Kiba AI entre tu trabajo, tu casa y tu teléfono.
+          <p className="text-xs text-[#526480] leading-relaxed">
+            Control financiero multimoneda sincronizado entre tu trabajo, tu casa y tu teléfono.
           </p>
         </div>
 
-        {/* Clean Start Guarantee */}
-        <div className="rounded-2xl bg-[#090D16] border border-[#10B981]/30 px-3.5 py-2.5 flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#34D399] shrink-0" />
-          <p className="text-[11px] text-[#F9FAFB]">
-            <strong>Cuenta limpia desde cero:</strong> sin datos demo. Tus saldos arrancan en 0 para que cargues tu realidad.
+        {/* Clean Start Note */}
+        <div className="rounded-2xl bg-[#EDF2F8] border border-[#C7D5EB] px-3.5 py-2.5 flex items-center gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#30476B] shrink-0" />
+          <p className="text-xs text-[#162235]">
+            Tu cuenta inicia limpia en 0, sin datos de prueba.
           </p>
         </div>
 
-        {/* Google Sign-In CTA */}
+        {/* Primary Button (#30476B) */}
         <button
           type="button"
           onClick={() => void handleGoogle()}
           disabled={loading}
-          className="w-full py-3 rounded-2xl bg-[#10B981] text-[#090D16] font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] disabled:opacity-50 transition-all"
+          className="w-full py-3 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 transition-all"
         >
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -115,25 +116,23 @@ export const AuthGateScreen: React.FC = () => {
 
         {/* Divider */}
         <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#1F2937]" />
-          <span className="text-[10px] uppercase tracking-wider text-[#9CA3AF]">
-            o con tu correo
-          </span>
-          <div className="h-px flex-1 bg-[#1F2937]" />
+          <div className="h-px flex-1 bg-[#DCE4F0]" />
+          <span className="text-[11px] text-[#788BAB]">o con tu correo</span>
+          <div className="h-px flex-1 bg-[#DCE4F0]" />
         </div>
 
         {/* Email / Password Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 bg-[#090D16] p-1 rounded-2xl border border-[#1F2937]">
+        <div className="grid grid-cols-2 gap-1 bg-[#EDF2F8] p-1 rounded-xl border border-[#DCE4F0]">
           <button
             type="button"
             onClick={() => {
               setAuthMode('register');
               setErrorMsg(null);
             }}
-            className={`py-2 rounded-xl text-xs font-bold transition-colors ${
+            className={`py-2 rounded-lg text-xs font-semibold transition-colors ${
               authMode === 'register'
-                ? 'bg-[#111827] text-[#34D399] border border-[#1F2937]'
-                : 'text-[#9CA3AF]'
+                ? 'bg-[#FFFFFF] text-[#30476B] shadow-xs'
+                : 'text-[#526480]'
             }`}
           >
             Crear cuenta
@@ -144,10 +143,10 @@ export const AuthGateScreen: React.FC = () => {
               setAuthMode('login');
               setErrorMsg(null);
             }}
-            className={`py-2 rounded-xl text-xs font-bold transition-colors ${
+            className={`py-2 rounded-lg text-xs font-semibold transition-colors ${
               authMode === 'login'
-                ? 'bg-[#111827] text-[#38BDF8] border border-[#1F2937]'
-                : 'text-[#9CA3AF]'
+                ? 'bg-[#FFFFFF] text-[#30476B] shadow-xs'
+                : 'text-[#526480]'
             }`}
           >
             Ya tengo cuenta
@@ -162,7 +161,7 @@ export const AuthGateScreen: React.FC = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Tu nombre"
-              className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3.5 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-xs text-[#162235] placeholder:text-[#788BAB] focus:outline-none focus:border-[#30476B]"
             />
           )}
 
@@ -172,7 +171,7 @@ export const AuthGateScreen: React.FC = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Correo electrónico"
-            className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3.5 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+            className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-xs text-[#162235] placeholder:text-[#788BAB] focus:outline-none focus:border-[#30476B]"
           />
 
           <input
@@ -182,11 +181,11 @@ export const AuthGateScreen: React.FC = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Contraseña (mín. 6 caracteres)"
-            className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3.5 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
+            className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-xs text-[#162235] placeholder:text-[#788BAB] focus:outline-none focus:border-[#30476B]"
           />
 
           {errorMsg && (
-            <div className="rounded-xl bg-[#F87171]/10 border border-[#F87171]/35 p-2.5 flex items-center gap-2 text-[11px] text-[#F87171]">
+            <div className="rounded-xl bg-[#FBECEC] border border-[#ECCACA] p-2.5 flex items-center gap-2 text-xs text-[#9E3B3B]">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -195,31 +194,29 @@ export const AuthGateScreen: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-[#090D16] border border-[#1F2937] hover:border-[#38BDF8]/60 text-xs font-bold text-[#F9FAFB] flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="w-full py-2.5 rounded-xl bg-[#E8EFFA] hover:bg-[#DCE7F7] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
           >
             {authMode === 'register' ? (
               <>
-                <UserPlus className="w-3.5 h-3.5 text-[#34D399]" />
+                <UserPlus className="w-3.5 h-3.5" />
                 Registrarme y empezar en cero
               </>
             ) : (
               <>
-                <Mail className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <Mail className="w-3.5 h-3.5" />
                 Entrar a mi cuenta
               </>
             )}
           </button>
         </form>
 
-        {/* Optional Demo Escape Hatch */}
-        <div className="pt-2 border-t border-[#1F2937]/70 text-center">
+        <div className="pt-2 border-t border-[#EDF2F8] text-center">
           <button
             type="button"
             onClick={enterDemoMode}
-            className="text-[11px] text-[#9CA3AF] hover:text-[#38BDF8] inline-flex items-center gap-1"
+            className="text-xs text-[#526480] hover:text-[#30476B] underline underline-offset-4"
           >
-            <PawPrint className="w-3 h-3" />
-            Solo quiero ver cómo luce con datos demo
+            Explorar vista de ejemplo sin cuenta
           </button>
         </div>
       </div>

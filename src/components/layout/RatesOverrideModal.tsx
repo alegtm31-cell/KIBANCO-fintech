@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { RefreshCw, X, AlertTriangle, Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, Check, RefreshCw, X } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import type { DisplayCurrency } from '../../types/finance';
 import { getExchangeGapPct } from '../../utils/currency';
@@ -46,17 +46,17 @@ export const RatesOverrideModal: React.FC = () => {
   const displayCurrencies: DisplayCurrency[] = ['USD', 'USDT', 'EUR'];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-md bg-[#111827] border border-[#1F2937] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-md bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-3xl p-5 shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-base font-bold text-[#F9FAFB]">
+            <h2 className="text-base font-bold text-[#162235]">
               Tasas de Cambio y Divisa
             </h2>
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#526480]">
               Fuente:{' '}
               {ratesSource === 'dolarapi'
-                ? 've.dolarapi.com (en vivo)'
+                ? 've.dolarapi.com'
                 : ratesSource === 'manual'
                   ? 'Ajuste manual'
                   : 'Caché local'}
@@ -64,7 +64,7 @@ export const RatesOverrideModal: React.FC = () => {
           </div>
           <button
             onClick={() => setRatesModalOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#090D16] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#F9FAFB]"
+            className="w-8 h-8 rounded-full bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -72,7 +72,7 @@ export const RatesOverrideModal: React.FC = () => {
 
         {/* Display Currency Selector */}
         <div className="mb-4">
-          <label className="text-xs font-medium text-[#9CA3AF] block mb-1.5">
+          <label className="text-xs font-medium text-[#526480] block mb-1.5">
             Moneda de visualización global
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -81,10 +81,10 @@ export const RatesOverrideModal: React.FC = () => {
                 key={cur}
                 type="button"
                 onClick={() => setActiveDisplayCurrency(cur)}
-                className={`py-2 rounded-xl text-xs font-semibold border transition-all ${
+                className={`py-2 rounded-xl text-xs font-semibold border transition-colors ${
                   rates.activeDisplayCurrency === cur
-                    ? 'bg-[#10B981]/15 border-[#10B981] text-[#34D399]'
-                    : 'bg-[#090D16] border-[#1F2937] text-[#9CA3AF]'
+                    ? 'bg-[#30476B] border-[#30476B] text-white'
+                    : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
                 }`}
               >
                 {cur}
@@ -93,13 +93,15 @@ export const RatesOverrideModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Exchange Gap Alert */}
-        <div className="mb-4 rounded-2xl bg-[#090D16] border border-[#1F2937] px-3.5 py-2.5 flex items-center justify-between">
+        {/* Exchange Gap (Warm Bronze/Sand Role) */}
+        <div className="mb-4 rounded-xl bg-[#F5F0E5] border border-[#C0B296] px-3.5 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#FBBF24]" />
-            <span className="text-xs text-[#9CA3AF]">Brecha USDT vs BCV</span>
+            <AlertTriangle className="w-4 h-4 text-[#6B5830]" />
+            <span className="text-xs font-medium text-[#6B5830]">
+              Brecha USDT vs BCV
+            </span>
           </div>
-          <span className="text-sm font-bold text-[#FBBF24] font-mono">
+          <span className="text-sm font-bold text-[#6B5830] tabular-nums">
             +{gapPct.toFixed(1)}%
           </span>
         </div>
@@ -107,7 +109,7 @@ export const RatesOverrideModal: React.FC = () => {
         <form onSubmit={handleSave} className="space-y-3">
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="text-[11px] text-[#9CA3AF] block mb-1">
+              <label className="text-[11px] font-medium text-[#526480] block mb-1">
                 USD BCV (Bs)
               </label>
               <input
@@ -115,11 +117,11 @@ export const RatesOverrideModal: React.FC = () => {
                 step="0.01"
                 value={bcv}
                 onChange={(e) => setBcv(e.target.value)}
-                className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-sm font-mono text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-sm font-semibold tabular-nums text-[#162235] focus:outline-none focus:border-[#30476B]"
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#9CA3AF] block mb-1">
+              <label className="text-[11px] font-medium text-[#526480] block mb-1">
                 USDT / Par. (Bs)
               </label>
               <input
@@ -127,11 +129,11 @@ export const RatesOverrideModal: React.FC = () => {
                 step="0.01"
                 value={usdt}
                 onChange={(e) => setUsdt(e.target.value)}
-                className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-sm font-mono text-[#38BDF8] focus:outline-none focus:border-[#38BDF8]"
+                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-sm font-semibold tabular-nums text-[#6B5830] focus:outline-none focus:border-[#6B5830]"
               />
             </div>
             <div>
-              <label className="text-[11px] text-[#9CA3AF] block mb-1">
+              <label className="text-[11px] font-medium text-[#526480] block mb-1">
                 EUR BCV (Bs)
               </label>
               <input
@@ -139,7 +141,7 @@ export const RatesOverrideModal: React.FC = () => {
                 step="0.01"
                 value={eur}
                 onChange={(e) => setEur(e.target.value)}
-                className="w-full rounded-xl bg-[#090D16] border border-[#1F2937] px-3 py-2 text-sm font-mono text-[#F9FAFB] focus:outline-none focus:border-[#10B981]"
+                className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-sm font-semibold tabular-nums text-[#162235] focus:outline-none focus:border-[#30476B]"
               />
             </div>
           </div>
@@ -149,7 +151,7 @@ export const RatesOverrideModal: React.FC = () => {
               type="button"
               onClick={() => void refreshLiveRates()}
               disabled={isLoadingRates}
-              className="flex-1 py-2.5 rounded-xl bg-[#090D16] border border-[#1F2937] text-xs font-semibold text-[#38BDF8] flex items-center justify-center gap-1.5 hover:border-[#38BDF8]/60 disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] flex items-center justify-center gap-1.5 hover:bg-[#DCE7F7] disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isLoadingRates ? 'animate-spin' : ''}`}
@@ -158,10 +160,10 @@ export const RatesOverrideModal: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[#10B981] text-[#090D16] text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-110"
+              className="flex-1 py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
             >
               <Check className="w-4 h-4" />
-              Guardar Override
+              Guardar ajuste
             </button>
           </div>
         </form>

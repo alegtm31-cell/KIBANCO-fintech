@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ChevronDown,
-  ChevronUp,
-  CreditCard,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  Wallet,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { calculateSafeToSpend } from '../../utils/financeAdvisor';
 import { formatCurrency } from '../../utils/currency';
@@ -39,89 +31,74 @@ export const SafeToSpendCard: React.FC = () => {
   const activeGoals = savingsGoals.filter((g) => g.status === 'active');
 
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-[#111827] via-[#111827] to-[#0D1F22] border border-[#10B981]/30 p-5 shadow-[0_12px_36px_-12px_rgba(16,185,129,0.22)]">
-      {/* Header badge */}
+    <section className="rounded-2xl bg-[#30476B] text-white p-5 shadow-[0_10px_28px_-8px_rgba(48,71,107,0.35)]">
+      {/* Top Row */}
       <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 text-[#34D399] text-[11px] font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Safe-to-Spend · Hoy</span>
-        </div>
-        <span className="text-[11px] text-[#9CA3AF]">
-          Quedan <strong className="text-[#F9FAFB]">{safe.daysLeftInMonth}</strong> días del mes
+        <span className="text-xs font-semibold text-[#C7D5EB]">
+          Disponible para hoy
+        </span>
+        <span className="text-xs text-[#C7D5EB] tabular-nums">
+          Quedan <strong className="text-white">{safe.daysLeftInMonth}</strong>{' '}
+          días del mes
         </span>
       </div>
 
-      {/* Main Decision Number */}
-      <div className="flex items-baseline justify-between gap-2">
+      {/* Main Decision Figure */}
+      <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-3xl font-extrabold tracking-tight text-[#F9FAFB] font-mono">
+          <p className="text-3xl font-bold tracking-tight text-white tabular-nums">
             {formatCurrency(safe.safeToSpendTodayUsd, 'USD')}
           </p>
-          <p className="text-sm font-mono text-[#38BDF8] mt-0.5">
+          <p className="text-sm font-medium text-[#C7D5EB] mt-0.5 tabular-nums">
             ≈ {formatCurrency(safe.safeToSpendTodayVes, 'VES')}{' '}
-            <span className="text-[10px] text-[#9CA3AF] font-sans">
-              ({rates.activeRateMode === 'BCV' ? 'Tasa BCV' : 'Tasa USDT'})
+            <span className="text-xs text-[#C7D5EB]/80">
+              ({rates.activeRateMode === 'BCV' ? 'BCV' : 'USDT'})
             </span>
           </p>
         </div>
 
         <div className="text-right">
-          <p className="text-[10px] uppercase tracking-wider text-[#9CA3AF]">
-            Proyección fin de mes
-          </p>
-          <p
-            className={`text-sm font-bold font-mono mt-0.5 ${
-              safe.projectedEndOfMonthUsd >= 0 ? 'text-[#34D399]' : 'text-[#F87171]'
-            }`}
-          >
+          <p className="text-[11px] text-[#C7D5EB]">Proyección cierre mes</p>
+          <p className="text-base font-bold tabular-nums text-white mt-0.5">
             {formatCurrency(safe.projectedEndOfMonthUsd, 'USD')}
           </p>
           <span
-            className={`text-[10px] ${
-              isHealthy ? 'text-[#9CA3AF]' : 'text-[#FBBF24]'
+            className={`text-[11px] tabular-nums ${
+              isHealthy ? 'text-[#C7D5EB]' : 'text-[#C0B296]'
             }`}
           >
             {isHealthy
               ? `Libre mes: ${formatCurrency(safe.freeToSpendMonthUsd, 'USD')}`
-              : 'Presupuesto ajustado'}
+              : 'Margen ajustado'}
           </span>
         </div>
       </div>
 
-      {/* Deduction Pills */}
-      <div className="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-[#1F2937]/80">
+      {/* Clean 3-Column Deduction Strip (no nested bordered boxes) */}
+      <div className="grid grid-cols-3 divide-x divide-white/15 mt-5 pt-4 border-t border-white/15">
         <button
           onClick={() => setActiveTab('plan')}
-          className="text-left rounded-2xl bg-[#090D16]/70 border border-[#1F2937] px-2.5 py-2 hover:border-[#38BDF8]/40 transition-colors"
+          className="text-left pr-2 hover:opacity-85 transition-opacity"
         >
-          <div className="flex items-center gap-1 text-[10px] text-[#9CA3AF]">
-            <Wallet className="w-3 h-3 text-[#38BDF8]" />
-            <span>Sem. rest.</span>
-          </div>
-          <p className="text-xs font-bold font-mono text-[#F9FAFB] mt-0.5">
+          <p className="text-[11px] text-[#C7D5EB]">Gastos sem.</p>
+          <p className="text-sm font-semibold tabular-nums text-white mt-0.5">
             -{formatCurrency(safe.remainingBaselineExpensesUsd, 'USD')}
           </p>
         </button>
 
-        <div className="rounded-2xl bg-[#090D16]/70 border border-[#1F2937] px-2.5 py-2">
-          <div className="flex items-center gap-1 text-[10px] text-[#9CA3AF]">
-            <CreditCard className="w-3 h-3 text-[#FBBF24]" />
-            <span>Cashea</span>
-          </div>
-          <p className="text-xs font-bold font-mono text-[#FBBF24] mt-0.5">
+        <div className="px-3">
+          <p className="text-[11px] text-[#C7D5EB]">Cashea mes</p>
+          <p className="text-sm font-semibold tabular-nums text-[#C0B296] mt-0.5">
             -{formatCurrency(safe.upcomingCasheaUsd, 'USD')}
           </p>
         </div>
 
         <button
           onClick={() => setShowBreakdown((v) => !v)}
-          className="text-left rounded-2xl bg-[#090D16]/70 border border-[#1F2937] px-2.5 py-2 hover:border-[#10B981]/40 transition-colors"
+          className="text-left pl-3 hover:opacity-85 transition-opacity"
         >
-          <div className="flex items-center gap-1 text-[10px] text-[#9CA3AF]">
-            <Target className="w-3 h-3 text-[#34D399]" />
-            <span>Metas</span>
-          </div>
-          <p className="text-xs font-bold font-mono text-[#34D399] mt-0.5">
+          <p className="text-[11px] text-[#C7D5EB]">Metas</p>
+          <p className="text-sm font-semibold tabular-nums text-white mt-0.5">
             -{formatCurrency(safe.reservedGoalsUsd, 'USD')}
           </p>
         </button>
@@ -130,10 +107,10 @@ export const SafeToSpendCard: React.FC = () => {
       {/* Expandable Formula Breakdown */}
       <button
         onClick={() => setShowBreakdown((v) => !v)}
-        className="w-full mt-3 flex items-center justify-center gap-1 text-[11px] font-medium text-[#9CA3AF] hover:text-[#F9FAFB] transition-colors"
+        className="w-full mt-3.5 pt-2.5 border-t border-white/10 flex items-center justify-center gap-1 text-xs font-medium text-[#C7D5EB] hover:text-white transition-colors"
       >
         <span>
-          {showBreakdown ? 'Ocultar desglose del cálculo' : 'Ver cómo se calcula tu disponible'}
+          {showBreakdown ? 'Ocultar desglose' : 'Ver desglose del cálculo'}
         </span>
         {showBreakdown ? (
           <ChevronUp className="w-3.5 h-3.5" />
@@ -143,64 +120,68 @@ export const SafeToSpendCard: React.FC = () => {
       </button>
 
       {showBreakdown && (
-        <div className="mt-3 pt-3 border-t border-[#1F2937] space-y-2 text-xs">
-          <div className="flex justify-between text-[#9CA3AF]">
+        <div className="mt-3 pt-3 border-t border-white/15 space-y-2 text-xs">
+          <div className="flex justify-between text-[#C7D5EB]">
             <span>Liquidez actual en cuentas</span>
-            <span className="font-mono text-[#F9FAFB]">
+            <span className="tabular-nums font-semibold text-white">
               +{formatCurrency(safe.totalLiquidUsd, 'USD')}
             </span>
           </div>
           {safe.projectedRemainingIncomeUsd > 0 && (
-            <div className="flex justify-between text-[#9CA3AF]">
-              <span>Ingreso esperado restante del mes</span>
-              <span className="font-mono text-[#34D399]">
+            <div className="flex justify-between text-[#C7D5EB]">
+              <span>Ingreso esperado restante</span>
+              <span className="tabular-nums font-semibold text-white">
                 +{formatCurrency(safe.projectedRemainingIncomeUsd, 'USD')}
               </span>
             </div>
           )}
-          <div className="flex justify-between text-[#9CA3AF]">
+          <div className="flex justify-between text-[#C7D5EB]">
             <span>
               Gastos semanales ({safe.weeksLeftInMonth.toFixed(1)} sem. rest.)
             </span>
-            <span className="font-mono text-[#F87171]">
+            <span className="tabular-nums text-[#C0B296]">
               -{formatCurrency(safe.remainingBaselineExpensesUsd, 'USD')}
             </span>
           </div>
-          <div className="flex justify-between text-[#9CA3AF]">
+          <div className="flex justify-between text-[#C7D5EB]">
             <span>Cuotas Cashea del mes</span>
-            <span className="font-mono text-[#FBBF24]">
+            <span className="tabular-nums text-[#C0B296]">
               -{formatCurrency(safe.upcomingCasheaUsd, 'USD')}
             </span>
           </div>
-          <div className="flex justify-between text-[#9CA3AF]">
+          <div className="flex justify-between text-[#C7D5EB]">
             <span>Meta de ahorro fin de mes</span>
-            <span className="font-mono text-[#38BDF8]">
+            <span className="tabular-nums text-white">
               -{formatCurrency(safe.targetEndOfMonthSavingsUsd, 'USD')}
             </span>
           </div>
 
           {activeGoals.length > 0 && (
-            <div className="pt-2 border-t border-[#1F2937]/70 space-y-1.5">
-              <p className="text-[10px] uppercase tracking-wider text-[#9CA3AF] flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-[#10B981]" />
-                Metas y eventos en tu disponible
+            <div className="pt-2.5 border-t border-white/15 space-y-1.5">
+              <p className="text-[11px] font-semibold text-[#C7D5EB]">
+                Metas reservadas en tu disponible
               </p>
               {activeGoals.map((goal) => (
                 <label
                   key={goal.id}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#090D16]/70 px-2.5 py-1.5 cursor-pointer"
+                  className="flex items-center justify-between gap-2 py-1 cursor-pointer"
                 >
-                  <span className="text-[11px] text-[#F9FAFB] truncate">
+                  <span className="text-xs text-white truncate">
                     {goal.name}{' '}
-                    <span className="text-[#9CA3AF]">
-                      (faltan {formatCurrency(Math.max(0, goal.targetAmountUsd - goal.savedAmountUsd), 'USD')})
+                    <span className="text-[#C7D5EB] tabular-nums">
+                      (faltan{' '}
+                      {formatCurrency(
+                        Math.max(0, goal.targetAmountUsd - goal.savedAmountUsd),
+                        'USD'
+                      )}
+                      )
                     </span>
                   </span>
                   <input
                     type="checkbox"
                     checked={goal.includeInSafeToSpend}
                     onChange={() => toggleGoalInSafeToSpend(goal.id)}
-                    className="accent-[#10B981] w-3.5 h-3.5"
+                    className="accent-[#C0B296] w-3.5 h-3.5"
                   />
                 </label>
               ))}
