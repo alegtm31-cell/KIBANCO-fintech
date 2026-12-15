@@ -392,9 +392,13 @@ export const useFinanceStore = create<FinanceState>()(
       syncBinanceNow: async () => {
         const state = get();
         const cfg = state.binanceConfig;
+        const envProxy =
+          (import.meta.env.VITE_BINANCE_PROXY_URL as string | undefined) ?? '';
+        // Auto-upgrade legacy Cloudflare workers.dev URL (blocked by Binance 451 US) to EU Vercel proxy
         const effectiveProxy =
-          cfg.proxyUrl.trim() ||
-          ((import.meta.env.VITE_BINANCE_PROXY_URL as string | undefined) ?? '');
+          !cfg.proxyUrl.trim() || cfg.proxyUrl.includes('workers.dev')
+            ? envProxy
+            : cfg.proxyUrl.trim();
         const result = await fetchBinanceReadOnlyBalances({
           proxyUrl: effectiveProxy,
           apiKey: cfg.apiKey,
