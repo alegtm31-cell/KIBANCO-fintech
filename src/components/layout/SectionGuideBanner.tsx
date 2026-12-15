@@ -21,7 +21,7 @@ export const SectionGuideBanner: React.FC<SectionGuideBannerProps> = ({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#DCE4F0] text-xs font-semibold text-[#526480] hover:text-[#30476B] hover:border-[#788BAB] transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#DCE4F0] text-xs font-medium text-[#526480] hover:text-[#30476B] hover:border-[#788BAB] transition-colors"
         >
           <HelpCircle className="w-3.5 h-3.5" />
           Guía
@@ -31,16 +31,16 @@ export const SectionGuideBanner: React.FC<SectionGuideBannerProps> = ({
   }
 
   return (
-    <div className="rounded-xl bg-[#EDF2F8] border border-[#DCE4F0] p-3 space-y-2">
+    <div className="rounded-xl bg-[#EDF2F8] border border-[#DCE4F0] p-3.5 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-[#30476B]">{title}</p>
         <button
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Cerrar guía"
-          className="p-0.5 text-[#788BAB] hover:text-[#162235]"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[#788BAB] hover:text-[#162235]"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
       <p className="text-xs text-[#526480] leading-relaxed">{description}</p>
