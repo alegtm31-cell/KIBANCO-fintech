@@ -117,6 +117,41 @@ const OPENROUTER_MODEL = 'openrouter/free';
 const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL = 'openai/gpt-oss-120b';
 
+const DEFAULT_AI_PROXY_URL = 'https://kibanco-fintech.vercel.app/api/ai';
+
+async function callKibaServerProxy(
+  userPrompt: string
+): Promise<{ text: string; modelUsed: KibaResponse['modelUsed'] } | null> {
+  const proxyUrl = (
+    (import.meta.env.VITE_AI_PROXY_URL as string | undefined) ||
+    DEFAULT_AI_PROXY_URL
+  ).trim();
+  if (!proxyUrl) return null;
+
+  try {
+    const res = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: userPrompt }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      ok?: boolean;
+      text?: string;
+      modelUsed?: KibaResponse['modelUsed'];
+    };
+    if (data?.ok && data.text) {
+      return {
+        text: data.text.trim(),
+        modelUsed: data.modelUsed ?? 'gemini-2.5-flash',
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 const KIBA_SYSTEM_PROMPT = `Eres Kiba AI, el copiloto financiero venezolano de la app Kibanco.
 Reglas estrictas:
 1. Responde siempre en español claro, cercano, directo y conciso (máximo 110 palabras).
@@ -771,6 +806,16 @@ export async function askKibaAi(params: {
     .filter(Boolean)
     .join('\n');
 
+  // Preferred Secure Path: Server-side Vercel Proxy (/api/ai) — keeps API keys out of the browser bundle
+  const proxyResult = await callKibaServerProxy(composedPrompt);
+  if (proxyResult) {
+    return {
+      text: proxyResult.text,
+      modelUsed: proxyResult.modelUsed,
+      simulation,
+    };
+  }
+
   const geminiKey = (
     import.meta.env.VITE_GEMINI_API_KEY as string | undefined
   )?.trim();
@@ -932,27 +977,38 @@ export async function buildDailyKibaBriefing(
 
   const deterministicBriefing = pieces.join(' ');
 
-  // Optionally polish via Gemini Layer 1 if API key is configured, falling back to deterministic text seamlessly
+  // Optionally polish via secure server proxy (or dev-only Gemini key), falling back to deterministic text seamlessly
+  const compactForBriefing = buildCompactAiContext({
+    accounts: state.accounts,
+    rates: state.rates,
+    profile: state.profile,
+    casheaProfile: state.casheaProfile,
+    casheaPurchases: state.casheaPurchases,
+    savingsGoals: state.savingsGoals,
+    transactions: state.transactions,
+    categories: state.categories,
+    budgets: state.budgets,
+  });
+  const briefingPrompt = `Genera el briefing matutino de hoy (máx 75 palabras, un solo párrafo fluido) con: gasto seguro hoy, alerta de Bs si aplica, próxima cuota Cashea en Bs a BCV, y gasto semanal real vs estimado. Datos: ${JSON.stringify(compactForBriefing)}`;
+
+  const proxyBriefing = await callKibaServerProxy(briefingPrompt);
+  if (proxyBriefing?.text) {
+    return {
+      dateKey,
+      briefingText: proxyBriefing.text,
+      safeToSpendToday: Number(safe.safeToSpendTodayUsd.toFixed(2)),
+    };
+  }
+
   const geminiKey = (
     import.meta.env.VITE_GEMINI_API_KEY as string | undefined
   )?.trim();
   if (geminiKey) {
     try {
-      const compact = buildCompactAiContext({
-        accounts: state.accounts,
-        rates: state.rates,
-        profile: state.profile,
-        casheaProfile: state.casheaProfile,
-        casheaPurchases: state.casheaPurchases,
-        savingsGoals: state.savingsGoals,
-        transactions: state.transactions,
-        categories: state.categories,
-        budgets: state.budgets,
-      });
       const polished = await callGeminiModel({
         apiKey: geminiKey,
         model: GEMINI_CASCADE_MODELS[0],
-        userPrompt: `Genera el briefing matutino de hoy (máx 75 palabras, un solo párrafo fluido) con: gasto seguro hoy, alerta de Bs si aplica, próxima cuota Cashea en Bs a BCV, y gasto semanal real vs estimado. Datos: ${JSON.stringify(compact)}`,
+        userPrompt: briefingPrompt,
       });
       return {
         dateKey,

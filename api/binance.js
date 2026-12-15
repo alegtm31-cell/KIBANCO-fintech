@@ -35,10 +35,27 @@ async function fetchBinanceSigned(path, method, apiKey, apiSecret) {
   throw lastErr ?? new Error('No se pudo conectar con Binance.');
 }
 
+const ALLOWED_ORIGINS = new Set([
+  'https://kibanco.web.app',
+  'https://kibanco.firebaseapp.com',
+  'https://kibanco-fintech.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin || '';
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    return res.status(403).json({ ok: false, error: 'Origen no autorizado.' });
+  }
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -53,10 +70,10 @@ export default async function handler(req, res) {
     const apiKey = String(body?.apiKey || '').trim();
     const apiSecret = String(body?.apiSecret || '').trim();
 
-    if (!apiKey || !apiSecret) {
+    if (!apiKey || !apiSecret || apiKey.length > 256 || apiSecret.length > 256) {
       return res
         .status(400)
-        .json({ ok: false, error: 'Faltan apiKey o apiSecret de solo lectura.' });
+        .json({ ok: false, error: 'Credenciales de solo lectura inválidas.' });
     }
 
     const spotData = await fetchBinanceSigned(

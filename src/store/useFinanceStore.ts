@@ -1896,8 +1896,12 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       logoutGoogle: async () => {
+        if (bankInboxUnsub) {
+          bankInboxUnsub();
+          bankInboxUnsub = null;
+        }
         await signOutUser();
-        set({
+        set((state) => ({
           authUser: null,
           hasChosenDemo: false,
           accounts: NEW_USER_ACCOUNTS,
@@ -1911,7 +1915,15 @@ export const useFinanceStore = create<FinanceState>()(
           recurringPayments: [],
           bankInbox: [],
           dailyBriefing: null,
-        });
+          binanceConfig: {
+            ...state.binanceConfig,
+            apiKey: '',
+            apiSecret: '',
+            lastSyncedAt: null,
+            lastSpotUsdt: 0,
+            lastFundingUsdt: 0,
+          },
+        }));
       },
 
       enterDemoMode: () => {
@@ -1963,7 +1975,10 @@ export const useFinanceStore = create<FinanceState>()(
         hasCompletedOnboarding: state.hasCompletedOnboarding,
         dismissedGuides: state.dismissedGuides,
         theme: state.theme,
-        binanceConfig: state.binanceConfig,
+        binanceConfig: {
+          ...state.binanceConfig,
+          apiSecret: '',
+        },
         transactions: state.transactions,
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,
