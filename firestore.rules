@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Aislamiento estricto por usuario: cada usuario solo puede leer y escribir su árbol.
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // Settings: rates, financial_profile, cashea_profile, subscription
+      match /settings/{settingId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Cuentas bancarias y wallets
+      match /accounts/{accountId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Movimientos financieros
+      match /transactions/{txId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Metas de ahorro, eventos, regalos y fiestas
+      match /savings_goals/{goalId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Compras a cuotas Cashea
+      match /cashea_purchases/{purchaseId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Categorías y subcategorías
+      match /categories/{catId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Presupuestos quincenales
+      match /budgets/{quincenaKey} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Bandeja de entrada bancaria en modo lectura (BNC / Apps Script)
+      match /bank_inbox/{msgId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Caché del briefing diario de Kiba AI
+      match /ai_cache/{docId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Listas de compras, pagos recurrentes y deudas (Pagar/Cobrar)
+      match /shopping_lists/{listId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /recurring_payments/{recId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /debts/{debtId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Bloqueo por defecto para cualquier otra colección
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
