@@ -15,6 +15,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
   collection,
   getDocs,
   onSnapshot,
@@ -29,6 +30,7 @@ import type {
   CasheaPurchase,
   Category,
   FinancialProfile,
+  QuincenaBudget,
   RatesSettings,
   SavingsGoal,
   Transaction,
@@ -143,6 +145,7 @@ export async function loadUserFirestoreData(uid: string) {
     txSnap,
     casheaPurchasesSnap,
     savingsGoalsSnap,
+    budgetsSnap,
   ] = await Promise.all([
     getDoc(doc(db, 'users', uid, 'settings', 'rates')),
     getDoc(doc(db, 'users', uid, 'settings', 'financial_profile')),
@@ -152,7 +155,14 @@ export async function loadUserFirestoreData(uid: string) {
     getDocs(collection(db, 'users', uid, 'transactions')),
     getDocs(collection(db, 'users', uid, 'cashea_purchases')),
     getDocs(collection(db, 'users', uid, 'savings_goals')),
+    getDocs(collection(db, 'users', uid, 'budgets')),
   ]);
+
+  const budgetsMap: Record<string, QuincenaBudget> = {};
+  for (const bDoc of budgetsSnap.docs) {
+    const bData = bDoc.data() as QuincenaBudget;
+    budgetsMap[bData.quincenaKey || bDoc.id] = bData;
+  }
 
   return {
     rates: ratesSnap.exists() ? (ratesSnap.data() as RatesSettings) : null,
@@ -171,6 +181,7 @@ export async function loadUserFirestoreData(uid: string) {
       (d) => d.data() as CasheaPurchase
     ),
     savingsGoals: savingsGoalsSnap.docs.map((d) => d.data() as SavingsGoal),
+    budgets: budgetsMap,
   };
 }
 
@@ -231,6 +242,23 @@ export async function persistSavingsGoal(uid: string, goal: SavingsGoal) {
   await setDoc(doc(db, 'users', uid, 'savings_goals', goal.id), goal, {
     merge: true,
   });
+}
+
+export async function deleteSavingsGoalDoc(uid: string, goalId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'savings_goals', goalId));
+}
+
+export async function persistQuincenaBudget(
+  uid: string,
+  budget: QuincenaBudget
+) {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'users', uid, 'budgets', budget.quincenaKey),
+    budget,
+    { merge: true }
+  );
 }
 
 export async function markBankInboxProcessed(uid: string, msgId: string) {

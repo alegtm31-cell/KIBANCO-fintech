@@ -51,7 +51,7 @@ firebase deploy --only hosting
 src/
 ├── components/
 │   ├── ai/            # Copiloto Kiba AI (drawer, briefing)
-│   ├── budgets/       # Configurador de ingresos/gastos semanales y metas
+│   ├── budgets/       # Plan Quincenal (1-14 / 15-31), metas/eventos, cuotas Cashea, pérdida cambiaria y semáforo por categoría
 │   ├── dashboard/     # Safe-to-Spend, resumen patrimonial, carrusel de cuentas
 │   ├── layout/        # AppShell Deep Midnight, Header y Dock Bar de 5 espacios
 │   ├── tools/         # Cashea, arbitraje, cuentas BNC y utilidades

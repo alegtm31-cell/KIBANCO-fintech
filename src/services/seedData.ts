@@ -5,12 +5,13 @@ import type {
   CasheaPurchase,
   Category,
   FinancialProfile,
+  QuincenaBudget,
   RatesSettings,
   SavingsGoal,
   SubscriptionSettings,
   Transaction,
 } from '../types/finance';
-import { getQuincenaKey } from '../utils/quincena';
+import { buildQuincenaKey, getQuincenaKey } from '../utils/quincena';
 
 export const DEFAULT_RATES: RatesSettings = {
   bcvUsd: 52.45,
@@ -464,3 +465,31 @@ export const DEMO_BANK_INBOX: BankInboxMessage[] = [
     bank: 'BNC',
   },
 ];
+
+const _now = new Date();
+const _q1Key = buildQuincenaKey(_now.getFullYear(), _now.getMonth() + 1, 1);
+const _q2Key = buildQuincenaKey(_now.getFullYear(), _now.getMonth() + 1, 2);
+
+export const DEMO_BUDGETS: Record<string, QuincenaBudget> = {
+  [_q1Key]: {
+    quincenaKey: _q1Key,
+    allocations: {
+      'cat-alimentacion': 110,
+      'cat-transporte': 35,
+      'cat-servicios': 30,
+      'cat-entretenimiento': 35,
+      'cat-cashea': 40,
+    },
+  },
+  [_q2Key]: {
+    quincenaKey: _q2Key,
+    allocations: {
+      'cat-alimentacion': 120,
+      'cat-transporte': 35,
+      'cat-servicios': 35,
+      'cat-entretenimiento': 40,
+      'cat-cashea': 36,
+      'cat-metas': 35,
+    },
+  },
+};

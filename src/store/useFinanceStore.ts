@@ -9,6 +9,9 @@ import type {
   Category,
   DisplayCurrency,
   FinancialProfile,
+  GoalCategory,
+  GoalPriority,
+  QuincenaBudget,
   RateMode,
   RatesSettings,
   RecurringPayment,
@@ -25,6 +28,7 @@ import {
   DEFAULT_SUBSCRIPTION,
   DEMO_ACCOUNTS,
   DEMO_BANK_INBOX,
+  DEMO_BUDGETS,
   DEMO_CASHEA_PURCHASES,
   DEMO_FINANCIAL_PROFILE,
   DEMO_SAVINGS_GOALS,
@@ -32,12 +36,14 @@ import {
 } from '../services/seedData';
 import { fetchLiveRates } from '../services/ratesService';
 import {
+  deleteSavingsGoalDoc,
   isFirebaseConfigured,
   loadUserFirestoreData,
   markBankInboxProcessed,
   persistAccount,
   persistCasheaPurchase,
   persistFinancialProfile,
+  persistQuincenaBudget,
   persistRates,
   persistSavingsGoal,
   persistTransaction,
@@ -83,6 +89,7 @@ interface FinanceState {
   transactions: Transaction[];
   savingsGoals: SavingsGoal[];
   casheaPurchases: CasheaPurchase[];
+  budgets: Record<string, QuincenaBudget>;
   recurringPayments: RecurringPayment[];
   bankInbox: BankInboxMessage[];
 
@@ -111,8 +118,34 @@ interface FinanceState {
   addWeeklyBaselineExpense: (item: Omit<WeeklyBaselineExpense, 'id'>) => void;
   removeWeeklyBaselineExpense: (id: string) => void;
 
-  // Actions — Goals toggle (for live Safe-to-Spend preview)
+  // Actions — Budgets, Goals & Cashea Quincena management
+  setCategoryBudgetAllocation: (
+    quincenaKey: string,
+    categoryId: string,
+    amountUsd: number
+  ) => void;
   toggleGoalInSafeToSpend: (goalId: string) => void;
+  addSavingsGoal: (payload: {
+    name: string;
+    category: GoalCategory;
+    amount: number;
+    currency: 'USD' | 'VES';
+    targetDate: string | null;
+    priority: GoalPriority;
+  }) => void;
+  contributeToSavingsGoal: (payload: {
+    goalId: string;
+    amount: number;
+    currency: 'USD' | 'VES' | 'USDT';
+    accountId: string | null;
+  }) => void;
+  postponeSavingsGoal: (goalId: string, newTargetDate: string | null) => void;
+  deleteSavingsGoal: (goalId: string) => void;
+  payCasheaInstallment: (payload: {
+    purchaseId: string;
+    installmentNumber: number;
+    accountId: string;
+  }) => void;
 
   // Actions — Accounts, Movements, Transfers, Cashea & 1-Click BNC Reconciliation
   reconcileAccountBalance: (accountId: string, realBalance: number, note?: string) => void;
@@ -189,6 +222,7 @@ export const useFinanceStore = create<FinanceState>()(
       transactions: DEMO_TRANSACTIONS,
       savingsGoals: DEMO_SAVINGS_GOALS,
       casheaPurchases: DEMO_CASHEA_PURCHASES,
+      budgets: DEMO_BUDGETS,
       recurringPayments: [],
       bankInbox: DEMO_BANK_INBOX,
 
@@ -291,14 +325,248 @@ export const useFinanceStore = create<FinanceState>()(
         if (uid) void persistFinancialProfile(uid, nextProfile);
       },
 
+      setCategoryBudgetAllocation: (quincenaKey, categoryId, amountUsd) => {
+        const state = get();
+        const existing = state.budgets[quincenaKey] ?? {
+          quincenaKey,
+          allocations: {},
+        };
+        const nextAllocations = { ...existing.allocations };
+        if (amountUsd <= 0) {
+          delete nextAllocations[categoryId];
+        } else {
+          nextAllocations[categoryId] = Number(amountUsd.toFixed(2));
+        }
+        const nextBudget: QuincenaBudget = {
+          quincenaKey,
+          allocations: nextAllocations,
+        };
+        set({
+          budgets: {
+            ...state.budgets,
+            [quincenaKey]: nextBudget,
+          },
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistQuincenaBudget(uid, nextBudget);
+      },
+
       toggleGoalInSafeToSpend: (goalId) => {
-        set((state) => ({
+        const state = get();
+        let updated: SavingsGoal | null = null;
+        const nextGoals = state.savingsGoals.map((g) => {
+          if (g.id !== goalId) return g;
+          updated = { ...g, includeInSafeToSpend: !g.includeInSafeToSpend };
+          return updated;
+        });
+        set({ savingsGoals: nextGoals });
+        const uid = state.authUser?.uid;
+        if (uid && updated) void persistSavingsGoal(uid, updated);
+      },
+
+      addSavingsGoal: (payload) => {
+        const state = get();
+        if (!payload.name.trim() || payload.amount <= 0) return;
+        const targetUsd =
+          payload.currency === 'VES'
+            ? convertToUsd(
+                payload.amount,
+                'VES',
+                state.rates,
+                state.rates.activeRateMode
+              )
+            : payload.amount;
+
+        const newGoal: SavingsGoal = {
+          id: `goal-${Date.now()}`,
+          name: payload.name.trim(),
+          category: payload.category,
+          targetAmountUsd: Number(targetUsd.toFixed(2)),
+          savedAmountUsd: 0,
+          targetDate: payload.targetDate,
+          priority: payload.priority,
+          status: 'active',
+          includeInSafeToSpend: true,
+        };
+
+        set({ savingsGoals: [newGoal, ...state.savingsGoals] });
+        const uid = state.authUser?.uid;
+        if (uid) void persistSavingsGoal(uid, newGoal);
+      },
+
+      contributeToSavingsGoal: (payload) => {
+        const state = get();
+        const goal = state.savingsGoals.find((g) => g.id === payload.goalId);
+        if (!goal || payload.amount <= 0) return;
+
+        if (payload.accountId) {
+          get().addQuickTransaction({
+            type: 'expense',
+            amountOriginal: payload.amount,
+            currencyOriginal: payload.currency,
+            accountId: payload.accountId,
+            categoryId: 'cat-metas',
+            subcategoryId:
+              goal.category === 'gift' ? 'sub-regalos' : 'sub-eventos',
+            goalId: goal.id,
+            goalAction: 'contribute',
+            note: `Abono a meta · ${goal.name}`,
+          });
+          return;
+        }
+
+        const addedUsd = convertToUsd(
+          payload.amount,
+          payload.currency,
+          state.rates,
+          state.rates.activeRateMode
+        );
+        const nextSaved = Number((goal.savedAmountUsd + addedUsd).toFixed(2));
+        const updatedGoal: SavingsGoal = {
+          ...goal,
+          savedAmountUsd: nextSaved,
+          status: nextSaved >= goal.targetAmountUsd ? 'completed' : goal.status,
+        };
+        set({
           savingsGoals: state.savingsGoals.map((g) =>
-            g.id === goalId
-              ? { ...g, includeInSafeToSpend: !g.includeInSafeToSpend }
-              : g
+            g.id === goal.id ? updatedGoal : g
           ),
-        }));
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistSavingsGoal(uid, updatedGoal);
+      },
+
+      postponeSavingsGoal: (goalId, newTargetDate) => {
+        const state = get();
+        const goal = state.savingsGoals.find((g) => g.id === goalId);
+        if (!goal) return;
+        const updatedGoal: SavingsGoal = {
+          ...goal,
+          targetDate: newTargetDate,
+          status: 'active',
+        };
+        set({
+          savingsGoals: state.savingsGoals.map((g) =>
+            g.id === goalId ? updatedGoal : g
+          ),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistSavingsGoal(uid, updatedGoal);
+      },
+
+      deleteSavingsGoal: (goalId) => {
+        const state = get();
+        set({
+          savingsGoals: state.savingsGoals.filter((g) => g.id !== goalId),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void deleteSavingsGoalDoc(uid, goalId);
+      },
+
+      payCasheaInstallment: (payload) => {
+        const state = get();
+        const purchase = state.casheaPurchases.find(
+          (p) => p.id === payload.purchaseId
+        );
+        const account = state.accounts.find((a) => a.id === payload.accountId);
+        if (!purchase || !account) return;
+
+        const targetInst = purchase.installments.find(
+          (i) => i.number === payload.installmentNumber && i.status === 'pending'
+        );
+        if (!targetInst) return;
+
+        const now = new Date();
+        let debitNative = targetInst.amountUsd;
+        if (account.currency === 'VES') {
+          // Cashea installments paid in Bs always liquidate at BCV rate of the day
+          debitNative = Number(
+            (targetInst.amountUsd * state.rates.bcvUsd).toFixed(2)
+          );
+        } else if (account.currency === 'EUR') {
+          const eurToUsd =
+            state.rates.bcvUsd > 0 && state.rates.eurBcv > 0
+              ? state.rates.eurBcv / state.rates.bcvUsd
+              : 1.08;
+          debitNative = Number((targetInst.amountUsd / eurToUsd).toFixed(2));
+        }
+
+        const nextBalance = Math.max(
+          0,
+          Number((account.balance - debitNative).toFixed(2))
+        );
+        const nextCostBasis =
+          account.currency === 'VES'
+            ? account.balance > 0
+              ? account.costBasisUsd * (nextBalance / account.balance)
+              : 0
+            : convertToUsd(
+                nextBalance,
+                account.currency,
+                state.rates,
+                account.rateType
+              );
+
+        const updatedAccount: Account = {
+          ...account,
+          balance: nextBalance,
+          costBasisUsd: Number(nextCostBasis.toFixed(2)),
+        };
+
+        const updatedPurchase: CasheaPurchase = {
+          ...purchase,
+          installments: purchase.installments.map((inst) =>
+            inst.number === payload.installmentNumber
+              ? {
+                  ...inst,
+                  status: 'paid' as const,
+                  paidDate: now.toISOString(),
+                }
+              : inst
+          ),
+        };
+
+        const isEarly =
+          new Date(targetInst.dueDate).getTime() - now.getTime() >
+          2 * 86400000;
+        const payTx: Transaction = {
+          id: `tx-cashea-pay-${Date.now()}`,
+          type: 'expense',
+          amountOriginal: debitNative,
+          currencyOriginal: account.currency,
+          ratesSnapshot: {
+            bcv: state.rates.bcvUsd,
+            parallel: state.rates.parallelUsdt,
+            eur: state.rates.eurBcv,
+          },
+          amountUsdEquivalent: Number(targetInst.amountUsd.toFixed(2)),
+          accountId: account.id,
+          toAccountId: null,
+          categoryId: 'cat-cashea',
+          subcategoryId: 'sub-cashea-cuota',
+          goalId: null,
+          note: `${isEarly ? 'Adelanto' : 'Pago'} cuota #${targetInst.number}/${purchase.installmentsCount} Cashea · ${purchase.merchant}`,
+          source: 'cashea',
+          date: now.toISOString(),
+          quincenaKey: getQuincenaKey(now),
+        };
+
+        set({
+          accounts: state.accounts.map((a) =>
+            a.id === updatedAccount.id ? updatedAccount : a
+          ),
+          casheaPurchases: state.casheaPurchases.map((p) =>
+            p.id === updatedPurchase.id ? updatedPurchase : p
+          ),
+          transactions: [payTx, ...state.transactions],
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void persistAccount(uid, updatedAccount);
+          void persistCasheaPurchase(uid, updatedPurchase);
+          void persistTransaction(uid, payTx);
+        }
       },
 
       reconcileAccountBalance: (accountId, realBalance, note) => {
@@ -882,6 +1150,10 @@ export const useFinanceStore = create<FinanceState>()(
             savingsGoals: data.savingsGoals.length
               ? data.savingsGoals
               : state.savingsGoals,
+            budgets:
+              Object.keys(data.budgets).length > 0
+                ? data.budgets
+                : state.budgets,
           }));
         }
         bankInboxUnsub = subscribeBankInbox(user.uid, (messages) => {
@@ -914,6 +1186,7 @@ export const useFinanceStore = create<FinanceState>()(
           transactions: DEMO_TRANSACTIONS,
           savingsGoals: DEMO_SAVINGS_GOALS,
           casheaPurchases: DEMO_CASHEA_PURCHASES,
+          budgets: DEMO_BUDGETS,
           bankInbox: DEMO_BANK_INBOX,
           categories: DEFAULT_CATEGORIES,
         });
@@ -929,6 +1202,7 @@ export const useFinanceStore = create<FinanceState>()(
         transactions: state.transactions,
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,
+        budgets: state.budgets,
         bankInbox: state.bankInbox,
       }),
     }
