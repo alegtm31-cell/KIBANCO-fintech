@@ -28,6 +28,7 @@ import type {
 import {
   DEFAULT_CASHEA_PROFILE,
   DEFAULT_CATEGORIES,
+  DEFAULT_PAYMENT_METHODS,
   DEFAULT_RATES,
   DEFAULT_SUBSCRIPTION,
   DEMO_ACCOUNTS,
@@ -43,6 +44,8 @@ import {
 } from '../services/seedData';
 import { fetchLiveRates } from '../services/ratesService';
 import {
+  deleteAccountDoc,
+  deleteCategoryDoc,
   deleteDebtDoc,
   deleteRecurringPaymentDoc,
   deleteSavingsGoalDoc,
@@ -53,6 +56,7 @@ import {
   persistAccount,
   persistCasheaProfile,
   persistCasheaPurchase,
+  persistCategory,
   persistDailyBriefing,
   persistDebt,
   persistFinancialProfile,
@@ -92,6 +96,9 @@ interface FinanceState {
   isRatesModalOpen: boolean;
   isLoadingRates: boolean;
   ratesSource: 'dolarapi' | 'manual' | 'fallback';
+  hasCompletedOnboarding: boolean;
+  isTutorialOpen: boolean;
+  dismissedGuides: Record<string, boolean>;
 
   // Auth & Mode
   authUser: AuthUserSummary | null;
@@ -104,6 +111,7 @@ interface FinanceState {
   subscription: SubscriptionSettings;
   accounts: Account[];
   categories: Category[];
+  paymentMethods: string[];
   transactions: Transaction[];
   savingsGoals: SavingsGoal[];
   casheaPurchases: CasheaPurchase[];
@@ -124,6 +132,9 @@ interface FinanceState {
   setQuickAddOpen: (open: boolean) => void;
   setSmsModalOpen: (open: boolean) => void;
   setRatesModalOpen: (open: boolean) => void;
+  setTutorialOpen: (open: boolean) => void;
+  completeOnboarding: () => void;
+  toggleSectionGuide: (sectionId: string, dismissed: boolean) => void;
 
   // Actions — Rates
   setActiveRateMode: (mode: RateMode) => void;
@@ -181,10 +192,31 @@ interface FinanceState {
     subcategoryId?: string | null;
     goalId?: string | null;
     goalAction?: 'contribute' | 'execute';
+    paymentMethod?: string | null;
     source?: Transaction['source'];
     date?: string;
     note: string;
   }) => void;
+  addAccount: (payload: Omit<Account, 'id' | 'costBasisUsd'>) => void;
+  updateAccount: (accountId: string, patch: Partial<Omit<Account, 'id'>>) => void;
+  deleteAccount: (accountId: string) => void;
+
+  addCategory: (payload: {
+    name: string;
+    type: 'income' | 'expense';
+    color: string;
+    subcategories?: string[];
+  }) => void;
+  updateCategory: (
+    categoryId: string,
+    patch: { name?: string; color?: string }
+  ) => void;
+  deleteCategory: (categoryId: string) => void;
+  addSubcategory: (categoryId: string, name: string) => void;
+  removeSubcategory: (categoryId: string, subcategoryId: string) => void;
+
+  addPaymentMethod: (label: string) => void;
+  removePaymentMethod: (label: string) => void;
   addMulticurrencyTransfer: (payload: {
     fromAccountId: string;
     toAccountId: string;
@@ -273,6 +305,9 @@ export const useFinanceStore = create<FinanceState>()(
       isRatesModalOpen: false,
       isLoadingRates: false,
       ratesSource: 'fallback',
+      hasCompletedOnboarding: false,
+      isTutorialOpen: false,
+      dismissedGuides: {},
 
       authUser: null,
       isDemoMode: !isFirebaseConfigured,
@@ -283,6 +318,7 @@ export const useFinanceStore = create<FinanceState>()(
       subscription: DEFAULT_SUBSCRIPTION,
       accounts: DEMO_ACCOUNTS,
       categories: DEFAULT_CATEGORIES,
+      paymentMethods: DEFAULT_PAYMENT_METHODS,
       transactions: DEMO_TRANSACTIONS,
       savingsGoals: DEMO_SAVINGS_GOALS,
       casheaPurchases: DEMO_CASHEA_PURCHASES,
@@ -303,6 +339,16 @@ export const useFinanceStore = create<FinanceState>()(
       setQuickAddOpen: (open) => set({ isQuickAddOpen: open }),
       setSmsModalOpen: (open) => set({ isSmsModalOpen: open }),
       setRatesModalOpen: (open) => set({ isRatesModalOpen: open }),
+      setTutorialOpen: (open) => set({ isTutorialOpen: open }),
+      completeOnboarding: () =>
+        set({ hasCompletedOnboarding: true, isTutorialOpen: false }),
+      toggleSectionGuide: (sectionId, dismissed) =>
+        set((state) => ({
+          dismissedGuides: {
+            ...state.dismissedGuides,
+            [sectionId]: dismissed,
+          },
+        })),
 
       setActiveRateMode: (mode) => {
         const nextRates: RatesSettings = { ...get().rates, activeRateMode: mode };
@@ -774,6 +820,7 @@ export const useFinanceStore = create<FinanceState>()(
           categoryId: payload.categoryId,
           subcategoryId: payload.subcategoryId ?? null,
           goalId: payload.goalId ?? null,
+          paymentMethod: payload.paymentMethod ?? null,
           note:
             payload.note.trim() ||
             (payload.type === 'income' ? 'Ingreso registrado' : 'Gasto registrado'),
@@ -829,6 +876,154 @@ export const useFinanceStore = create<FinanceState>()(
           void persistTransaction(uid, newTx);
           if (updatedGoal) void persistSavingsGoal(uid, updatedGoal);
         }
+      },
+
+      addAccount: (payload) => {
+        const state = get();
+        if (!payload.name.trim()) return;
+        const costBasis = convertToUsd(
+          payload.balance,
+          payload.currency,
+          state.rates,
+          payload.rateType
+        );
+        const newAcc: Account = {
+          ...payload,
+          id: `acc-${Date.now()}`,
+          name: payload.name.trim(),
+          costBasisUsd: Number(costBasis.toFixed(2)),
+        };
+        const nextAccounts = payload.isPrimary
+          ? state.accounts
+              .map((a) => ({ ...a, isPrimary: false }))
+              .concat(newAcc)
+          : [...state.accounts, newAcc];
+        set({ accounts: nextAccounts });
+        const uid = state.authUser?.uid;
+        if (uid) void persistAccount(uid, newAcc);
+      },
+
+      updateAccount: (accountId, patch) => {
+        const state = get();
+        let updated: Account | null = null;
+        const nextAccounts = state.accounts.map((a) => {
+          if (a.id === accountId) {
+            updated = { ...a, ...patch };
+            return updated;
+          }
+          return patch.isPrimary ? { ...a, isPrimary: false } : a;
+        });
+        set({ accounts: nextAccounts });
+        const uid = state.authUser?.uid;
+        if (uid && updated) void persistAccount(uid, updated);
+      },
+
+      deleteAccount: (accountId) => {
+        const state = get();
+        if (state.accounts.length <= 1) return;
+        set({ accounts: state.accounts.filter((a) => a.id !== accountId) });
+        const uid = state.authUser?.uid;
+        if (uid) void deleteAccountDoc(uid, accountId);
+      },
+
+      addCategory: (payload) => {
+        const state = get();
+        const cleanName = payload.name.trim();
+        if (!cleanName) return;
+        const newCat: Category = {
+          id: `cat-${Date.now()}`,
+          name: cleanName,
+          type: payload.type,
+          icon: 'Tag',
+          color: payload.color || '#10B981',
+          subcategories: (payload.subcategories ?? [])
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .map((s, idx) => ({
+              id: `sub-${Date.now()}-${idx}`,
+              name: s,
+              icon: 'Tag',
+            })),
+        };
+        set({ categories: [...state.categories, newCat] });
+        const uid = state.authUser?.uid;
+        if (uid) void persistCategory(uid, newCat);
+      },
+
+      updateCategory: (categoryId, patch) => {
+        const state = get();
+        let updated: Category | null = null;
+        const next = state.categories.map((c) => {
+          if (c.id !== categoryId) return c;
+          updated = { ...c, ...patch };
+          return updated;
+        });
+        set({ categories: next });
+        const uid = state.authUser?.uid;
+        if (uid && updated) void persistCategory(uid, updated);
+      },
+
+      deleteCategory: (categoryId) => {
+        set((state) => ({
+          categories: state.categories.filter((c) => c.id !== categoryId),
+        }));
+        const uid = get().authUser?.uid;
+        if (uid) void deleteCategoryDoc(uid, categoryId);
+      },
+
+      addSubcategory: (categoryId, name) => {
+        const clean = name.trim();
+        if (!clean) return;
+        const state = get();
+        let updated: Category | null = null;
+        const next = state.categories.map((c) => {
+          if (c.id !== categoryId) return c;
+          updated = {
+            ...c,
+            subcategories: [
+              ...c.subcategories,
+              { id: `sub-${Date.now()}`, name: clean, icon: 'Tag' },
+            ],
+          };
+          return updated;
+        });
+        set({ categories: next });
+        const uid = state.authUser?.uid;
+        if (uid && updated) void persistCategory(uid, updated);
+      },
+
+      removeSubcategory: (categoryId, subcategoryId) => {
+        const state = get();
+        let updated: Category | null = null;
+        const next = state.categories.map((c) => {
+          if (c.id !== categoryId) return c;
+          updated = {
+            ...c,
+            subcategories: c.subcategories.filter(
+              (s) => s.id !== subcategoryId
+            ),
+          };
+          return updated;
+        });
+        set({ categories: next });
+        const uid = state.authUser?.uid;
+        if (uid && updated) void persistCategory(uid, updated);
+      },
+
+      addPaymentMethod: (label) => {
+        const clean = label.trim();
+        if (!clean) return;
+        set((state) => ({
+          paymentMethods: state.paymentMethods.includes(clean)
+            ? state.paymentMethods
+            : [...state.paymentMethods, clean],
+        }));
+      },
+
+      removePaymentMethod: (label) => {
+        set((state) => ({
+          paymentMethods: state.paymentMethods.filter((m) => m !== label),
+        }));
       },
 
       addMulticurrencyTransfer: (payload) => {
@@ -1616,6 +1811,10 @@ export const useFinanceStore = create<FinanceState>()(
         casheaProfile: state.casheaProfile,
         subscription: state.subscription,
         accounts: state.accounts,
+        categories: state.categories,
+        paymentMethods: state.paymentMethods,
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
+        dismissedGuides: state.dismissedGuides,
         transactions: state.transactions,
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,

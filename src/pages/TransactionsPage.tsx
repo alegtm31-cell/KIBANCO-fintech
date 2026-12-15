@@ -16,6 +16,7 @@ import { useFinanceStore } from '../store/useFinanceStore';
 import type { CurrencyCode, Transaction } from '../types/finance';
 import { formatCurrency } from '../utils/currency';
 import { formatShortDate, getDaysInMonth } from '../utils/quincena';
+import { SectionGuideBanner } from '../components/layout/SectionGuideBanner';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const MONTH_NAMES = [
@@ -227,6 +228,17 @@ export const TransactionsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <SectionGuideBanner
+        sectionId="movimientos"
+        title="Historial, Buscador y Calendario"
+        description="Consulta cada ingreso, egreso o cambio de divisas. Puedes filtrar por banco, categoría o moneda, cambiar a vista Calendario o pegar comprobantes SMS."
+        steps={[
+          'Usa el buscador o los 3 filtros para ubicar pagos por banco, moneda o categoría.',
+          'Toca el ícono de Calendario arriba a la derecha para ver cuánto gastaste cada día del mes.',
+          'Toca "SMS / PM" para pegar un comprobante de Pago Móvil (BNC, BDV, Mercantil, Banesco).',
+        ]}
+      />
 
       {/* Real-time Search */}
       <div className="relative">
@@ -466,6 +478,16 @@ export const TransactionsPage: React.FC = () => {
                         </span>
                         <span>· {formatShortDate(tx.date)}</span>
 
+                        {tx.paymentMethod && (
+                          <span className="px-1.5 py-0.2 rounded bg-[#1F2937] text-[#F9FAFB] text-[10px] font-medium">
+                            {tx.paymentMethod}
+                          </span>
+                        )}
+                        {tx.source === 'voice' && (
+                          <span className="px-1.5 py-0.2 rounded bg-[#10B981]/15 text-[#34D399] text-[10px] font-semibold">
+                            Voz
+                          </span>
+                        )}
                         {tx.source === 'cashea' && (
                           <span className="px-1.5 py-0.2 rounded bg-[#FBBF24]/15 text-[#FBBF24] text-[10px] font-semibold">
                             Cashea

@@ -10,6 +10,7 @@ import { ArbitragePage } from './pages/tools/ArbitragePage';
 import { DebtsPage } from './pages/tools/DebtsPage';
 import { ShoppingListsPage } from './pages/tools/ShoppingListsPage';
 import { RecurringPage } from './pages/tools/RecurringPage';
+import { CategoriesPage } from './pages/tools/CategoriesPage';
 import { useFinanceStore } from './store/useFinanceStore';
 import { isFirebaseConfigured, listenAuthState } from './services/firebase';
 
@@ -67,6 +68,8 @@ export const App: React.FC = () => {
         return <ShoppingListsPage />;
       case 'recurrentes':
         return <RecurringPage />;
+      case 'categorias':
+        return <CategoriesPage />;
       case 'none':
       default:
         break;

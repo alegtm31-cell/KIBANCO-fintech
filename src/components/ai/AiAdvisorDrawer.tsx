@@ -5,6 +5,8 @@ import {
   ClipboardCheck,
   EyeOff,
   Loader2,
+  Mic,
+  MicOff,
   PawPrint,
   RefreshCw,
   Send,
@@ -12,6 +14,10 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import {
+  isSpeechRecognitionSupported,
+  startSpanishVoiceRecognition,
+} from '../../utils/voiceParser';
 import {
   askKibaAi,
   type BudgetAuditSuggestion,
@@ -79,6 +85,8 @@ export const AiAdvisorDrawer: React.FC = () => {
 
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
+  const [isListeningVoice, setIsListeningVoice] = useState(false);
+  const stopVoiceRef = useRef<(() => void) | null>(null);
   const [appliedBudgets, setAppliedBudgets] = useState<Record<string, boolean>>(
     {}
   );
@@ -507,10 +515,46 @@ export const AiAdvisorDrawer: React.FC = () => {
           }}
           className="p-3 border-t border-[#1F2937] bg-[#090D16] flex gap-2 pb-safe"
         >
+          <button
+            type="button"
+            onClick={() => {
+              if (isListeningVoice) {
+                stopVoiceRef.current?.();
+                setIsListeningVoice(false);
+                return;
+              }
+              if (!isSpeechRecognitionSupported()) return;
+              setIsListeningVoice(true);
+              stopVoiceRef.current = startSpanishVoiceRecognition({
+                onResult: (transcript) => {
+                  setIsListeningVoice(false);
+                  void sendPrompt(transcript);
+                },
+                onError: () => setIsListeningVoice(false),
+                onEnd: () => setIsListeningVoice(false),
+              });
+            }}
+            title="Hablar con Kiba AI"
+            className={`px-3 rounded-xl border flex items-center justify-center transition-all ${
+              isListeningVoice
+                ? 'bg-[#F87171]/20 border-[#F87171] text-[#F87171] animate-pulse'
+                : 'bg-[#111827] border-[#1F2937] text-[#38BDF8] hover:border-[#38BDF8]'
+            }`}
+          >
+            {isListeningVoice ? (
+              <MicOff className="w-4 h-4" />
+            ) : (
+              <Mic className="w-4 h-4" />
+            )}
+          </button>
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder='Ej. "¿Puedo gastar $35 hoy?" o "Guardar $50 para regalo..."'
+            placeholder={
+              isListeningVoice
+                ? 'Escuchando tu consulta...'
+                : 'Ej. "¿Puedo gastar $35 hoy?" o "Guardar $50..."'
+            }
             className="flex-1 bg-[#111827] border border-[#1F2937] rounded-xl px-3.5 py-2.5 text-xs text-[#F9FAFB] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#10B981]"
           />
           <button

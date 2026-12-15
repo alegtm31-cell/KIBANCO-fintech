@@ -16,6 +16,7 @@ import {
 } from '../../utils/casheaCalculator';
 import { formatCurrency, formatRate } from '../../utils/currency';
 import { formatShortDate, getQuincenaKey } from '../../utils/quincena';
+import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 export const CasheaPage: React.FC = () => {
   const {
@@ -113,6 +114,17 @@ export const CasheaPage: React.FC = () => {
           BCV {formatRate(rates.bcvUsd)}
         </span>
       </div>
+
+      <SectionGuideBanner
+        sectionId="cashea"
+        title="Control de Línea Cashea y Excedente"
+        description="Ajusta tu cupo aprobado, calcula cuánto toca pagar hoy si un producto supera tu línea y liquida tus cuotas en Bs a tasa BCV."
+        steps={[
+          'Toca "Editar cupo" para poner tu línea aprobada y el % de inicial de tu nivel.',
+          'Usa la Calculadora de Excedente antes de pasar por caja para saber el monto exacto en Bs y USD.',
+          'Al pagar o adelantar una cuota abajo, tu cupo disponible se libera al instante.',
+        ]}
+      />
 
       {/* 1. Línea de Compra Disponible vs. Comprometida */}
       <section className="rounded-3xl bg-gradient-to-br from-[#111827] via-[#111827] to-[#231D0E] border border-[#FBBF24]/35 p-5 space-y-3.5">

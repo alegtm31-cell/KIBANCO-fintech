@@ -12,6 +12,7 @@ export type TransactionSource =
   | 'sms_parser'
   | 'bank_sync'
   | 'ai_nlp'
+  | 'voice'
   | 'cashea';
 
 export interface RatesSettings {
@@ -93,6 +94,7 @@ export interface Transaction {
   categoryId: string | null;
   subcategoryId: string | null;
   goalId: string | null;
+  paymentMethod?: string | null;
   note: string;
   source: TransactionSource;
   date: string; // ISO string
@@ -216,7 +218,8 @@ export type SubView =
   | 'arbitraje'
   | 'deudas'
   | 'compras'
-  | 'recurrentes';
+  | 'recurrentes'
+  | 'categorias';
 
 export interface KibancoBackupPayload {
   app: 'kibanco';

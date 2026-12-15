@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowLeftRight,
   CalendarRange,
+  HelpCircle,
   Home,
   PawPrint,
   Plus,
@@ -12,6 +13,7 @@ import { useFinanceStore } from '../../store/useFinanceStore';
 import type { AppTab } from '../../types/finance';
 import { formatRate } from '../../utils/currency';
 import { RatesOverrideModal } from './RatesOverrideModal';
+import { OnboardingCardsModal } from './OnboardingCardsModal';
 import { AiAdvisorDrawer } from '../ai/AiAdvisorDrawer';
 import { QuickAddSheet } from '../transactions/QuickAddSheet';
 import { SmsParserModal } from '../transactions/SmsParserModal';
@@ -40,6 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setKibaOpen,
     setQuickAddOpen,
     setRatesModalOpen,
+    setTutorialOpen,
     isLoadingRates,
     isDemoMode,
     subscription,
@@ -115,6 +118,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </div>
 
               <button
+                onClick={() => setTutorialOpen(true)}
+                className="w-8 h-9 rounded-xl bg-[#111827] border border-[#1F2937] flex items-center justify-center text-[#9CA3AF] hover:text-[#38BDF8] transition-colors"
+                title="Ver tutorial de Kibanco"
+                aria-label="Ver tutorial de Kibanco"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+
+              <button
                 onClick={() => setKibaOpen(true)}
                 className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#10B981]/20 via-[#111827] to-[#38BDF8]/20 border border-[#10B981]/40 flex items-center justify-center text-[#10B981] hover:border-[#38BDF8] transition-all active:scale-95"
                 title="Abrir copiloto Kiba AI"
@@ -184,6 +196,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </nav>
 
         {/* Modals & Drawers */}
+        <OnboardingCardsModal />
         <RatesOverrideModal />
         <AiAdvisorDrawer />
         <QuickAddSheet />

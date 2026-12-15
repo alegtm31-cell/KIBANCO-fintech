@@ -12,6 +12,7 @@ import { DevaluationAlertBanner } from '../components/budgets/DevaluationAlertBa
 import { SavingsGoalsManager } from '../components/budgets/SavingsGoalsManager';
 import { QuincenaCasheaBlock } from '../components/budgets/QuincenaCasheaBlock';
 import { CategoryBudgetBars } from '../components/budgets/CategoryBudgetBars';
+import { SectionGuideBanner } from '../components/layout/SectionGuideBanner';
 import {
   buildQuincenaKey,
   getDaysInMonth,
@@ -67,6 +68,16 @@ export const PlanPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <SectionGuideBanner
+        sectionId="plan"
+        title="Plan Quincenal, Metas y Gastos Base"
+        description="Organiza tu quincena (1–14 o 15–31), controla tus cuotas Cashea, aparta dinero para regalos/eventos y configura tus gastos semanales en Bs o USD."
+        steps={[
+          'Abre "Configurar Ingresos y Gastos Semanales Base" abajo para cargar tu sueldo y gastos semanales.',
+          'Crea metas o regalos en "Metas, Eventos y Regalos" para que Kibanco aparte su cuota.',
+          'Toca el lápiz ✎ en el Semáforo por Categoría para fijar topes quincenales en USD.',
+        ]}
+      />
       {/* 1. Month Selector + Segmented Switch (1 — 14 | 15 — 31) */}
       <div className="rounded-3xl bg-[#111827] border border-[#1F2937] p-3 space-y-2.5">
         <div className="flex items-center justify-between">

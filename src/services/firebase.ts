@@ -246,6 +246,23 @@ export async function persistAccount(uid: string, account: Account) {
   });
 }
 
+export async function deleteAccountDoc(uid: string, accountId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'accounts', accountId));
+}
+
+export async function persistCategory(uid: string, category: Category) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'categories', category.id), category, {
+    merge: true,
+  });
+}
+
+export async function deleteCategoryDoc(uid: string, categoryId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'categories', categoryId));
+}
+
 export async function persistTransaction(uid: string, tx: Transaction) {
   if (!db) return;
   await setDoc(doc(db, 'users', uid, 'transactions', tx.id), tx);

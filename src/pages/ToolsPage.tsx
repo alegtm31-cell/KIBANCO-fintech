@@ -18,8 +18,10 @@ import {
   Scale,
   ShieldAlert,
   ShoppingCart,
+  Tag,
 } from 'lucide-react';
 import { useFinanceStore } from '../store/useFinanceStore';
+import { SectionGuideBanner } from '../components/layout/SectionGuideBanner';
 import { isFirebaseConfigured } from '../services/firebase';
 import {
   buildFullDatabaseJson,
@@ -137,6 +139,17 @@ export const ToolsPage: React.FC = () => {
         <span className="text-[11px] text-[#9CA3AF]">Suite Financiera VE</span>
       </div>
 
+      <SectionGuideBanner
+        sectionId="herramientas"
+        title="Tu suite financiera completa"
+        description="Conecta tu cuenta de Google para sincronizar en la nube, administra tus bancos, personaliza categorías y tipos de pago o usa las calculadoras venezolanas."
+        steps={[
+          'Toca "Conectar con Google" para guardar tus datos en Firestore y verlos desde casa o el trabajo.',
+          'Entra a "Categorías y Tipos de Pago" para editar o agregar nuevas categorías y métodos.',
+          'Usa Gestor Cashea, Arbitraje VE o Exportar .CSV / .JSON en cualquier momento.',
+        ]}
+      />
+
       {/* Cloud Sync & Subscription Status */}
       <section className="rounded-3xl bg-[#111827] border border-[#1F2937] p-4 space-y-3">
         <div className="flex items-center justify-between">
@@ -209,7 +222,7 @@ export const ToolsPage: React.FC = () => {
 
       {/* Main Advanced Modules */}
       <section className="space-y-2.5">
-        {/* 1. Cuentas & Sync BNC */}
+        {/* 1. Cuentas & Sync Bancario */}
         <button
           onClick={() => openAccountsView(null)}
           className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#38BDF8]/50 p-3.5 flex items-center justify-between text-left transition-all"
@@ -221,7 +234,7 @@ export const ToolsPage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <p className="text-xs font-bold text-[#F9FAFB]">
-                  Cuentas & Sync BNC
+                  Cuentas, Bancos & Sync
                 </p>
                 {pendingInbox > 0 && (
                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#38BDF8]">
@@ -230,7 +243,28 @@ export const ToolsPage: React.FC = () => {
                 )}
               </div>
               <p className="text-[11px] text-[#9CA3AF]">
-                Reconciliación 1-Clic, bandeja BNC y desglose por divisa
+                Agrega bancos (BDV, Mercantil, Banesco, BNC), wallets y cuadra saldos
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+        </button>
+
+        {/* 1b. Categorías, Subcategorías y Tipos de Pago */}
+        <button
+          onClick={() => openSubView('categorias')}
+          className="w-full rounded-2xl bg-[#111827] border border-[#1F2937] hover:border-[#10B981]/50 p-3.5 flex items-center justify-between text-left transition-all"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#10B981]/15 text-[#34D399] flex items-center justify-center">
+              <Tag className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#F9FAFB]">
+                Categorías y Tipos de Pago
+              </p>
+              <p className="text-[11px] text-[#9CA3AF]">
+                Edita categorías, subcategorías y formas de pago ({categories.length} cat.)
               </p>
             </div>
           </div>

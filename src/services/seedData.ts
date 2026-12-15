@@ -37,6 +37,41 @@ export const DEFAULT_CASHEA_PROFILE: CasheaProfile = {
   defaultDownPaymentPct: 40,
 };
 
+export const DEFAULT_PAYMENT_METHODS: string[] = [
+  'Pago Móvil',
+  'Punto de Venta / Débito',
+  'Transferencia',
+  'Efectivo',
+  'Biopago',
+  'Binance Pay',
+  'Zelle',
+  'Zinli / Wally',
+  'Cashea',
+];
+
+export const BANK_ACCOUNT_PRESETS: {
+  name: string;
+  currency: Account['currency'];
+  rateType: Account['rateType'];
+  icon: string;
+  color: string;
+}[] = [
+  { name: 'BNC', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#38BDF8' },
+  { name: 'Banco de Venezuela (BDV)', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#EF4444' },
+  { name: 'Mercantil', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#3B82F6' },
+  { name: 'Banesco', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#10B981' },
+  { name: 'Provincial', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#60A5FA' },
+  { name: 'Bancamiga', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#22D3EE' },
+  { name: 'Banplus', currency: 'VES', rateType: 'BCV', icon: 'Landmark', color: '#A78BFA' },
+  { name: 'Efectivo Bs', currency: 'VES', rateType: 'BCV', icon: 'Banknote', color: '#60A5FA' },
+  { name: 'Binance USDT', currency: 'USDT', rateType: 'PARALLEL', icon: 'Coins', color: '#FBBF24' },
+  { name: 'Zelle USD', currency: 'USD', rateType: 'PARALLEL', icon: 'DollarSign', color: '#A855F7' },
+  { name: 'Zinli / Wally', currency: 'USD', rateType: 'PARALLEL', icon: 'Wallet', color: '#EC4899' },
+  { name: 'PayPal', currency: 'USD', rateType: 'PARALLEL', icon: 'Wallet', color: '#38BDF8' },
+  { name: 'Efectivo USD', currency: 'USD', rateType: 'BCV', icon: 'DollarSign', color: '#10B981' },
+  { name: 'Efectivo EUR', currency: 'EUR', rateType: 'BCV', icon: 'Coins', color: '#34D399' },
+];
+
 export const DEFAULT_CATEGORIES: Category[] = [
   {
     id: 'cat-casa',
@@ -47,6 +82,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
     subcategories: [
       { id: 'sub-alquiler', name: 'Alquiler / Condominio', icon: 'Building2' },
       { id: 'sub-hogar', name: 'Artículos del hogar', icon: 'Lamp' },
+      { id: 'sub-reparaciones', name: 'Reparaciones / Ferretería', icon: 'Wrench' },
     ],
   },
   {
@@ -57,7 +93,10 @@ export const DEFAULT_CATEGORIES: Category[] = [
     color: '#10B981',
     subcategories: [
       { id: 'sub-mercado', name: 'Mercado / Supermercado', icon: 'ShoppingCart' },
-      { id: 'sub-comida-calle', name: 'Comida fuera', icon: 'Coffee' },
+      { id: 'sub-comida-calle', name: 'Comida fuera / Almuerzos', icon: 'Coffee' },
+      { id: 'sub-delivery', name: 'Delivery / PedidosYa / Yummy', icon: 'Bike' },
+      { id: 'sub-panaderia', name: 'Panadería / Café / Meriendas', icon: 'Croissant' },
+      { id: 'sub-agua-botellon', name: 'Agua potable / Botellón', icon: 'Droplets' },
     ],
   },
   {
@@ -68,18 +107,22 @@ export const DEFAULT_CATEGORIES: Category[] = [
     color: '#FBBF24',
     subcategories: [
       { id: 'sub-pasaje', name: 'Pasaje / Transporte público', icon: 'Bus' },
-      { id: 'sub-gasolina', name: 'Gasolina / Rides', icon: 'Fuel' },
+      { id: 'sub-gasolina', name: 'Gasolina / Aceite', icon: 'Fuel' },
+      { id: 'sub-rides', name: 'Ridery / Yummy Rides / Taxi', icon: 'Car' },
+      { id: 'sub-mantenimiento-veh', name: 'Repuestos / Lavado / Cauchos', icon: 'Wrench' },
     ],
   },
   {
     id: 'cat-bienestar',
-    name: 'Bienestar',
+    name: 'Salud y Bienestar',
     type: 'expense',
     icon: 'HeartPulse',
     color: '#F472B6',
     subcategories: [
-      { id: 'sub-farmacia', name: 'Farmacia / Salud', icon: 'Pill' },
-      { id: 'sub-gym', name: 'Deporte / Cuidado personal', icon: 'Dumbbell' },
+      { id: 'sub-farmacia', name: 'Farmacia / Medicinas', icon: 'Pill' },
+      { id: 'sub-consultas', name: 'Consultas / Laboratorio', icon: 'Stethoscope' },
+      { id: 'sub-gym', name: 'Gimnasio / Deporte', icon: 'Dumbbell' },
+      { id: 'sub-cuidado-personal', name: 'Barbería / Peluquería / Skincare', icon: 'Scissors' },
     ],
   },
   {
@@ -89,19 +132,56 @@ export const DEFAULT_CATEGORIES: Category[] = [
     icon: 'Sparkles',
     color: '#A78BFA',
     subcategories: [
-      { id: 'sub-salidas', name: 'Salidas / Cine', icon: 'Ticket' },
-      { id: 'sub-streaming', name: 'Suscripciones', icon: 'Tv' },
+      { id: 'sub-salidas', name: 'Salidas / Cine / Helados', icon: 'Ticket' },
+      { id: 'sub-streaming', name: 'Netflix / Spotify / Apps', icon: 'Tv' },
+      { id: 'sub-videojuegos', name: 'Videojuegos / Recargas', icon: 'Gamepad2' },
     ],
   },
   {
     id: 'cat-servicios',
-    name: 'Servicios',
+    name: 'Servicios y Telefonía',
     type: 'expense',
     icon: 'Zap',
     color: '#60A5FA',
     subcategories: [
-      { id: 'sub-internet', name: 'Internet / Datos', icon: 'Wifi' },
-      { id: 'sub-luz-agua', name: 'Luz / Agua / Aseo', icon: 'Lightbulb' },
+      { id: 'sub-internet', name: 'Internet Fibra / WiFi', icon: 'Wifi' },
+      { id: 'sub-datos-movil', name: 'Saldo / Datos Digitel / Movistar', icon: 'Smartphone' },
+      { id: 'sub-luz-agua', name: 'Luz / Agua / Aseo / Gas', icon: 'Lightbulb' },
+      { id: 'sub-comisiones', name: 'Comisiones Bancarias / IGTF', icon: 'Percent' },
+    ],
+  },
+  {
+    id: 'cat-ropa',
+    name: 'Ropa y Compras',
+    type: 'expense',
+    icon: 'ShoppingBag',
+    color: '#FB7185',
+    subcategories: [
+      { id: 'sub-vestimenta', name: 'Ropa / Calzado', icon: 'Shirt' },
+      { id: 'sub-tecnologia', name: 'Tecnología / Accesorios', icon: 'Laptop' },
+      { id: 'sub-envios', name: 'Envíos Zoom / MRW / Tealca', icon: 'Package' },
+    ],
+  },
+  {
+    id: 'cat-educacion',
+    name: 'Educación y Trabajo',
+    type: 'expense',
+    icon: 'GraduationCap',
+    color: '#2DD4BF',
+    subcategories: [
+      { id: 'sub-cursos', name: 'Cursos / Universidad / Colegios', icon: 'BookOpen' },
+      { id: 'sub-herramientas-trab', name: 'Software / IA / Papelería', icon: 'Briefcase' },
+    ],
+  },
+  {
+    id: 'cat-familia',
+    name: 'Familia y Mascotas',
+    type: 'expense',
+    icon: 'Heart',
+    color: '#F59E0B',
+    subcategories: [
+      { id: 'sub-ayuda-familiar', name: 'Apoyo familiar / Remesa', icon: 'Users' },
+      { id: 'sub-mascotas', name: 'Mascotas / Veterinario / Alimento', icon: 'PawPrint' },
     ],
   },
   {
@@ -122,8 +202,8 @@ export const DEFAULT_CATEGORIES: Category[] = [
     icon: 'Target',
     color: '#34D399',
     subcategories: [
-      { id: 'sub-regalos', name: 'Regalos', icon: 'Gift' },
-      { id: 'sub-eventos', name: 'Fiestas / Eventos', icon: 'PartyPopper' },
+      { id: 'sub-regalos', name: 'Regalos / Detalles', icon: 'Gift' },
+      { id: 'sub-eventos', name: 'Fiestas / Viajes / Eventos', icon: 'PartyPopper' },
     ],
   },
   {
@@ -134,7 +214,7 @@ export const DEFAULT_CATEGORIES: Category[] = [
     color: '#34D399',
     subcategories: [
       { id: 'sub-quincena', name: 'Quincena / Nómina', icon: 'Banknote' },
-      { id: 'sub-bono', name: 'Bonificación', icon: 'Award' },
+      { id: 'sub-bono', name: 'Bonificación / Cestaticket', icon: 'Award' },
     ],
   },
   {
@@ -144,7 +224,9 @@ export const DEFAULT_CATEGORIES: Category[] = [
     icon: 'TrendingUp',
     color: '#38BDF8',
     subcategories: [
-      { id: 'sub-freelance', name: 'Freelance / Ventas', icon: 'Laptop' },
+      { id: 'sub-freelance', name: 'Freelance / Servicios', icon: 'Laptop' },
+      { id: 'sub-ventas', name: 'Ventas / Comercio', icon: 'Store' },
+      { id: 'sub-reembolso', name: 'Reembolso / Devolución', icon: 'RotateCcw' },
     ],
   },
 ];

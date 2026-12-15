@@ -12,6 +12,7 @@ import {
   formatRate,
   getExchangeGapPct,
 } from '../../utils/currency';
+import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 export const ArbitragePage: React.FC = () => {
   const { rates, closeSubView } = useFinanceStore();
@@ -69,6 +70,16 @@ export const ArbitragePage: React.FC = () => {
           Brecha +{systemGapPct.toFixed(1)}%
         </span>
       </div>
+
+      <SectionGuideBanner
+        sectionId="arbitraje"
+        title="¿Conviene pagar en Bs o en Divisas?"
+        description="Ingresa el precio en Bolívares y el precio en USD que te pide el comercio; Kibanco calcula la tasa implícita y te dice con cuál ahorras más."
+        steps={[
+          'Escribe el total que te cobran en Bs y el total si pagaras en USD/USDT.',
+          'Revisa la tarjeta verde de Recomendación óptima para ver el ahorro real.',
+        ]}
+      />
 
       {/* Reference Rates Strip */}
       <div className="grid grid-cols-2 gap-2.5">
