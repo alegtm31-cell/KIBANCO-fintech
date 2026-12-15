@@ -169,7 +169,7 @@ export const SavingsGoalsManager: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsCreating((v) => !v)}
-          className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#1F6E58] flex items-center gap-1 hover:bg-[#30476B]/25 transition-colors"
+          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
         >
           {isCreating ? (
             <>

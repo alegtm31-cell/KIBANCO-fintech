@@ -117,7 +117,7 @@ export const CategoriesPage: React.FC = () => {
         </h1>
         <button
           onClick={() => setIsCreating((v) => !v)}
-          className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#1F6E58] flex items-center gap-1"
+          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold flex items-center gap-1.5"
         >
           {isCreating ? (
             <>

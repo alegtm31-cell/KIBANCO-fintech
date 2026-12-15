@@ -187,7 +187,7 @@ export const ShoppingListsPage: React.FC = () => {
         />
         <button
           type="submit"
-          className="px-3.5 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center gap-1"
+          className="min-h-[44px] px-4 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0"
         >
           <Plus className="w-4 h-4" />
           Crear
@@ -332,9 +332,9 @@ export const ShoppingListsPage: React.FC = () => {
                 </select>
                 <button
                   type="submit"
-                  className="col-span-2 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[#1F6E58] flex items-center justify-center"
+                  className="col-span-2 min-h-[42px] rounded-xl bg-[#30476B] hover:bg-[#243754] text-white flex items-center justify-center"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-5 h-5" />
                 </button>
               </form>
 

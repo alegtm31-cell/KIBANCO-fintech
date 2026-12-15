@@ -405,16 +405,16 @@ export const QuickAddSheet: React.FC = () => {
     <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end justify-center">
       <div className="w-full max-w-xl max-h-[92dvh] bg-[#FFFFFF] border-t border-x border-[#DCE4F0] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
         {/* Top Bar with Voice + SMS */}
-        <div className="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2 border-b border-[#EDF2F8]">
-          <div className="flex items-center gap-1.5">
-            <h2 className="text-sm font-bold text-[#162235]">
+        <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-[#EDF2F8] shrink-0">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-bold text-[#162235]">
               Nuevo Movimiento
             </h2>
             <button
               type="button"
               onClick={handleToggleVoice}
               title="Dictar movimiento por voz"
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
                 isListening
                   ? 'bg-[#FBECEC] border-[#9E3B3B] text-[#9E3B3B] animate-pulse'
                   : 'bg-[#E8EFFA] border-[#C7D5EB] text-[#1F6E58] hover:bg-[#30476B]/25'
@@ -422,11 +422,11 @@ export const QuickAddSheet: React.FC = () => {
             >
               {isListening ? (
                 <>
-                  <MicOff className="w-3 h-3" /> Detener
+                  <MicOff className="w-3.5 h-3.5" /> Detener
                 </>
               ) : (
                 <>
-                  <Mic className="w-3 h-3" /> Voz
+                  <Mic className="w-3.5 h-3.5" /> Voz
                 </>
               )}
             </button>
@@ -436,108 +436,105 @@ export const QuickAddSheet: React.FC = () => {
                 setQuickAddOpen(false);
                 setSmsModalOpen(true);
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#E8EFFA] border border-[#C7D5EB] text-[11px] font-semibold text-[#30476B] hover:bg-[#DCE7F7] transition-colors"
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] hover:bg-[#DCE7F7] transition-colors"
             >
-              <MessageSquareText className="w-3 h-3" />
+              <MessageSquareText className="w-3.5 h-3.5" />
               SMS
             </button>
           </div>
           <button
             type="button"
             onClick={resetAndClose}
-            className="w-8 h-8 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
+            aria-label="Cerrar"
+            className="w-10 h-10 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235] shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Voice Feedback Strip */}
         {voiceFeedback && (
-          <div className="mx-4 mt-2 rounded-xl bg-[#F4F7FB] border border-[#C7D5EB] px-3 py-1.5 text-[11px] text-[#1F6E58]">
+          <div className="mx-4 mt-2 rounded-xl bg-[#F4F7FB] border border-[#C7D5EB] px-3 py-2 text-xs text-[#1F6E58] shrink-0">
             {voiceFeedback}
           </div>
         )}
 
         {/* 4-Mode Selector */}
-        <div className="px-4 pt-2.5">
-          <div className="grid grid-cols-4 gap-1.5 bg-[#F4F7FB] p-1 rounded-2xl border border-[#DCE4F0]">
+        <div className="px-4 pt-3 shrink-0">
+          <div className="grid grid-cols-4 gap-1.5 bg-[#F4F7FB] p-1.5 rounded-2xl border border-[#DCE4F0]">
             <button
               type="button"
               onClick={() => setMode('expense')}
-              className={`py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
                 mode === 'expense'
                   ? 'bg-[#FBECEC] text-[#9E3B3B] border border-[#ECCACA]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-4 h-4" />
               Egreso
             </button>
             <button
               type="button"
               onClick={() => setMode('income')}
-              className={`py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
                 mode === 'income'
                   ? 'bg-[#E7F4F0] text-[#1F6E58] border border-[#C2E2D8]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <ArrowDownLeft className="w-3.5 h-3.5" />
+              <ArrowDownLeft className="w-4 h-4" />
               Ingreso
             </button>
             <button
               type="button"
               onClick={() => setMode('transfer')}
-              className={`py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
                 mode === 'transfer'
                   ? 'bg-[#E8EFFA] text-[#30476B] border border-[#C7D5EB]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <ArrowLeftRight className="w-4 h-4" />
               Cambiar
             </button>
             <button
               type="button"
               onClick={() => setMode('cashea')}
-              className={`py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
                 mode === 'cashea'
                   ? 'bg-[#F5F0E5] text-[#6B5830] border border-[#C0B296]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <CreditCard className="w-3.5 h-3.5" />
+              <CreditCard className="w-4 h-4" />
               Cashea
             </button>
           </div>
         </div>
 
-        {/* Scrollable Form + Fast Keypad */}
-        <form
-          onSubmit={handleSubmit}
-          className="flex-1 overflow-y-auto px-4 pt-3 pb-safe space-y-3"
-        >
-          {/* Live Amount Display + Currency Toggle */}
+        {/* Pinned Amount Display + Currency Toggle */}
+        <div className="px-4 pt-2.5 pb-2 shrink-0 border-b border-[#EDF2F8]">
           <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] text-[#526480]">
+              <span className="text-xs text-[#526480] font-medium">
                 {mode === 'cashea'
                   ? 'Precio total (USD)'
                   : mode === 'transfer'
-                    ? `Monto a enviar (${fromAccount?.currency ?? 'USD'})`
-                    : 'Monto del movimiento'}
+                    ? `Monto (${fromAccount?.currency ?? 'USD'})`
+                    : 'Monto'}
               </span>
 
               {(mode === 'expense' || mode === 'income') && (
-                <div className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-lg p-0.5">
+                <div className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl p-0.5 gap-0.5">
                   {(['VES', 'USD', 'USDT'] as CurrencyCode[]).map((cur) => (
                     <button
                       key={cur}
                       type="button"
                       onClick={() => setInputCurrency(cur)}
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${
+                      className={`min-h-[32px] px-2.5 rounded-lg text-xs font-bold transition-colors ${
                         inputCurrency === cur
-                          ? 'bg-[#E8EFFA] text-[#1F6E58]'
+                          ? 'bg-[#30476B] text-white'
                           : 'text-[#526480]'
                       }`}
                     >
@@ -550,14 +547,14 @@ export const QuickAddSheet: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowKeypad((v) => !v)}
-                className="text-[10px] text-[#30476B] hover:underline"
+                className="min-h-[32px] px-2.5 rounded-lg bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B]"
               >
-                {showKeypad ? 'Ocultar teclado' : 'Teclado'}
+                {showKeypad ? 'Ocultar' : 'Teclado'}
               </button>
             </div>
 
-            <div className="flex items-baseline justify-between gap-2 mt-1">
-              <span className="text-xs font-bold text-[#526480]">
+            <div className="flex items-baseline justify-between gap-2 mt-1.5">
+              <span className="text-sm font-bold text-[#526480]">
                 {currentDisplayUnit === 'VES' ? 'Bs' : currentDisplayUnit}
               </span>
               <input
@@ -569,30 +566,37 @@ export const QuickAddSheet: React.FC = () => {
                   setAmountStr(cleaned);
                 }}
                 placeholder="0.00"
-                className="w-full bg-transparent text-right text-2xl font-extrabold tabular-nums text-[#162235] focus:outline-none"
+                className="w-full bg-transparent text-right text-3xl font-extrabold tabular-nums text-[#162235] focus:outline-none"
               />
             </div>
 
             {(mode === 'expense' || mode === 'income') && numericAmount > 0 && (
-              <p className="text-[11px] tabular-nums text-[#30476B] text-right mt-0.5">
+              <p className="text-xs tabular-nums text-[#30476B] text-right mt-0.5">
                 {inputCurrency === 'VES'
                   ? `≈ ${formatCurrency(txUsdPreview, 'USD')} (${effectiveRateMode})`
                   : `≈ ${formatCurrency(txVesPreview, 'VES')} (${effectiveRateMode})`}
               </p>
             )}
           </div>
+        </div>
 
+        {/* Scrollable Form + Fast Keypad */}
+        <form
+          id="quick-add-form"
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5"
+        >
           {/* Fast Tactile Numeric Keypad */}
           {showKeypad && (
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-2">
               {KEYPAD_KEYS.map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => handleKeypadPress(key)}
-                  className="py-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-sm font-bold tabular-nums text-[#162235] hover:border-[#788BAB] active:bg-[#E8EFFA] active:scale-[0.98] flex items-center justify-center transition-all"
+                  className="min-h-[48px] py-2.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-lg font-bold tabular-nums text-[#162235] hover:border-[#788BAB] active:bg-[#E8EFFA] active:scale-[0.98] flex items-center justify-center transition-all"
                 >
-                  {key === 'DEL' ? <Delete className="w-4 h-4 text-[#526480]" /> : key}
+                  {key === 'DEL' ? <Delete className="w-5 h-5 text-[#526480]" /> : key}
                 </button>
               ))}
             </div>
@@ -600,12 +604,12 @@ export const QuickAddSheet: React.FC = () => {
 
           {/* MODE 1 & 2: EGRESO / INGRESO */}
           {(mode === 'expense' || mode === 'income') && (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {/* Account / Bank + Payment Method */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] text-[#526480]">
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <label className="text-xs font-medium text-[#526480]">
                       Banco / Cuenta
                     </label>
                     <button
@@ -614,15 +618,16 @@ export const QuickAddSheet: React.FC = () => {
                         setQuickAddOpen(false);
                         openSubView('cuentas');
                       }}
-                      className="text-[10px] text-[#30476B] hover:underline"
+                      className="min-h-[34px] px-2.5 py-1 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
                     >
-                      + Bancos
+                      <Plus className="w-3.5 h-3.5" />
+                      Bancos
                     </button>
                   </div>
                   <select
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235] focus:outline-none focus:border-[#30476B]"
+                    className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-sm text-[#162235] focus:outline-none focus:border-[#30476B]"
                   >
                     {accounts.map((acc) => (
                       <option key={acc.id} value={acc.id}>
@@ -633,26 +638,33 @@ export const QuickAddSheet: React.FC = () => {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] text-[#526480]">
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <label className="text-xs font-medium text-[#526480]">
                       Tipo de pago
                     </label>
                     <button
                       type="button"
                       onClick={() => setAddingPayMethod((v) => !v)}
-                      className="text-[10px] text-[#30476B] hover:underline"
+                      className="min-h-[34px] px-2.5 py-1 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
                     >
-                      {addingPayMethod ? 'Listo' : '+ Nuevo'}
+                      {addingPayMethod ? (
+                        'Listo'
+                      ) : (
+                        <>
+                          <Plus className="w-3.5 h-3.5" />
+                          Nuevo
+                        </>
+                      )}
                     </button>
                   </div>
                   {addingPayMethod ? (
-                    <div className="flex gap-1">
+                    <div className="flex gap-1.5">
                       <input
                         type="text"
                         value={newPayMethodText}
                         onChange={(e) => setNewPayMethodText(e.target.value)}
                         placeholder="Ej. Biopago"
-                        className="w-full rounded-xl bg-[#F4F7FB] border border-[#30476B] px-2 py-1.5 text-xs text-[#162235]"
+                        className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#30476B] px-3 py-2 text-sm text-[#162235]"
                       />
                       <button
                         type="button"
@@ -664,16 +676,16 @@ export const QuickAddSheet: React.FC = () => {
                           }
                           setAddingPayMethod(false);
                         }}
-                        className="px-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white"
+                        className="min-h-[44px] px-3.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white shrink-0 flex items-center justify-center"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-4 h-4" />
                       </button>
                     </div>
                   ) : (
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235] focus:outline-none focus:border-[#30476B]"
+                      className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-sm text-[#162235] focus:outline-none focus:border-[#30476B]"
                     >
                       {paymentMethods.map((pm) => (
                         <option key={pm} value={pm}>
@@ -686,16 +698,16 @@ export const QuickAddSheet: React.FC = () => {
               </div>
 
               {/* Interactive Category & Subcategory Search */}
-              <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-2.5 space-y-2">
+              <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 text-[#526480] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#526480] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={catSearch}
                       onChange={(e) => setCatSearch(e.target.value)}
-                      placeholder="Buscar categoría o subcategoría (ej. farmacia, delivery)..."
-                      className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] pl-8 pr-2.5 py-1.5 text-[11px] text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
+                      placeholder="Buscar categoría (ej. farmacia, delivery)..."
+                      className="w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] pl-9 pr-3 py-2 text-sm text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
                     />
                   </div>
                   <button
@@ -705,9 +717,9 @@ export const QuickAddSheet: React.FC = () => {
                       openSubView('categorias');
                     }}
                     title="Editar o crear categorías"
-                    className="px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] text-[10px] font-bold text-[#30476B] flex items-center gap-1 shrink-0 hover:border-[#30476B]"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1.5 shrink-0 hover:bg-[#DCE7F7]"
                   >
-                    <Pencil className="w-3 h-3" />
+                    <Pencil className="w-3.5 h-3.5" />
                     Editar
                   </button>
                 </div>
@@ -723,7 +735,7 @@ export const QuickAddSheet: React.FC = () => {
                           setSubcategoryId(hit.subId);
                           setCatSearch('');
                         }}
-                        className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#C7D5EB] text-[10px] font-semibold text-[#162235] hover:bg-[#E8EFFA]"
+                        className="min-h-[36px] px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C7D5EB] text-xs font-semibold text-[#162235] hover:bg-[#E8EFFA]"
                       >
                         {hit.catName} → <span className="text-[#30476B]">{hit.subName}</span>
                       </button>
@@ -731,9 +743,9 @@ export const QuickAddSheet: React.FC = () => {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-[10px] text-[#526480] block mb-1">
+                    <label className="text-xs font-medium text-[#526480] block mb-1">
                       Categoría
                     </label>
                     <select
@@ -745,7 +757,7 @@ export const QuickAddSheet: React.FC = () => {
                         setCategoryId(e.target.value);
                         setSubcategoryId(nextCat?.subcategories[0]?.id ?? '');
                       }}
-                      className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
+                      className="w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-sm text-[#162235]"
                     >
                       {filteredCategories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -756,13 +768,13 @@ export const QuickAddSheet: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-[#526480] block mb-1">
+                    <label className="text-xs font-medium text-[#526480] block mb-1">
                       Subcategoría
                     </label>
                     <select
                       value={subcategoryId}
                       onChange={(e) => setSubcategoryId(e.target.value)}
-                      className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
+                      className="w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-sm text-[#162235]"
                     >
                       <option value="">General</option>
                       {(activeCategory?.subcategories ?? []).map((sub) => (
@@ -777,14 +789,14 @@ export const QuickAddSheet: React.FC = () => {
 
               {/* Optional Goal Link */}
               <div>
-                <label className="text-[11px] text-[#526480] flex items-center gap-1 mb-1">
-                  <Target className="w-3 h-3 text-[#1F6E58]" />
+                <label className="text-xs font-medium text-[#526480] flex items-center gap-1.5 mb-1.5">
+                  <Target className="w-3.5 h-3.5 text-[#1F6E58]" />
                   Vincular a Meta / Evento (opcional)
                 </label>
                 <select
                   value={goalId}
                   onChange={(e) => setGoalId(e.target.value)}
-                  className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235]"
+                  className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-sm text-[#162235]"
                 >
                   <option value="">Ninguna</option>
                   {activeGoals.map((g) => (
@@ -965,16 +977,16 @@ export const QuickAddSheet: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-[#526480] block mb-1">
+                  <label className="text-xs font-medium text-[#526480] block mb-1">
                     % Inicial ({downPaymentPct}%)
                   </label>
-                  <div className="grid grid-cols-3 gap-1">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {[40, 50, 60].map((pct) => (
                       <button
                         key={pct}
                         type="button"
                         onClick={() => setDownPaymentPct(pct)}
-                        className={`py-1.5 rounded-lg text-xs font-bold border ${
+                        className={`min-h-[42px] py-2 rounded-xl text-xs font-bold border ${
                           downPaymentPct === pct
                             ? 'bg-[#F5F0E5] border-[#6B5830] text-[#6B5830]'
                             : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
@@ -987,16 +999,16 @@ export const QuickAddSheet: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-[#526480] block mb-1">
+                  <label className="text-xs font-medium text-[#526480] block mb-1">
                     Cuotas (cada 14 días)
                   </label>
-                  <div className="grid grid-cols-4 gap-1">
+                  <div className="grid grid-cols-4 gap-1.5">
                     {([3, 6, 9, 12] as const).map((cnt) => (
                       <button
                         key={cnt}
                         type="button"
                         onClick={() => setInstallmentsCount(cnt)}
-                        className={`py-1.5 rounded-lg text-xs font-bold border ${
+                        className={`min-h-[42px] py-2 rounded-xl text-xs font-bold border ${
                           installmentsCount === cnt
                             ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
                             : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
@@ -1061,23 +1073,27 @@ export const QuickAddSheet: React.FC = () => {
                     ? 'Nota del cambio / transferencia (opcional)...'
                     : 'Nota o concepto (ej. Café, Pago móvil, pasaje...)'
               }
-              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
+              className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-sm text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
             />
           </div>
+        </form>
 
+        {/* Sticky Primary Save CTA */}
+        <div className="px-4 pt-2.5 pb-safe border-t border-[#EDF2F8] bg-[#FFFFFF] shrink-0">
           <button
             type="submit"
+            form="quick-add-form"
             disabled={numericAmount <= 0 || (mode === 'cashea' && !merchant.trim())}
-            className="w-full py-3 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] disabled:opacity-40 transition-all"
+            className="w-full min-h-[52px] py-3.5 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white font-extrabold text-base flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] disabled:opacity-40 transition-all shadow-md"
           >
-            <Check className="w-4 h-4 stroke-[2.5]" />
+            <Check className="w-5 h-5 stroke-[2.5]" />
             {mode === 'cashea'
               ? 'Debitar Inicial y Programar Cuotas'
               : mode === 'transfer'
                 ? 'Ejecutar Transferencia / Cambio'
                 : 'Guardar Movimiento'}
           </button>
-        </form>
+        </div>
       </div>
     </div>
   );
