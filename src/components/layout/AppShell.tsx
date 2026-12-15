@@ -12,7 +12,7 @@ import { useFinanceStore } from '../../store/useFinanceStore';
 import type { AppTab } from '../../types/finance';
 import { formatRate } from '../../utils/currency';
 import { RatesOverrideModal } from './RatesOverrideModal';
-import { KibaQuickDrawer } from '../ai/KibaQuickDrawer';
+import { AiAdvisorDrawer } from '../ai/AiAdvisorDrawer';
 import { QuickAddSheet } from '../transactions/QuickAddSheet';
 import { SmsParserModal } from '../transactions/SmsParserModal';
 
@@ -185,7 +185,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         {/* Modals & Drawers */}
         <RatesOverrideModal />
-        <KibaQuickDrawer />
+        <AiAdvisorDrawer />
         <QuickAddSheet />
         <SmsParserModal />
       </div>

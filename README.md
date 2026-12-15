@@ -50,7 +50,7 @@ firebase deploy --only hosting
 ```text
 src/
 ├── components/
-│   ├── ai/            # Copiloto Kiba AI (drawer, briefing)
+│   ├── ai/            # Copiloto Kiba AI (AiAdvisorDrawer, simulador interactivo, auditoría y briefing diario)
 │   ├── budgets/       # Plan Quincenal (1-14 / 15-31), metas/eventos, cuotas Cashea, pérdida cambiaria y semáforo por categoría
 │   ├── dashboard/     # Safe-to-Spend, resumen patrimonial, carrusel de cuentas
 │   ├── layout/        # AppShell Deep Midnight, Header y Dock Bar de 5 espacios

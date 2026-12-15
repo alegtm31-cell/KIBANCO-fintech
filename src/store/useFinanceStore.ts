@@ -7,6 +7,7 @@ import type {
   CasheaProfile,
   CasheaPurchase,
   Category,
+  DailyBriefingCache,
   DisplayCurrency,
   FinancialProfile,
   GoalCategory,
@@ -42,16 +43,19 @@ import {
   markBankInboxProcessed,
   persistAccount,
   persistCasheaPurchase,
+  persistDailyBriefing,
   persistFinancialProfile,
   persistQuincenaBudget,
   persistRates,
   persistSavingsGoal,
+  persistSubscription,
   persistTransaction,
   seedNewUserIfNeeded,
   signInWithGoogle,
   signOutUser,
   subscribeBankInbox,
 } from '../services/firebase';
+import { buildDailyKibaBriefing } from '../services/aiService';
 import { calculateCasheaSummary, simulateCasheaPurchase } from '../utils/casheaCalculator';
 import { convertToUsd, convertUsdToVes, formatCurrency, formatRate } from '../utils/currency';
 import { getQuincenaKey } from '../utils/quincena';
@@ -92,6 +96,8 @@ interface FinanceState {
   budgets: Record<string, QuincenaBudget>;
   recurringPayments: RecurringPayment[];
   bankInbox: BankInboxMessage[];
+  dailyBriefing: DailyBriefingCache | null;
+  isGeneratingBriefing: boolean;
 
   // Actions — UI
   setActiveTab: (tab: AppTab) => void;
@@ -188,6 +194,10 @@ interface FinanceState {
   dismissBankInboxMessage: (msgId: string) => void;
   simulateBncInboxNotification: () => void;
 
+  // Actions — Kiba AI Briefing & Usage
+  ensureDailyBriefing: (force?: boolean) => Promise<void>;
+  recordAiQueryUsage: () => void;
+
   // Actions — Auth & Sync
   hydrateFirebaseUser: (user: AuthUserSummary | null) => Promise<void>;
   loginGoogle: () => Promise<void>;
@@ -225,6 +235,8 @@ export const useFinanceStore = create<FinanceState>()(
       budgets: DEMO_BUDGETS,
       recurringPayments: [],
       bankInbox: DEMO_BANK_INBOX,
+      dailyBriefing: null,
+      isGeneratingBriefing: false,
 
       setActiveTab: (tab) => set({ activeTab: tab, subView: 'none' }),
       openAccountsView: (accountId = null) =>
@@ -1124,6 +1136,58 @@ export const useFinanceStore = create<FinanceState>()(
         set((state) => ({ bankInbox: [msg, ...state.bankInbox] }));
       },
 
+      ensureDailyBriefing: async (force = false) => {
+        const state = get();
+        if (state.isGeneratingBriefing) return;
+        const now = new Date();
+        const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+        if (
+          !force &&
+          state.dailyBriefing &&
+          state.dailyBriefing.dateKey === todayKey
+        ) {
+          return;
+        }
+
+        set({ isGeneratingBriefing: true });
+        try {
+          const briefing = await buildDailyKibaBriefing({
+            accounts: state.accounts,
+            rates: state.rates,
+            profile: state.financialProfile,
+            casheaProfile: state.casheaProfile,
+            casheaPurchases: state.casheaPurchases,
+            savingsGoals: state.savingsGoals,
+            transactions: state.transactions,
+            categories: state.categories,
+            budgets: state.budgets,
+          });
+          set({ dailyBriefing: briefing, isGeneratingBriefing: false });
+          const uid = get().authUser?.uid;
+          if (uid) void persistDailyBriefing(uid, briefing);
+        } catch {
+          set({ isGeneratingBriefing: false });
+        }
+      },
+
+      recordAiQueryUsage: () => {
+        const state = get();
+        const today = new Date().toISOString().slice(0, 10);
+        const usedToday =
+          state.subscription.lastQueryDate === today
+            ? state.subscription.dailyAiQueriesUsed + 1
+            : 1;
+        const nextSub: SubscriptionSettings = {
+          ...state.subscription,
+          dailyAiQueriesUsed: usedToday,
+          lastQueryDate: today,
+        };
+        set({ subscription: nextSub });
+        const uid = state.authUser?.uid;
+        if (uid) void persistSubscription(uid, nextSub);
+      },
+
       hydrateFirebaseUser: async (user) => {
         if (bankInboxUnsub) {
           bankInboxUnsub();
@@ -1154,6 +1218,7 @@ export const useFinanceStore = create<FinanceState>()(
               Object.keys(data.budgets).length > 0
                 ? data.budgets
                 : state.budgets,
+            dailyBriefing: data.dailyBriefing ?? state.dailyBriefing,
           }));
         }
         bankInboxUnsub = subscribeBankInbox(user.uid, (messages) => {
@@ -1189,6 +1254,7 @@ export const useFinanceStore = create<FinanceState>()(
           budgets: DEMO_BUDGETS,
           bankInbox: DEMO_BANK_INBOX,
           categories: DEFAULT_CATEGORIES,
+          dailyBriefing: null,
         });
       },
     }),
@@ -1198,12 +1264,14 @@ export const useFinanceStore = create<FinanceState>()(
         rates: state.rates,
         financialProfile: state.financialProfile,
         casheaProfile: state.casheaProfile,
+        subscription: state.subscription,
         accounts: state.accounts,
         transactions: state.transactions,
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,
         budgets: state.budgets,
         bankInbox: state.bankInbox,
+        dailyBriefing: state.dailyBriefing,
       }),
     }
   )

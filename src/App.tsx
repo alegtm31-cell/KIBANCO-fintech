@@ -15,13 +15,18 @@ export const App: React.FC = () => {
     rates,
     refreshLiveRates,
     hydrateFirebaseUser,
+    ensureDailyBriefing,
   } = useFinanceStore();
 
-  // Auto-fetch live DolarApi rates on app mount (unless manually overridden)
+  // Auto-fetch live DolarApi rates and generate once-per-day Kiba AI Briefing on app mount
   useEffect(() => {
-    if (!rates.isManualOverride) {
-      void refreshLiveRates();
-    }
+    const init = async () => {
+      if (!rates.isManualOverride) {
+        await refreshLiveRates();
+      }
+      await ensureDailyBriefing(false);
+    };
+    void init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

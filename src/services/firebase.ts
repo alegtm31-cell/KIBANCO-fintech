@@ -29,10 +29,12 @@ import type {
   CasheaProfile,
   CasheaPurchase,
   Category,
+  DailyBriefingCache,
   FinancialProfile,
   QuincenaBudget,
   RatesSettings,
   SavingsGoal,
+  SubscriptionSettings,
   Transaction,
 } from '../types/finance';
 import {
@@ -146,6 +148,7 @@ export async function loadUserFirestoreData(uid: string) {
     casheaPurchasesSnap,
     savingsGoalsSnap,
     budgetsSnap,
+    briefingSnap,
   ] = await Promise.all([
     getDoc(doc(db, 'users', uid, 'settings', 'rates')),
     getDoc(doc(db, 'users', uid, 'settings', 'financial_profile')),
@@ -156,6 +159,7 @@ export async function loadUserFirestoreData(uid: string) {
     getDocs(collection(db, 'users', uid, 'cashea_purchases')),
     getDocs(collection(db, 'users', uid, 'savings_goals')),
     getDocs(collection(db, 'users', uid, 'budgets')),
+    getDoc(doc(db, 'users', uid, 'ai_cache', 'daily_briefing')),
   ]);
 
   const budgetsMap: Record<string, QuincenaBudget> = {};
@@ -182,6 +186,9 @@ export async function loadUserFirestoreData(uid: string) {
     ),
     savingsGoals: savingsGoalsSnap.docs.map((d) => d.data() as SavingsGoal),
     budgets: budgetsMap,
+    dailyBriefing: briefingSnap.exists()
+      ? (briefingSnap.data() as DailyBriefingCache)
+      : null,
   };
 }
 
@@ -259,6 +266,28 @@ export async function persistQuincenaBudget(
     budget,
     { merge: true }
   );
+}
+
+export async function persistDailyBriefing(
+  uid: string,
+  briefing: DailyBriefingCache
+) {
+  if (!db) return;
+  await setDoc(
+    doc(db, 'users', uid, 'ai_cache', 'daily_briefing'),
+    briefing,
+    { merge: true }
+  );
+}
+
+export async function persistSubscription(
+  uid: string,
+  sub: SubscriptionSettings
+) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'settings', 'subscription'), sub, {
+    merge: true,
+  });
 }
 
 export async function markBankInboxProcessed(uid: string, msgId: string) {
