@@ -45,6 +45,9 @@ const MODEL_LABELS: Record<KibaResponse['modelUsed'], string> = {
   'gemini-3.8-flash': 'Gemini 3.8 Flash · $0.00',
   'gemini-3.1-flash-lite': 'Gemini 3.1 Flash Lite · $0.00',
   'gemini-4-hydrogen': 'Gemini 4 Hydrogen · $0.00',
+  'gemini-2.5-flash': 'Gemini 2.5 Flash · $0.00',
+  'gemini-2.5-flash-lite': 'Gemini 2.5 Flash Lite · $0.00',
+  'openrouter-free': 'OpenRouter Free · Fallback $0.00',
   'groq-gpt-oss-120b': 'Groq OSS 120B · Fallback $0.00',
   'kiba-resilient-local': 'Kiba Motor Local · $0.00',
 };

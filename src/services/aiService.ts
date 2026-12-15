@@ -80,6 +80,9 @@ export interface KibaResponse {
     | 'gemini-3.8-flash'
     | 'gemini-3.1-flash-lite'
     | 'gemini-4-hydrogen'
+    | 'gemini-2.5-flash'
+    | 'gemini-2.5-flash-lite'
+    | 'openrouter-free'
     | 'groq-gpt-oss-120b'
     | 'kiba-resilient-local';
   simulation?: PurchaseSimulationPayload;
@@ -104,7 +107,12 @@ const GEMINI_CASCADE_MODELS = [
   'gemini-3.8-flash',
   'gemini-3.1-flash-lite',
   'gemini-4-hydrogen',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
 ] as const;
+
+const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+const OPENROUTER_MODEL = 'openrouter/free';
 
 const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL = 'openai/gpt-oss-120b';
@@ -602,6 +610,41 @@ async function callGeminiModel(params: {
   return text;
 }
 
+async function callOpenRouterFallback(params: {
+  apiKey: string;
+  userPrompt: string;
+}): Promise<string> {
+  const res = await fetch(OPENROUTER_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${params.apiKey}`,
+      'HTTP-Referer':
+        typeof window !== 'undefined' ? window.location.origin : 'https://kibanco.app',
+      'X-Title': 'Kibanco',
+    },
+    body: JSON.stringify({
+      model: OPENROUTER_MODEL,
+      temperature: 0.35,
+      max_tokens: 320,
+      messages: [
+        { role: 'system', content: KIBA_SYSTEM_PROMPT },
+        { role: 'user', content: params.userPrompt },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`OpenRouter HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const content = data.choices?.[0]?.message?.content?.trim();
+  if (!content) throw new Error('Empty OpenRouter response');
+  return content;
+}
+
 async function callGroqFallback(params: {
   apiKey: string;
   userPrompt: string;
@@ -731,11 +774,14 @@ export async function askKibaAi(params: {
   const geminiKey = (
     import.meta.env.VITE_GEMINI_API_KEY as string | undefined
   )?.trim();
+  const openRouterKey = (
+    import.meta.env.VITE_OPENROUTER_API_KEY as string | undefined
+  )?.trim();
   const groqKey = (
     import.meta.env.VITE_GROQ_API_KEY as string | undefined
   )?.trim();
 
-  // Layers 1-3: Gemini Cascade
+  // Layers 1-5: Gemini Cascade (independent free quotas)
   if (geminiKey) {
     for (const modelName of GEMINI_CASCADE_MODELS) {
       try {
@@ -758,7 +804,24 @@ export async function askKibaAi(params: {
     }
   }
 
-  // Layer 4: External Free Groq Fallback (openai/gpt-oss-120b)
+  // External Free Fallback A: OpenRouter (works from VE without VPN, auto-routes free models)
+  if (openRouterKey) {
+    try {
+      const orText = await callOpenRouterFallback({
+        apiKey: openRouterKey,
+        userPrompt: composedPrompt,
+      });
+      return {
+        text: orText,
+        modelUsed: 'openrouter-free',
+        simulation,
+      };
+    } catch {
+      // Fall through to next fallback
+    }
+  }
+
+  // External Free Fallback B: Groq (openai/gpt-oss-120b)
   if (groqKey) {
     try {
       const groqText = await callGroqFallback({
