@@ -209,4 +209,29 @@ export interface SafeToSpendResult {
 }
 
 export type AppTab = 'inicio' | 'movimientos' | 'plan' | 'herramientas';
-export type SubView = 'none' | 'cuentas';
+export type SubView =
+  | 'none'
+  | 'cuentas'
+  | 'cashea'
+  | 'arbitraje'
+  | 'deudas'
+  | 'compras'
+  | 'recurrentes';
+
+export interface KibancoBackupPayload {
+  app: 'kibanco';
+  version: number;
+  exportedAt: string;
+  rates: RatesSettings;
+  financialProfile: FinancialProfile;
+  casheaProfile: CasheaProfile;
+  accounts: Account[];
+  categories: Category[];
+  transactions: Transaction[];
+  savingsGoals: SavingsGoal[];
+  casheaPurchases: CasheaPurchase[];
+  budgets: Record<string, QuincenaBudget>;
+  debts: DebtItem[];
+  shoppingLists: ShoppingList[];
+  recurringPayments: RecurringPayment[];
+}

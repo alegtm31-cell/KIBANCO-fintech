@@ -4,10 +4,13 @@ import type {
   CasheaProfile,
   CasheaPurchase,
   Category,
+  DebtItem,
   FinancialProfile,
   QuincenaBudget,
   RatesSettings,
+  RecurringPayment,
   SavingsGoal,
+  ShoppingList,
   SubscriptionSettings,
   Transaction,
 } from '../types/finance';
@@ -439,6 +442,40 @@ export const DEMO_TRANSACTIONS: Transaction[] = [
     date: daysAgoIso(0),
     quincenaKey: getQuincenaKey(new Date()),
   },
+  {
+    id: 'tx-hist-1',
+    type: 'expense',
+    amountOriginal: 78.5,
+    currencyOriginal: 'USD',
+    ratesSnapshot: { bcv: 49.8, parallel: 58.2, eur: 53.9 },
+    amountUsdEquivalent: 78.5,
+    accountId: 'acc-efectivo-usd',
+    toAccountId: null,
+    categoryId: 'cat-alimentacion',
+    subcategoryId: 'sub-mercado',
+    goalId: null,
+    note: 'Mercado mensual Central Madeirense',
+    source: 'manual',
+    date: daysAgoIso(34),
+    quincenaKey: getQuincenaKey(new Date(Date.now() - 34 * 86400000)),
+  },
+  {
+    id: 'tx-hist-2',
+    type: 'expense',
+    amountOriginal: 84.0,
+    currencyOriginal: 'USD',
+    ratesSnapshot: { bcv: 47.2, parallel: 55.1, eur: 51.0 },
+    amountUsdEquivalent: 84.0,
+    accountId: 'acc-efectivo-usd',
+    toAccountId: null,
+    categoryId: 'cat-alimentacion',
+    subcategoryId: 'sub-mercado',
+    goalId: null,
+    note: 'Compra quincenal Automercado Plaza',
+    source: 'manual',
+    date: daysAgoIso(64),
+    quincenaKey: getQuincenaKey(new Date(Date.now() - 64 * 86400000)),
+  },
 ];
 
 export const DEMO_BANK_INBOX: BankInboxMessage[] = [
@@ -493,3 +530,70 @@ export const DEMO_BUDGETS: Record<string, QuincenaBudget> = {
     },
   },
 };
+
+export const DEMO_DEBTS: DebtItem[] = [
+  {
+    id: 'debt-1',
+    person: 'Carlos Méndez',
+    direction: 'receivable',
+    totalAmountUsd: 50,
+    paidAmountUsd: 20,
+    note: 'Almuerzo compartido y entradas',
+    dueDate: daysFromNowIso(10),
+    status: 'open',
+  },
+  {
+    id: 'debt-2',
+    person: 'Primo Andrés',
+    direction: 'payable',
+    totalAmountUsd: 40,
+    paidAmountUsd: 15,
+    note: 'Adelanto compra repuesto',
+    dueDate: daysFromNowIso(14),
+    status: 'open',
+  },
+];
+
+export const DEMO_SHOPPING_LISTS: ShoppingList[] = [
+  {
+    id: 'list-1',
+    title: 'Mercado Quincenal',
+    createdAt: daysAgoIso(1),
+    items: [
+      { id: 'item-1', name: 'Harina PAN (x4) + Arroz', estimatedUsd: 9.5, checked: true },
+      { id: 'item-2', name: 'Pollo y proteínas semana', estimatedUsd: 22.0, checked: true },
+      { id: 'item-3', name: 'Queso blanco + Huevos', estimatedUsd: 11.5, checked: false },
+      { id: 'item-4', name: 'Café, aceite y limpieza', estimatedUsd: 14.0, checked: false },
+    ],
+  },
+];
+
+export const DEMO_RECURRING_PAYMENTS: RecurringPayment[] = [
+  {
+    id: 'rec-1',
+    name: 'Internet Fibra Óptica',
+    amount: 25,
+    currency: 'USD',
+    dayOfMonth: 20,
+    categoryId: 'cat-servicios',
+    active: true,
+  },
+  {
+    id: 'rec-2',
+    name: 'Plan Datos Móviles',
+    amount: 420,
+    currency: 'VES',
+    dayOfMonth: 25,
+    categoryId: 'cat-servicios',
+    active: true,
+  },
+  {
+    id: 'rec-3',
+    name: 'Streaming / Música',
+    amount: 6,
+    currency: 'USDT',
+    dayOfMonth: 28,
+    categoryId: 'cat-entretenimiento',
+    active: true,
+  },
+];

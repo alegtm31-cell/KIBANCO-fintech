@@ -6,6 +6,7 @@ import type {
   FinancialProfile,
   QuincenaBudget,
   RatesSettings,
+  RecurringPayment,
   SavingsGoal,
   Transaction,
 } from '../types/finance';
@@ -35,6 +36,7 @@ export function buildCompactAiContext(params: {
   transactions: Transaction[];
   categories?: Category[];
   budgets?: Record<string, QuincenaBudget>;
+  recurringPayments?: RecurringPayment[];
 }) {
   const now = new Date();
   const qInfo = getQuincenaInfo(now);
@@ -44,6 +46,7 @@ export function buildCompactAiContext(params: {
     profile: params.profile,
     casheaPurchases: params.casheaPurchases,
     savingsGoals: params.savingsGoals,
+    recurringPayments: params.recurringPayments,
     now,
   });
   const safeWithoutGoals = calculateSafeToSpend({
@@ -52,6 +55,7 @@ export function buildCompactAiContext(params: {
     profile: params.profile,
     casheaPurchases: params.casheaPurchases,
     savingsGoals: params.savingsGoals,
+    recurringPayments: params.recurringPayments,
     includeGoalsOverride: false,
     now,
   });

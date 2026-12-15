@@ -5,6 +5,11 @@ import { PlanPage } from './pages/PlanPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 import { ToolsPage } from './pages/ToolsPage';
 import { AccountsPage } from './pages/tools/AccountsPage';
+import { CasheaPage } from './pages/tools/CasheaPage';
+import { ArbitragePage } from './pages/tools/ArbitragePage';
+import { DebtsPage } from './pages/tools/DebtsPage';
+import { ShoppingListsPage } from './pages/tools/ShoppingListsPage';
+import { RecurringPage } from './pages/tools/RecurringPage';
 import { useFinanceStore } from './store/useFinanceStore';
 import { isFirebaseConfigured, listenAuthState } from './services/firebase';
 
@@ -49,7 +54,24 @@ export const App: React.FC = () => {
   }, [hydrateFirebaseUser]);
 
   const renderContent = () => {
-    if (subView === 'cuentas') return <AccountsPage />;
+    switch (subView) {
+      case 'cuentas':
+        return <AccountsPage />;
+      case 'cashea':
+        return <CasheaPage />;
+      case 'arbitraje':
+        return <ArbitragePage />;
+      case 'deudas':
+        return <DebtsPage />;
+      case 'compras':
+        return <ShoppingListsPage />;
+      case 'recurrentes':
+        return <RecurringPage />;
+      case 'none':
+      default:
+        break;
+    }
+
     switch (activeTab) {
       case 'inicio':
         return <DashboardPage />;

@@ -62,6 +62,7 @@ export const AiAdvisorDrawer: React.FC = () => {
     transactions,
     categories,
     budgets,
+    recurringPayments,
     dailyBriefing,
     isGeneratingBriefing,
     ensureDailyBriefing,
@@ -129,6 +130,7 @@ export const AiAdvisorDrawer: React.FC = () => {
           transactions,
           categories,
           budgets,
+          recurringPayments,
         },
       });
 

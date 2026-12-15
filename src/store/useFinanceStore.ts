@@ -8,15 +8,18 @@ import type {
   CasheaPurchase,
   Category,
   DailyBriefingCache,
+  DebtItem,
   DisplayCurrency,
   FinancialProfile,
   GoalCategory,
   GoalPriority,
+  KibancoBackupPayload,
   QuincenaBudget,
   RateMode,
   RatesSettings,
   RecurringPayment,
   SavingsGoal,
+  ShoppingList,
   SubView,
   SubscriptionSettings,
   Transaction,
@@ -31,23 +34,34 @@ import {
   DEMO_BANK_INBOX,
   DEMO_BUDGETS,
   DEMO_CASHEA_PURCHASES,
+  DEMO_DEBTS,
   DEMO_FINANCIAL_PROFILE,
+  DEMO_RECURRING_PAYMENTS,
   DEMO_SAVINGS_GOALS,
+  DEMO_SHOPPING_LISTS,
   DEMO_TRANSACTIONS,
 } from '../services/seedData';
 import { fetchLiveRates } from '../services/ratesService';
 import {
+  deleteDebtDoc,
+  deleteRecurringPaymentDoc,
   deleteSavingsGoalDoc,
+  deleteShoppingListDoc,
   isFirebaseConfigured,
   loadUserFirestoreData,
   markBankInboxProcessed,
   persistAccount,
+  persistCasheaProfile,
   persistCasheaPurchase,
   persistDailyBriefing,
+  persistDebt,
   persistFinancialProfile,
+  persistFullBackupToFirestore,
   persistQuincenaBudget,
   persistRates,
+  persistRecurringPayment,
   persistSavingsGoal,
+  persistShoppingList,
   persistSubscription,
   persistTransaction,
   seedNewUserIfNeeded,
@@ -94,6 +108,8 @@ interface FinanceState {
   savingsGoals: SavingsGoal[];
   casheaPurchases: CasheaPurchase[];
   budgets: Record<string, QuincenaBudget>;
+  debts: DebtItem[];
+  shoppingLists: ShoppingList[];
   recurringPayments: RecurringPayment[];
   bankInbox: BankInboxMessage[];
   dailyBriefing: DailyBriefingCache | null;
@@ -101,6 +117,7 @@ interface FinanceState {
 
   // Actions — UI
   setActiveTab: (tab: AppTab) => void;
+  openSubView: (view: SubView) => void;
   openAccountsView: (accountId?: string | null) => void;
   closeSubView: () => void;
   setKibaOpen: (open: boolean) => void;
@@ -194,6 +211,43 @@ interface FinanceState {
   dismissBankInboxMessage: (msgId: string) => void;
   simulateBncInboxNotification: () => void;
 
+  // Actions — Phase 6 Advanced Tools (Cashea Profile, Debts, Shopping Lists, Recurring, Backup)
+  updateCasheaProfile: (patch: Partial<CasheaProfile>) => void;
+  addDebtItem: (payload: {
+    person: string;
+    direction: 'payable' | 'receivable';
+    amount: number;
+    currency: 'USD' | 'VES' | 'USDT';
+    note: string;
+    dueDate: string | null;
+  }) => void;
+  registerDebtPayment: (payload: {
+    debtId: string;
+    amount: number;
+    currency: 'USD' | 'VES' | 'USDT';
+    accountId: string | null;
+  }) => void;
+  deleteDebtItem: (debtId: string) => void;
+
+  createShoppingList: (title: string) => void;
+  deleteShoppingList: (listId: string) => void;
+  addShoppingListItem: (
+    listId: string,
+    name: string,
+    amount: number,
+    currency: 'USD' | 'VES'
+  ) => void;
+  toggleShoppingListItem: (listId: string, itemId: string) => void;
+  removeShoppingListItem: (listId: string, itemId: string) => void;
+  checkoutCheckedShoppingItems: (listId: string, accountId: string) => void;
+
+  addRecurringPayment: (payload: Omit<RecurringPayment, 'id'>) => void;
+  toggleRecurringPayment: (recId: string) => void;
+  deleteRecurringPayment: (recId: string) => void;
+  executeRecurringPaymentNow: (recId: string, accountId: string) => void;
+
+  restoreFullBackup: (payload: KibancoBackupPayload) => Promise<void>;
+
   // Actions — Kiba AI Briefing & Usage
   ensureDailyBriefing: (force?: boolean) => Promise<void>;
   recordAiQueryUsage: () => void;
@@ -233,12 +287,15 @@ export const useFinanceStore = create<FinanceState>()(
       savingsGoals: DEMO_SAVINGS_GOALS,
       casheaPurchases: DEMO_CASHEA_PURCHASES,
       budgets: DEMO_BUDGETS,
-      recurringPayments: [],
+      debts: DEMO_DEBTS,
+      shoppingLists: DEMO_SHOPPING_LISTS,
+      recurringPayments: DEMO_RECURRING_PAYMENTS,
       bankInbox: DEMO_BANK_INBOX,
       dailyBriefing: null,
       isGeneratingBriefing: false,
 
       setActiveTab: (tab) => set({ activeTab: tab, subView: 'none' }),
+      openSubView: (view) => set({ subView: view }),
       openAccountsView: (accountId = null) =>
         set({ subView: 'cuentas', selectedAccountId: accountId }),
       closeSubView: () => set({ subView: 'none', selectedAccountId: null }),
@@ -1136,6 +1193,300 @@ export const useFinanceStore = create<FinanceState>()(
         set((state) => ({ bankInbox: [msg, ...state.bankInbox] }));
       },
 
+      updateCasheaProfile: (patch) => {
+        const next: CasheaProfile = {
+          ...get().casheaProfile,
+          ...patch,
+        };
+        set({ casheaProfile: next });
+        const uid = get().authUser?.uid;
+        if (uid) void persistCasheaProfile(uid, next);
+      },
+
+      addDebtItem: (payload) => {
+        const state = get();
+        if (!payload.person.trim() || payload.amount <= 0) return;
+        const usdTotal = convertToUsd(
+          payload.amount,
+          payload.currency,
+          state.rates,
+          state.rates.activeRateMode
+        );
+        const newDebt: DebtItem = {
+          id: `debt-${Date.now()}`,
+          person: payload.person.trim(),
+          direction: payload.direction,
+          totalAmountUsd: Number(usdTotal.toFixed(2)),
+          paidAmountUsd: 0,
+          note: payload.note.trim(),
+          dueDate: payload.dueDate,
+          status: 'open',
+        };
+        set({ debts: [newDebt, ...state.debts] });
+        const uid = state.authUser?.uid;
+        if (uid) void persistDebt(uid, newDebt);
+      },
+
+      registerDebtPayment: (payload) => {
+        const state = get();
+        const debt = state.debts.find((d) => d.id === payload.debtId);
+        if (!debt || payload.amount <= 0) return;
+
+        const paidUsd = convertToUsd(
+          payload.amount,
+          payload.currency,
+          state.rates,
+          state.rates.activeRateMode
+        );
+        const nextPaid = Math.min(
+          debt.totalAmountUsd,
+          Number((debt.paidAmountUsd + paidUsd).toFixed(2))
+        );
+        const updatedDebt: DebtItem = {
+          ...debt,
+          paidAmountUsd: nextPaid,
+          status: nextPaid >= debt.totalAmountUsd ? 'settled' : 'open',
+        };
+
+        set({
+          debts: state.debts.map((d) =>
+            d.id === updatedDebt.id ? updatedDebt : d
+          ),
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) void persistDebt(uid, updatedDebt);
+
+        if (payload.accountId) {
+          get().addQuickTransaction({
+            type: debt.direction === 'receivable' ? 'income' : 'expense',
+            amountOriginal: payload.amount,
+            currencyOriginal: payload.currency,
+            accountId: payload.accountId,
+            categoryId:
+              debt.direction === 'receivable' ? 'cat-extra' : 'cat-servicios',
+            note: `${debt.direction === 'receivable' ? 'Cobro abono' : 'Pago abono'} · ${debt.person}`,
+          });
+        }
+      },
+
+      deleteDebtItem: (debtId) => {
+        set((state) => ({
+          debts: state.debts.filter((d) => d.id !== debtId),
+        }));
+        const uid = get().authUser?.uid;
+        if (uid) void deleteDebtDoc(uid, debtId);
+      },
+
+      createShoppingList: (title) => {
+        const clean = title.trim();
+        if (!clean) return;
+        const newList: ShoppingList = {
+          id: `list-${Date.now()}`,
+          title: clean,
+          createdAt: new Date().toISOString(),
+          items: [],
+        };
+        set((state) => ({ shoppingLists: [newList, ...state.shoppingLists] }));
+        const uid = get().authUser?.uid;
+        if (uid) void persistShoppingList(uid, newList);
+      },
+
+      deleteShoppingList: (listId) => {
+        set((state) => ({
+          shoppingLists: state.shoppingLists.filter((l) => l.id !== listId),
+        }));
+        const uid = get().authUser?.uid;
+        if (uid) void deleteShoppingListDoc(uid, listId);
+      },
+
+      addShoppingListItem: (listId, name, amount, currency) => {
+        const state = get();
+        const target = state.shoppingLists.find((l) => l.id === listId);
+        if (!target || !name.trim() || amount <= 0) return;
+
+        const estUsd =
+          currency === 'VES'
+            ? convertToUsd(
+                amount,
+                'VES',
+                state.rates,
+                state.rates.activeRateMode
+              )
+            : amount;
+
+        const updated: ShoppingList = {
+          ...target,
+          items: [
+            ...target.items,
+            {
+              id: `sitem-${Date.now()}`,
+              name: name.trim(),
+              estimatedUsd: Number(estUsd.toFixed(2)),
+              checked: false,
+            },
+          ],
+        };
+        set({
+          shoppingLists: state.shoppingLists.map((l) =>
+            l.id === listId ? updated : l
+          ),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistShoppingList(uid, updated);
+      },
+
+      toggleShoppingListItem: (listId, itemId) => {
+        const state = get();
+        const target = state.shoppingLists.find((l) => l.id === listId);
+        if (!target) return;
+        const updated: ShoppingList = {
+          ...target,
+          items: target.items.map((it) =>
+            it.id === itemId ? { ...it, checked: !it.checked } : it
+          ),
+        };
+        set({
+          shoppingLists: state.shoppingLists.map((l) =>
+            l.id === listId ? updated : l
+          ),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistShoppingList(uid, updated);
+      },
+
+      removeShoppingListItem: (listId, itemId) => {
+        const state = get();
+        const target = state.shoppingLists.find((l) => l.id === listId);
+        if (!target) return;
+        const updated: ShoppingList = {
+          ...target,
+          items: target.items.filter((it) => it.id !== itemId),
+        };
+        set({
+          shoppingLists: state.shoppingLists.map((l) =>
+            l.id === listId ? updated : l
+          ),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistShoppingList(uid, updated);
+      },
+
+      checkoutCheckedShoppingItems: (listId, accountId) => {
+        const state = get();
+        const target = state.shoppingLists.find((l) => l.id === listId);
+        const acc = state.accounts.find((a) => a.id === accountId);
+        if (!target || !acc) return;
+
+        const checkedItems = target.items.filter((i) => i.checked);
+        const totalUsd = checkedItems.reduce((s, i) => s + i.estimatedUsd, 0);
+        if (totalUsd <= 0) return;
+
+        const amountInAcc =
+          acc.currency === 'VES'
+            ? Number(
+                convertUsdToVes(totalUsd, state.rates, acc.rateType).toFixed(2)
+              )
+            : Number(totalUsd.toFixed(2));
+
+        get().addQuickTransaction({
+          type: 'expense',
+          amountOriginal: amountInAcc,
+          currencyOriginal: acc.currency === 'VES' ? 'VES' : 'USD',
+          accountId: acc.id,
+          categoryId: 'cat-alimentacion',
+          subcategoryId: 'sub-mercado',
+          note: `Mercado · ${target.title} (${checkedItems.length} ítems)`,
+        });
+
+        // Uncheck or keep remaining unchecked items in list
+        const updatedList: ShoppingList = {
+          ...target,
+          items: target.items.filter((i) => !i.checked),
+        };
+        set({
+          shoppingLists: get().shoppingLists.map((l) =>
+            l.id === listId ? updatedList : l
+          ),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) void persistShoppingList(uid, updatedList);
+      },
+
+      addRecurringPayment: (payload) => {
+        const state = get();
+        if (!payload.name.trim() || payload.amount <= 0) return;
+        const newRec: RecurringPayment = {
+          ...payload,
+          id: `rec-${Date.now()}`,
+          name: payload.name.trim(),
+        };
+        set({ recurringPayments: [...state.recurringPayments, newRec] });
+        const uid = state.authUser?.uid;
+        if (uid) void persistRecurringPayment(uid, newRec);
+      },
+
+      toggleRecurringPayment: (recId) => {
+        const state = get();
+        let updated: RecurringPayment | null = null;
+        const nextList = state.recurringPayments.map((r) => {
+          if (r.id !== recId) return r;
+          updated = { ...r, active: !r.active };
+          return updated;
+        });
+        set({ recurringPayments: nextList });
+        const uid = state.authUser?.uid;
+        if (uid && updated) void persistRecurringPayment(uid, updated);
+      },
+
+      deleteRecurringPayment: (recId) => {
+        set((state) => ({
+          recurringPayments: state.recurringPayments.filter(
+            (r) => r.id !== recId
+          ),
+        }));
+        const uid = get().authUser?.uid;
+        if (uid) void deleteRecurringPaymentDoc(uid, recId);
+      },
+
+      executeRecurringPaymentNow: (recId, accountId) => {
+        const state = get();
+        const rec = state.recurringPayments.find((r) => r.id === recId);
+        if (!rec) return;
+        get().addQuickTransaction({
+          type: 'expense',
+          amountOriginal: rec.amount,
+          currencyOriginal: rec.currency,
+          accountId,
+          categoryId: rec.categoryId,
+          note: `Pago recurrente · ${rec.name}`,
+        });
+      },
+
+      restoreFullBackup: async (payload) => {
+        set({
+          rates: payload.rates,
+          financialProfile: payload.financialProfile,
+          casheaProfile: payload.casheaProfile,
+          accounts: payload.accounts,
+          categories: payload.categories.length
+            ? payload.categories
+            : DEFAULT_CATEGORIES,
+          transactions: payload.transactions,
+          savingsGoals: payload.savingsGoals,
+          casheaPurchases: payload.casheaPurchases,
+          budgets: payload.budgets,
+          debts: payload.debts,
+          shoppingLists: payload.shoppingLists,
+          recurringPayments: payload.recurringPayments,
+          dailyBriefing: null,
+        });
+        const uid = get().authUser?.uid;
+        if (uid) {
+          await persistFullBackupToFirestore(uid, payload);
+        }
+      },
+
       ensureDailyBriefing: async (force = false) => {
         const state = get();
         if (state.isGeneratingBriefing) return;
@@ -1219,6 +1570,13 @@ export const useFinanceStore = create<FinanceState>()(
                 ? data.budgets
                 : state.budgets,
             dailyBriefing: data.dailyBriefing ?? state.dailyBriefing,
+            debts: data.debts.length ? data.debts : state.debts,
+            shoppingLists: data.shoppingLists.length
+              ? data.shoppingLists
+              : state.shoppingLists,
+            recurringPayments: data.recurringPayments.length
+              ? data.recurringPayments
+              : state.recurringPayments,
           }));
         }
         bankInboxUnsub = subscribeBankInbox(user.uid, (messages) => {
@@ -1252,6 +1610,9 @@ export const useFinanceStore = create<FinanceState>()(
           savingsGoals: DEMO_SAVINGS_GOALS,
           casheaPurchases: DEMO_CASHEA_PURCHASES,
           budgets: DEMO_BUDGETS,
+          debts: DEMO_DEBTS,
+          shoppingLists: DEMO_SHOPPING_LISTS,
+          recurringPayments: DEMO_RECURRING_PAYMENTS,
           bankInbox: DEMO_BANK_INBOX,
           categories: DEFAULT_CATEGORIES,
           dailyBriefing: null,
@@ -1270,6 +1631,9 @@ export const useFinanceStore = create<FinanceState>()(
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,
         budgets: state.budgets,
+        debts: state.debts,
+        shoppingLists: state.shoppingLists,
+        recurringPayments: state.recurringPayments,
         bankInbox: state.bankInbox,
         dailyBriefing: state.dailyBriefing,
       }),

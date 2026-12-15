@@ -56,8 +56,8 @@ src/
 │   ├── layout/        # AppShell Deep Midnight, Header y Dock Bar de 5 espacios
 │   ├── tools/         # Cashea, arbitraje, cuentas BNC y utilidades
 │   └── transactions/  # Movimientos (Lista/Calendario), Bottom Sheet 4 modos (Egreso/Ingreso/Cambio/Cashea) y Parser SMS VE
-├── pages/
-│   └── tools/         # Subpáginas de herramientas (Cuentas, Cashea, etc.)
+└── pages/
+    └── tools/         # Cuentas/Sync BNC, Gestor Cashea, Arbitraje VE, Pagar/Cobrar, Lista de Compras y Recurrentes
 ├── services/          # firebase.ts, ratesService.ts, aiService.ts, exportService.ts
 ├── store/             # useFinanceStore.ts (Zustand + sync Firestore/Local)
 ├── types/             # finance.ts (Esquema completo Firestore)

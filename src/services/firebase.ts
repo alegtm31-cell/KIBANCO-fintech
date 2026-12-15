@@ -30,10 +30,14 @@ import type {
   CasheaPurchase,
   Category,
   DailyBriefingCache,
+  DebtItem,
   FinancialProfile,
+  KibancoBackupPayload,
   QuincenaBudget,
   RatesSettings,
+  RecurringPayment,
   SavingsGoal,
+  ShoppingList,
   SubscriptionSettings,
   Transaction,
 } from '../types/finance';
@@ -149,6 +153,9 @@ export async function loadUserFirestoreData(uid: string) {
     savingsGoalsSnap,
     budgetsSnap,
     briefingSnap,
+    debtsSnap,
+    shoppingListsSnap,
+    recurringSnap,
   ] = await Promise.all([
     getDoc(doc(db, 'users', uid, 'settings', 'rates')),
     getDoc(doc(db, 'users', uid, 'settings', 'financial_profile')),
@@ -160,6 +167,9 @@ export async function loadUserFirestoreData(uid: string) {
     getDocs(collection(db, 'users', uid, 'savings_goals')),
     getDocs(collection(db, 'users', uid, 'budgets')),
     getDoc(doc(db, 'users', uid, 'ai_cache', 'daily_briefing')),
+    getDocs(collection(db, 'users', uid, 'debts')),
+    getDocs(collection(db, 'users', uid, 'shopping_lists')),
+    getDocs(collection(db, 'users', uid, 'recurring_payments')),
   ]);
 
   const budgetsMap: Record<string, QuincenaBudget> = {};
@@ -189,6 +199,11 @@ export async function loadUserFirestoreData(uid: string) {
     dailyBriefing: briefingSnap.exists()
       ? (briefingSnap.data() as DailyBriefingCache)
       : null,
+    debts: debtsSnap.docs.map((d) => d.data() as DebtItem),
+    shoppingLists: shoppingListsSnap.docs.map((d) => d.data() as ShoppingList),
+    recurringPayments: recurringSnap.docs.map(
+      (d) => d.data() as RecurringPayment
+    ),
   };
 }
 
@@ -288,6 +303,100 @@ export async function persistSubscription(
   await setDoc(doc(db, 'users', uid, 'settings', 'subscription'), sub, {
     merge: true,
   });
+}
+
+export async function persistCasheaProfile(
+  uid: string,
+  profile: CasheaProfile
+) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'settings', 'cashea_profile'), profile, {
+    merge: true,
+  });
+}
+
+export async function persistDebt(uid: string, debt: DebtItem) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'debts', debt.id), debt, { merge: true });
+}
+
+export async function deleteDebtDoc(uid: string, debtId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'debts', debtId));
+}
+
+export async function persistShoppingList(uid: string, list: ShoppingList) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'shopping_lists', list.id), list, {
+    merge: true,
+  });
+}
+
+export async function deleteShoppingListDoc(uid: string, listId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'shopping_lists', listId));
+}
+
+export async function persistRecurringPayment(
+  uid: string,
+  rec: RecurringPayment
+) {
+  if (!db) return;
+  await setDoc(doc(db, 'users', uid, 'recurring_payments', rec.id), rec, {
+    merge: true,
+  });
+}
+
+export async function deleteRecurringPaymentDoc(uid: string, recId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'recurring_payments', recId));
+}
+
+export async function persistFullBackupToFirestore(
+  uid: string,
+  payload: KibancoBackupPayload
+) {
+  if (!db) return;
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'users', uid, 'settings', 'rates'), payload.rates);
+  batch.set(
+    doc(db, 'users', uid, 'settings', 'financial_profile'),
+    payload.financialProfile
+  );
+  batch.set(
+    doc(db, 'users', uid, 'settings', 'cashea_profile'),
+    payload.casheaProfile
+  );
+
+  for (const acc of payload.accounts) {
+    batch.set(doc(db, 'users', uid, 'accounts', acc.id), acc);
+  }
+  for (const cat of payload.categories) {
+    batch.set(doc(db, 'users', uid, 'categories', cat.id), cat);
+  }
+  for (const goal of payload.savingsGoals) {
+    batch.set(doc(db, 'users', uid, 'savings_goals', goal.id), goal);
+  }
+  for (const purchase of payload.casheaPurchases) {
+    batch.set(doc(db, 'users', uid, 'cashea_purchases', purchase.id), purchase);
+  }
+  for (const budget of Object.values(payload.budgets)) {
+    batch.set(doc(db, 'users', uid, 'budgets', budget.quincenaKey), budget);
+  }
+  for (const debt of payload.debts) {
+    batch.set(doc(db, 'users', uid, 'debts', debt.id), debt);
+  }
+  for (const list of payload.shoppingLists) {
+    batch.set(doc(db, 'users', uid, 'shopping_lists', list.id), list);
+  }
+  for (const rec of payload.recurringPayments) {
+    batch.set(doc(db, 'users', uid, 'recurring_payments', rec.id), rec);
+  }
+  // Batch up to first 350 transactions safely under Firestore 500-op batch limit
+  for (const tx of payload.transactions.slice(0, 350)) {
+    batch.set(doc(db, 'users', uid, 'transactions', tx.id), tx);
+  }
+  await batch.commit();
 }
 
 export async function markBankInboxProcessed(uid: string, msgId: string) {

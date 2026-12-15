@@ -10,6 +10,7 @@ import type {
   GoalCategory,
   QuincenaBudget,
   RatesSettings,
+  RecurringPayment,
   SavingsGoal,
   Transaction,
 } from '../types/finance';
@@ -96,6 +97,7 @@ export interface FullAdvisorState {
   transactions: Transaction[];
   categories: Category[];
   budgets: Record<string, QuincenaBudget>;
+  recurringPayments?: RecurringPayment[];
 }
 
 const GEMINI_CASCADE_MODELS = [
@@ -331,6 +333,7 @@ export function buildPurchaseSimulation(
     profile: state.profile,
     casheaPurchases: state.casheaPurchases,
     savingsGoals: state.savingsGoals,
+    recurringPayments: state.recurringPayments,
     includeGoalsOverride: true,
   });
 
@@ -340,6 +343,7 @@ export function buildPurchaseSimulation(
     profile: state.profile,
     casheaPurchases: state.casheaPurchases,
     savingsGoals: state.savingsGoals,
+    recurringPayments: state.recurringPayments,
     includeGoalsOverride: false,
   });
 
@@ -423,6 +427,7 @@ export function tryLayer0Interceptor(
     profile: state.profile,
     casheaPurchases: state.casheaPurchases,
     savingsGoals: state.savingsGoals,
+    recurringPayments: state.recurringPayments,
   });
   const cashea = calculateCasheaSummary(
     state.casheaProfile,
@@ -786,6 +791,7 @@ export async function askKibaAi(params: {
     profile: state.profile,
     casheaPurchases: state.casheaPurchases,
     savingsGoals: state.savingsGoals,
+    recurringPayments: state.recurringPayments,
   });
 
   return {
