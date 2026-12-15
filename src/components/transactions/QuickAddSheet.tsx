@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Check,
   CreditCard,
-  Delete,
   Landmark,
   Layers,
   MessageSquareText,
@@ -42,8 +41,6 @@ import {
 
 type QuickMode = 'expense' | 'income' | 'transfer' | 'cashea';
 
-const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'DEL'];
-
 export const QuickAddSheet: React.FC = () => {
   const {
     isQuickAddOpen,
@@ -65,7 +62,7 @@ export const QuickAddSheet: React.FC = () => {
 
   const [mode, setMode] = useState<QuickMode>('expense');
   const [amountStr, setAmountStr] = useState('');
-  const [showKeypad, setShowKeypad] = useState(true);
+  const amountInputRef = useRef<HTMLInputElement | null>(null);
 
   // Voice input state
   const [isListening, setIsListening] = useState(false);
@@ -266,25 +263,6 @@ export const QuickAddSheet: React.FC = () => {
         setIsListening(false);
       },
     });
-  };
-
-  const handleKeypadPress = (key: string) => {
-    if (key === 'DEL') {
-      setAmountStr((prev) => prev.slice(0, -1));
-      return;
-    }
-    if (key === '.') {
-      if (amountStr.includes('.')) return;
-      setAmountStr((prev) => (prev === '' ? '0.' : `${prev}.`));
-      return;
-    }
-    const dotIdx = amountStr.indexOf('.');
-    if (dotIdx !== -1 && amountStr.length - dotIdx > 2) return;
-    if (amountStr === '0') {
-      setAmountStr(key);
-    } else {
-      setAmountStr((prev) => `${prev}${key}`);
-    }
   };
 
   const effectiveRateMode = selectedAccount?.rateType ?? rates.activeRateMode;
@@ -518,26 +496,32 @@ export const QuickAddSheet: React.FC = () => {
           </div>
         </div>
 
-        {/* Pinned Amount Display + Currency Toggle */}
+        {/* Pinned Amount Display + Currency Toggle (Native Phone Keyboard) */}
         <div className="px-4 pt-2.5 pb-2 shrink-0 border-b border-[#EDF2F8]">
-          <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5">
+          <div
+            onClick={() => amountInputRef.current?.focus()}
+            className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] focus-within:border-[#30476B] px-3.5 py-3 cursor-text transition-colors"
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-[#526480] font-medium">
                 {mode === 'cashea'
                   ? 'Precio total (USD)'
                   : mode === 'transfer'
                     ? `Monto (${fromAccount?.currency ?? 'USD'})`
-                    : 'Monto'}
+                    : 'Toca para escribir el monto'}
               </span>
 
               {(mode === 'expense' || mode === 'income') && (
-                <div className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl p-0.5 gap-0.5">
+                <div
+                  className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl p-0.5 gap-0.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {(['VES', 'USD', 'USDT'] as CurrencyCode[]).map((cur) => (
                     <button
                       key={cur}
                       type="button"
                       onClick={() => setInputCurrency(cur)}
-                      className={`min-h-[32px] px-2.5 rounded-lg text-xs font-bold transition-colors ${
+                      className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors ${
                         inputCurrency === cur
                           ? 'bg-[#30476B] text-white'
                           : 'text-[#526480]'
@@ -548,30 +532,32 @@ export const QuickAddSheet: React.FC = () => {
                   ))}
                 </div>
               )}
-
-              <button
-                type="button"
-                onClick={() => setShowKeypad((v) => !v)}
-                className="min-h-[32px] px-2.5 rounded-lg bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B]"
-              >
-                {showKeypad ? 'Ocultar' : 'Teclado'}
-              </button>
             </div>
 
             <div className="flex items-baseline justify-between gap-2 mt-1.5">
-              <span className="text-sm font-bold text-[#526480]">
+              <span className="text-base font-bold text-[#526480]">
                 {currentDisplayUnit === 'VES' ? 'Bs' : currentDisplayUnit}
               </span>
               <input
+                ref={amountInputRef}
                 type="text"
                 inputMode="decimal"
+                enterKeyHint="done"
+                autoComplete="off"
                 value={amountStr}
                 onChange={(e) => {
-                  const cleaned = e.target.value.replace(/[^0-9.]/g, '');
+                  const normalized = e.target.value
+                    .replace(/,/g, '.')
+                    .replace(/[^0-9.]/g, '');
+                  const parts = normalized.split('.');
+                  const cleaned =
+                    parts.length > 2
+                      ? `${parts[0]}.${parts.slice(1).join('')}`
+                      : normalized;
                   setAmountStr(cleaned);
                 }}
                 placeholder="0.00"
-                className="w-full bg-transparent text-right text-3xl font-extrabold tabular-nums text-[#162235] focus:outline-none"
+                className="w-full min-h-[44px] bg-transparent text-right text-3xl font-extrabold tabular-nums text-[#162235] focus:outline-none"
               />
             </div>
 
@@ -585,27 +571,12 @@ export const QuickAddSheet: React.FC = () => {
           </div>
         </div>
 
-        {/* Scrollable Form + Fast Keypad */}
+        {/* Scrollable Form */}
         <form
           id="quick-add-form"
           onSubmit={handleSubmit}
           className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5"
         >
-          {/* Fast Tactile Numeric Keypad */}
-          {showKeypad && (
-            <div className="grid grid-cols-3 gap-2">
-              {KEYPAD_KEYS.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleKeypadPress(key)}
-                  className="min-h-[48px] py-2.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-lg font-bold tabular-nums text-[#162235] hover:border-[#788BAB] active:bg-[#E8EFFA] active:scale-[0.98] flex items-center justify-center transition-all"
-                >
-                  {key === 'DEL' ? <Delete className="w-5 h-5 text-[#526480]" /> : key}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* MODE 1 & 2: EGRESO / INGRESO */}
           {(mode === 'expense' || mode === 'income') && (
