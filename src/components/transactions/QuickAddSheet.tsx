@@ -6,6 +6,8 @@ import {
   Check,
   CreditCard,
   Delete,
+  Landmark,
+  Layers,
   MessageSquareText,
   Mic,
   MicOff,
@@ -13,9 +15,12 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Tag,
   Target,
+  Wallet,
   X,
 } from 'lucide-react';
+import { KibancoSelect } from '../ui/KibancoSelect';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import type { CurrencyCode } from '../../types/finance';
 import {
@@ -606,10 +611,11 @@ export const QuickAddSheet: React.FC = () => {
           {(mode === 'expense' || mode === 'income') && (
             <div className="space-y-3">
               {/* Account / Bank + Payment Method */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-3">
                 <div>
-                  <div className="flex items-center justify-between gap-1 mb-1.5">
-                    <label className="text-xs font-medium text-[#526480]">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5">
+                      <Landmark className="w-4 h-4 text-[#30476B]" />
                       Banco / Cuenta
                     </label>
                     <button
@@ -618,53 +624,63 @@ export const QuickAddSheet: React.FC = () => {
                         setQuickAddOpen(false);
                         openSubView('cuentas');
                       }}
-                      className="min-h-[34px] px-2.5 py-1 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1.5 hover:bg-[#DCE7F7] transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-4 h-4" />
                       Bancos
                     </button>
                   </div>
-                  <select
+                  <KibancoSelect
+                    title="Seleccionar Banco / Cuenta"
                     value={accountId}
-                    onChange={(e) => setAccountId(e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-sm text-[#162235] focus:outline-none focus:border-[#30476B]"
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({formatCurrency(acc.balance, acc.currency, true)})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setAccountId}
+                    icon={<Landmark className="w-5 h-5" />}
+                    options={accounts.map((acc) => ({
+                      value: acc.id,
+                      label: acc.name,
+                      sublabel: formatCurrency(acc.balance, acc.currency, true),
+                      badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
+                      dotColor: acc.color,
+                    }))}
+                    footerAction={{
+                      label: 'Agregar o gestionar bancos',
+                      onClick: () => {
+                        setQuickAddOpen(false);
+                        openSubView('cuentas');
+                      },
+                    }}
+                  />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between gap-1 mb-1.5">
-                    <label className="text-xs font-medium text-[#526480]">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5">
+                      <Wallet className="w-4 h-4 text-[#30476B]" />
                       Tipo de pago
                     </label>
                     <button
                       type="button"
                       onClick={() => setAddingPayMethod((v) => !v)}
-                      className="min-h-[34px] px-2.5 py-1 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1 hover:bg-[#DCE7F7] transition-colors"
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1.5 hover:bg-[#DCE7F7] transition-colors"
                     >
                       {addingPayMethod ? (
                         'Listo'
                       ) : (
                         <>
-                          <Plus className="w-3.5 h-3.5" />
+                          <Plus className="w-4 h-4" />
                           Nuevo
                         </>
                       )}
                     </button>
                   </div>
                   {addingPayMethod ? (
-                    <div className="flex gap-1.5">
+                    <div className="flex gap-2">
                       <input
                         type="text"
                         value={newPayMethodText}
                         onChange={(e) => setNewPayMethodText(e.target.value)}
-                        placeholder="Ej. Biopago"
-                        className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#30476B] px-3 py-2 text-sm text-[#162235]"
+                        placeholder="Ej. Biopago, Cashea, Wally..."
+                        className="w-full min-h-[50px] rounded-2xl bg-[#F4F7FB] border border-[#30476B] px-3.5 py-2.5 text-sm text-[#162235]"
                       />
                       <button
                         type="button"
@@ -676,38 +692,42 @@ export const QuickAddSheet: React.FC = () => {
                           }
                           setAddingPayMethod(false);
                         }}
-                        className="min-h-[44px] px-3.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white shrink-0 flex items-center justify-center"
+                        className="min-h-[50px] px-4 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white shrink-0 flex items-center justify-center"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-5 h-5" />
                       </button>
                     </div>
                   ) : (
-                    <select
+                    <KibancoSelect
+                      title="Tipo de pago"
                       value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-sm text-[#162235] focus:outline-none focus:border-[#30476B]"
-                    >
-                      {paymentMethods.map((pm) => (
-                        <option key={pm} value={pm}>
-                          {pm}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setPaymentMethod}
+                      icon={<Wallet className="w-5 h-5" />}
+                      searchable
+                      options={paymentMethods.map((pm) => ({
+                        value: pm,
+                        label: pm,
+                      }))}
+                      footerAction={{
+                        label: 'Agregar nuevo tipo de pago',
+                        onClick: () => setAddingPayMethod(true),
+                      }}
+                    />
                   )}
                 </div>
               </div>
 
               {/* Interactive Category & Subcategory Search */}
-              <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 space-y-2.5">
+              <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-[#526480] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#526480] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={catSearch}
                       onChange={(e) => setCatSearch(e.target.value)}
                       placeholder="Buscar categoría (ej. farmacia, delivery)..."
-                      className="w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] pl-9 pr-3 py-2 text-sm text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
+                      className="w-full min-h-[46px] rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] pl-10 pr-3 py-2 text-sm text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
                     />
                   </div>
                   <button
@@ -717,15 +737,15 @@ export const QuickAddSheet: React.FC = () => {
                       openSubView('categorias');
                     }}
                     title="Editar o crear categorías"
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1.5 shrink-0 hover:bg-[#DCE7F7]"
+                    className="min-h-[46px] px-4 py-2 rounded-2xl bg-[#E8EFFA] border border-[#C7D5EB] text-sm font-bold text-[#30476B] flex items-center gap-1.5 shrink-0 hover:bg-[#DCE7F7]"
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="w-4 h-4" />
                     Editar
                   </button>
                 </div>
 
                 {categorySearchHits.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {categorySearchHits.map((hit, idx) => (
                       <button
                         key={`${hit.catId}-${hit.subId}-${idx}`}
@@ -735,7 +755,7 @@ export const QuickAddSheet: React.FC = () => {
                           setSubcategoryId(hit.subId);
                           setCatSearch('');
                         }}
-                        className="min-h-[36px] px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#C7D5EB] text-xs font-semibold text-[#162235] hover:bg-[#E8EFFA]"
+                        className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#FFFFFF] border border-[#C7D5EB] text-xs font-semibold text-[#162235] hover:bg-[#E8EFFA]"
                       >
                         {hit.catName} → <span className="text-[#30476B]">{hit.subName}</span>
                       </button>
@@ -743,68 +763,92 @@ export const QuickAddSheet: React.FC = () => {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-2.5">
                   <div>
-                    <label className="text-xs font-medium text-[#526480] block mb-1">
+                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5 mb-1.5">
+                      <Tag className="w-4 h-4 text-[#30476B]" />
                       Categoría
                     </label>
-                    <select
+                    <KibancoSelect
+                      title="Seleccionar Categoría"
                       value={activeCategory?.id ?? ''}
-                      onChange={(e) => {
+                      surface="white"
+                      searchable
+                      icon={<Tag className="w-5 h-5" />}
+                      onChange={(val) => {
                         const nextCat = filteredCategories.find(
-                          (c) => c.id === e.target.value
+                          (c) => c.id === val
                         );
-                        setCategoryId(e.target.value);
+                        setCategoryId(val);
                         setSubcategoryId(nextCat?.subcategories[0]?.id ?? '');
                       }}
-                      className="w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-sm text-[#162235]"
-                    >
-                      {filteredCategories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
+                      options={filteredCategories.map((cat) => ({
+                        value: cat.id,
+                        label: cat.name,
+                        sublabel: `${cat.subcategories.length} subcategorías`,
+                        dotColor: cat.color,
+                      }))}
+                      footerAction={{
+                        label: 'Editar o crear categorías',
+                        onClick: () => {
+                          setQuickAddOpen(false);
+                          openSubView('categorias');
+                        },
+                      }}
+                    />
                   </div>
 
                   <div>
-                    <label className="text-xs font-medium text-[#526480] block mb-1">
+                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5 mb-1.5">
+                      <Layers className="w-4 h-4 text-[#30476B]" />
                       Subcategoría
                     </label>
-                    <select
+                    <KibancoSelect
+                      title={`Subcategorías · ${activeCategory?.name ?? ''}`}
                       value={subcategoryId}
-                      onChange={(e) => setSubcategoryId(e.target.value)}
-                      className="w-full min-h-[44px] rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-sm text-[#162235]"
-                    >
-                      <option value="">General</option>
-                      {(activeCategory?.subcategories ?? []).map((sub) => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </select>
+                      surface="white"
+                      searchable
+                      icon={<Layers className="w-5 h-5" />}
+                      onChange={setSubcategoryId}
+                      options={[
+                        { value: '', label: 'General' },
+                        ...(activeCategory?.subcategories ?? []).map((sub) => ({
+                          value: sub.id,
+                          label: sub.name,
+                        })),
+                      ]}
+                      footerAction={{
+                        label: 'Gestionar subcategorías',
+                        onClick: () => {
+                          setQuickAddOpen(false);
+                          openSubView('categorias');
+                        },
+                      }}
+                    />
                   </div>
                 </div>
               </div>
 
               {/* Optional Goal Link */}
               <div>
-                <label className="text-xs font-medium text-[#526480] flex items-center gap-1.5 mb-1.5">
-                  <Target className="w-3.5 h-3.5 text-[#1F6E58]" />
+                <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5 mb-1.5">
+                  <Target className="w-4 h-4 text-[#1F6E58]" />
                   Vincular a Meta / Evento (opcional)
                 </label>
-                <select
+                <KibancoSelect
+                  title="Vincular a Meta o Evento"
                   value={goalId}
-                  onChange={(e) => setGoalId(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2.5 text-sm text-[#162235]"
-                >
-                  <option value="">Ninguna</option>
-                  {activeGoals.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setGoalId}
+                  icon={<Target className="w-5 h-5" />}
+                  options={[
+                    { value: '', label: 'Ninguna', sublabel: 'No vincular a ninguna meta' },
+                    ...activeGoals.map((g) => ({
+                      value: g.id,
+                      label: g.name,
+                      sublabel: `Ahorrado ${formatCurrency(g.savedAmountUsd, 'USD')} / ${formatCurrency(g.targetAmountUsd, 'USD')}`,
+                    })),
+                  ]}
+                />
               </div>
 
               {goalId && (
@@ -844,50 +888,57 @@ export const QuickAddSheet: React.FC = () => {
           {/* MODE 3: TRANSFERIR / CAMBIAR MULTIMONEDA */}
           {mode === 'transfer' && (
             <div className="space-y-2.5">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-1.5">
+              <div className="space-y-2.5">
                 <div>
-                  <label className="text-[11px] text-[#526480] block mb-1">
+                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
                     Desde cuenta
                   </label>
-                  <select
+                  <KibancoSelect
+                    title="Cuenta de origen"
                     value={fromAccount?.id ?? ''}
-                    onChange={(e) => setFromAccountId(e.target.value)}
-                    className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235]"
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({acc.currency})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setFromAccountId}
+                    icon={<Landmark className="w-5 h-5" />}
+                    options={accounts.map((acc) => ({
+                      value: acc.id,
+                      label: acc.name,
+                      sublabel: formatCurrency(acc.balance, acc.currency, true),
+                      badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
+                      dotColor: acc.color,
+                    }))}
+                  />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={swapTransferAccounts}
-                  title="Invertir cuentas"
-                  className="mb-0.5 w-9 h-9 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#30476B] hover:border-[#30476B]"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </button>
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={swapTransferAccounts}
+                    title="Invertir cuentas"
+                    className="min-h-[40px] px-4 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center gap-1.5 text-xs font-bold text-[#30476B] hover:bg-[#DCE7F7]"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    Invertir cuentas
+                  </button>
+                </div>
 
                 <div>
-                  <label className="text-[11px] text-[#526480] block mb-1">
+                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
                     Hacia cuenta
                   </label>
-                  <select
+                  <KibancoSelect
+                    title="Cuenta de destino"
                     value={toAccount?.id ?? ''}
-                    onChange={(e) => setToAccountId(e.target.value)}
-                    className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235]"
-                  >
-                    {accounts
+                    onChange={setToAccountId}
+                    icon={<Landmark className="w-5 h-5" />}
+                    options={accounts
                       .filter((acc) => acc.id !== fromAccount?.id)
-                      .map((acc) => (
-                        <option key={acc.id} value={acc.id}>
-                          {acc.name} ({acc.currency})
-                        </option>
-                      ))}
-                  </select>
+                      .map((acc) => ({
+                        value: acc.id,
+                        label: acc.name,
+                        sublabel: formatCurrency(acc.balance, acc.currency, true),
+                        badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
+                        dotColor: acc.color,
+                      }))}
+                  />
                 </div>
               </div>
 
@@ -943,9 +994,9 @@ export const QuickAddSheet: React.FC = () => {
           {/* MODE 4: COMPRA CASHEA AUTOMATIZADA */}
           {mode === 'cashea' && (
             <div className="space-y-2.5">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2.5">
                 <div>
-                  <label className="text-[11px] text-[#526480] block mb-1">
+                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
                     Comercio aliado
                   </label>
                   <input
@@ -954,24 +1005,26 @@ export const QuickAddSheet: React.FC = () => {
                     value={merchant}
                     onChange={(e) => setMerchant(e.target.value)}
                     placeholder="Ej. Farmatodo, IVOO..."
-                    className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
+                    className="w-full min-h-[50px] rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-sm text-[#162235]"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-[#526480] block mb-1">
+                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
                     Cuenta pago inicial
                   </label>
-                  <select
+                  <KibancoSelect
+                    title="Cuenta para pagar inicial"
                     value={casheaPayAccount?.id ?? ''}
-                    onChange={(e) => setCasheaPayAccountId(e.target.value)}
-                    className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-2 text-xs text-[#162235]"
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({acc.currency})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setCasheaPayAccountId}
+                    icon={<Landmark className="w-5 h-5" />}
+                    options={accounts.map((acc) => ({
+                      value: acc.id,
+                      label: acc.name,
+                      sublabel: formatCurrency(acc.balance, acc.currency, true),
+                      badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
+                      dotColor: acc.color,
+                    }))}
+                  />
                 </div>
               </div>
 
