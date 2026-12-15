@@ -4,6 +4,7 @@ import type {
   Account,
   AppTab,
   BankInboxMessage,
+  BinanceIntegrationConfig,
   CasheaProfile,
   CasheaPurchase,
   Category,
@@ -78,6 +79,10 @@ import {
   subscribeBankInbox,
 } from '../services/firebase';
 import { buildDailyKibaBriefing } from '../services/aiService';
+import {
+  fetchBinanceReadOnlyBalances,
+  type BinanceSyncResult,
+} from '../services/binanceService';
 import { calculateCasheaSummary, simulateCasheaPurchase } from '../utils/casheaCalculator';
 import { convertToUsd, convertUsdToVes, formatCurrency, formatRate } from '../utils/currency';
 import { getQuincenaKey } from '../utils/quincena';
@@ -104,6 +109,7 @@ interface FinanceState {
   isTutorialOpen: boolean;
   dismissedGuides: Record<string, boolean>;
   theme: 'light' | 'dark';
+  binanceConfig: BinanceIntegrationConfig;
 
   // Auth & Mode
   authUser: AuthUserSummary | null;
@@ -143,6 +149,8 @@ interface FinanceState {
   completeOnboarding: () => void;
   toggleSectionGuide: (sectionId: string, dismissed: boolean) => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  updateBinanceConfig: (patch: Partial<BinanceIntegrationConfig>) => void;
+  syncBinanceNow: () => Promise<BinanceSyncResult>;
 
   // Actions — Rates
   setActiveRateMode: (mode: RateMode) => void;
@@ -320,6 +328,15 @@ export const useFinanceStore = create<FinanceState>()(
       isTutorialOpen: false,
       dismissedGuides: {},
       theme: 'light',
+      binanceConfig: {
+        proxyUrl: (import.meta.env.VITE_BINANCE_PROXY_URL as string | undefined) ?? '',
+        apiKey: '',
+        apiSecret: '',
+        targetAccountId: 'acc-binance',
+        lastSyncedAt: null,
+        lastSpotUsdt: 0,
+        lastFundingUsdt: 0,
+      },
 
       authUser: null,
       authResolved: !isFirebaseConfigured,
@@ -366,6 +383,44 @@ export const useFinanceStore = create<FinanceState>()(
           },
         })),
       setTheme: (theme) => set({ theme }),
+
+      updateBinanceConfig: (patch) =>
+        set((state) => ({
+          binanceConfig: { ...state.binanceConfig, ...patch },
+        })),
+
+      syncBinanceNow: async () => {
+        const state = get();
+        const cfg = state.binanceConfig;
+        const result = await fetchBinanceReadOnlyBalances({
+          proxyUrl: cfg.proxyUrl,
+          apiKey: cfg.apiKey,
+          apiSecret: cfg.apiSecret,
+        });
+
+        const targetAcc =
+          state.accounts.find((a) => a.id === cfg.targetAccountId) ??
+          state.accounts.find((a) => a.currency === 'USDT');
+
+        if (targetAcc) {
+          get().reconcileAccountBalance(
+            targetAcc.id,
+            result.totalUsdt,
+            `Sync Binance Solo Lectura (Spot $${result.spotUsdt} + Fondos $${result.fundingUsdt})`
+          );
+        }
+
+        set((prev) => ({
+          binanceConfig: {
+            ...prev.binanceConfig,
+            lastSyncedAt: result.syncedAt,
+            lastSpotUsdt: result.spotUsdt,
+            lastFundingUsdt: result.fundingUsdt,
+          },
+        }));
+
+        return result;
+      },
 
       setActiveRateMode: (mode) => {
         const nextRates: RatesSettings = { ...get().rates, activeRateMode: mode };
@@ -1901,6 +1956,7 @@ export const useFinanceStore = create<FinanceState>()(
         hasCompletedOnboarding: state.hasCompletedOnboarding,
         dismissedGuides: state.dismissedGuides,
         theme: state.theme,
+        binanceConfig: state.binanceConfig,
         transactions: state.transactions,
         savingsGoals: state.savingsGoals,
         casheaPurchases: state.casheaPurchases,

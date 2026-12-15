@@ -11,6 +11,7 @@ import {
   FileJson,
   HandCoins,
   Landmark,
+  Link2,
   LogIn,
   LogOut,
   Moon,
@@ -315,6 +316,27 @@ export const ToolsPage: React.FC = () => {
               </p>
               <p className="text-[11px] text-[#526480]">
                 Edita categorías, subcategorías y formas de pago ({categories.length} cat.)
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#526480]" />
+        </button>
+
+        {/* 1c. Conectar Binance (Solo Lectura) y Gmail (Cashea + Bancos) */}
+        <button
+          onClick={() => openSubView('integraciones')}
+          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F5F0E5] text-[#6B5830] flex items-center justify-center">
+              <Link2 className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#162235]">
+                Conectar Binance y Cashea (Auto-Sync)
+              </p>
+              <p className="text-[11px] text-[#526480]">
+                Sincroniza saldo USDT en Binance (solo lectura) y correos Gmail
               </p>
             </div>
           </div>

@@ -219,7 +219,18 @@ export type SubView =
   | 'deudas'
   | 'compras'
   | 'recurrentes'
-  | 'categorias';
+  | 'categorias'
+  | 'integraciones';
+
+export interface BinanceIntegrationConfig {
+  proxyUrl: string;
+  apiKey: string;
+  apiSecret: string;
+  targetAccountId: string;
+  lastSyncedAt: string | null;
+  lastSpotUsdt: number;
+  lastFundingUsdt: number;
+}
 
 export interface KibancoBackupPayload {
   app: 'kibanco';

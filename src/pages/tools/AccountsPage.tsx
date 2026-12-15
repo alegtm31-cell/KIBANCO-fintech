@@ -34,6 +34,7 @@ export const AccountsPage: React.FC = () => {
     categories,
     bankInbox,
     closeSubView,
+    openSubView,
     addAccount,
     deleteAccount,
     processBankInboxMessage,
@@ -316,15 +317,24 @@ export const AccountsPage: React.FC = () => {
               </p>
             </div>
           </div>
-          {isDemoMode && (
+          <div className="flex items-center gap-1.5">
             <button
-              onClick={simulateBncInboxNotification}
-              className="px-2.5 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-[10px] font-semibold text-[#30476B] flex items-center gap-1 hover:border-[#788BAB]"
+              type="button"
+              onClick={() => openSubView('integraciones')}
+              className="px-2.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[10px] font-semibold text-[#30476B]"
             >
-              <MailPlus className="w-3 h-3" />
-              Simular alerta
+              Conectar Gmail / Binance
             </button>
-          )}
+            {isDemoMode && (
+              <button
+                onClick={simulateBncInboxNotification}
+                className="px-2.5 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-[10px] font-semibold text-[#30476B] flex items-center gap-1 hover:border-[#788BAB]"
+              >
+                <MailPlus className="w-3 h-3" />
+                Simular
+              </button>
+            )}
+          </div>
         </div>
 
         {pendingInbox.length > 0 && (
