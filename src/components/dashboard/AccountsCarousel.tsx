@@ -47,39 +47,42 @@ export const AccountsCarousel: React.FC = () => {
           const Icon = ICON_MAP[account.icon] ?? Wallet;
           const usdEq = getAccountUsdValue(account, rates, false);
           const isParallel = account.rateType === 'PARALLEL';
+          const showUsdEq = account.currency !== 'USD';
 
           return (
             <button
               key={account.id}
               onClick={() => openAccountsView(account.id)}
-              className="kb-card snap-start shrink-0 w-44 rounded-2xl hover:border-[#788BAB] p-3.5 text-left transition-all active:scale-[0.98]"
+              className="snap-start shrink-0 w-40 rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3 text-left transition-colors active:scale-[0.98]"
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-2">
                 <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center ${
                     isParallel
                       ? 'bg-[#F5F0E5] text-[#6B5830]'
                       : 'bg-[#E8EFFA] text-[#30476B]'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                 </div>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#EDF2F8] text-[#526480]">
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EDF2F8] text-[#526480]">
                   {account.currency === 'VES'
                     ? account.rateType
                     : account.currency}
                 </span>
               </div>
 
-              <p className="text-xs font-medium text-[#526480] truncate">
+              <p className="text-[11px] font-medium text-[#526480] truncate">
                 {account.name}
               </p>
-              <p className="text-base font-bold tabular-nums text-[#162235] mt-0.5 truncate">
+              <p className="text-sm font-bold tabular-nums text-[#162235] mt-0.5 truncate">
                 {formatCurrency(account.balance, account.currency)}
               </p>
-              <p className="text-xs tabular-nums text-[#788BAB] mt-0.5">
-                ≈ {formatCurrency(usdEq, 'USD')}
-              </p>
+              {showUsdEq && (
+                <p className="text-[11px] tabular-nums text-[#788BAB] mt-0.5">
+                  ≈ {formatCurrency(usdEq, 'USD')}
+                </p>
+              )}
             </button>
           );
         })}
