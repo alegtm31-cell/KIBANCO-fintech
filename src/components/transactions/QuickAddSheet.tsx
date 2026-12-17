@@ -50,6 +50,7 @@ export const QuickAddSheet: React.FC = () => {
   const {
     isQuickAddOpen,
     setQuickAddOpen,
+    quickAddDefaultAccountId,
     setSmsModalOpen,
     openSubView,
     accounts,
@@ -172,11 +173,26 @@ export const QuickAddSheet: React.FC = () => {
       setDownPaymentPct(casheaProfile.defaultDownPaymentPct);
       setVoiceFeedback(null);
       setUsedVoiceSource(false);
+      if (quickAddDefaultAccountId) {
+        const target = accounts.find((a) => a.id === quickAddDefaultAccountId);
+        if (target) {
+          setAccountId(target.id);
+          setFromAccountId(target.id);
+          setCasheaPayAccountId(target.id);
+          setInputCurrency(target.currency);
+          setMode('expense');
+        }
+      }
     } else {
       stopVoiceRef.current?.();
       setIsListening(false);
     }
-  }, [isQuickAddOpen, casheaProfile.defaultDownPaymentPct]);
+  }, [
+    isQuickAddOpen,
+    quickAddDefaultAccountId,
+    accounts,
+    casheaProfile.defaultDownPaymentPct,
+  ]);
 
   const filteredCategories = useMemo(() => {
     const targetType = mode === 'income' ? 'income' : 'expense';

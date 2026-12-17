@@ -18,6 +18,7 @@ import { QuickAddSheet } from '../transactions/QuickAddSheet';
 import { SmsParserModal } from '../transactions/SmsParserModal';
 import { FloatingToolsLauncher } from './FloatingToolsLauncher';
 import { DeleteConfirmAndUndoOverlay } from '../ui/DeleteConfirmAndUndoOverlay';
+import { AccountDetailSheet } from '../dashboard/AccountDetailSheet';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -58,6 +59,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     isRatesModalOpen,
     isTutorialOpen,
     pendingDelete,
+    accountSheetId,
   } = useFinanceStore();
 
   const [exitToastVisible, setExitToastVisible] = useState(false);
@@ -79,6 +81,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         s.cancelPendingDelete();
       } else if (s.isQuickAddOpen) {
         s.setQuickAddOpen(false);
+      } else if (s.accountSheetId) {
+        s.setAccountSheetId(null);
       } else if (s.isKibaOpen) {
         s.setKibaOpen(false);
       } else if (s.isSmsModalOpen) {
@@ -137,7 +141,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     isSmsModalOpen ||
     isRatesModalOpen ||
     isTutorialOpen ||
-    pendingDelete
+    pendingDelete ||
+    accountSheetId
       ? 1
       : 0);
 
@@ -305,6 +310,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         )}
 
         {/* Modals & Drawers */}
+        <AccountDetailSheet />
         <OnboardingCardsModal />
         <RatesOverrideModal />
         <AiAdvisorDrawer />

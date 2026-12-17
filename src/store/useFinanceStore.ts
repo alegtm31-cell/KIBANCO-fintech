@@ -116,6 +116,8 @@ interface FinanceState {
   activeTab: AppTab;
   subView: SubView;
   selectedAccountId: string | null;
+  accountSheetId: string | null;
+  quickAddDefaultAccountId: string | null;
   isKibaOpen: boolean;
   isQuickAddOpen: boolean;
   isSmsModalOpen: boolean;
@@ -159,6 +161,8 @@ interface FinanceState {
   setActiveTab: (tab: AppTab) => void;
   openSubView: (view: SubView) => void;
   openAccountsView: (accountId?: string | null) => void;
+  setAccountSheetId: (accountId: string | null) => void;
+  openQuickAddForAccount: (accountId: string) => void;
   closeSubView: () => void;
   setKibaOpen: (open: boolean) => void;
   setQuickAddOpen: (open: boolean) => void;
@@ -383,6 +387,8 @@ export const useFinanceStore = create<FinanceState>()(
       activeTab: 'inicio',
       subView: 'none',
       selectedAccountId: null,
+      accountSheetId: null,
+      quickAddDefaultAccountId: null,
       isKibaOpen: false,
       isQuickAddOpen: false,
       isSmsModalOpen: false,
@@ -434,9 +440,21 @@ export const useFinanceStore = create<FinanceState>()(
       openSubView: (view) => set({ subView: view }),
       openAccountsView: (accountId = null) =>
         set({ subView: 'cuentas', selectedAccountId: accountId }),
+      setAccountSheetId: (accountId) => set({ accountSheetId: accountId }),
+      openQuickAddForAccount: (accountId) =>
+        set({
+          accountSheetId: null,
+          quickAddDefaultAccountId: accountId,
+          isQuickAddOpen: true,
+        }),
       closeSubView: () => set({ subView: 'none', selectedAccountId: null }),
       setKibaOpen: (open) => set({ isKibaOpen: open }),
-      setQuickAddOpen: (open) => set({ isQuickAddOpen: open }),
+      setQuickAddOpen: (open) =>
+        set(
+          open
+            ? { isQuickAddOpen: true }
+            : { isQuickAddOpen: false, quickAddDefaultAccountId: null }
+        ),
       setSmsModalOpen: (open) => set({ isSmsModalOpen: open }),
       setRatesModalOpen: (open) => set({ isRatesModalOpen: open }),
       setTutorialOpen: (open) => set({ isTutorialOpen: open }),

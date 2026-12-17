@@ -19,7 +19,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export const AccountsCarousel: React.FC = () => {
-  const { accounts, rates, bankInbox, openAccountsView } = useFinanceStore();
+  const { accounts, rates, bankInbox, openAccountsView, setAccountSheetId } =
+    useFinanceStore();
   const pendingInboxCount = bankInbox.filter((m) => !m.processed).length;
 
   return (
@@ -52,7 +53,7 @@ export const AccountsCarousel: React.FC = () => {
           return (
             <button
               key={account.id}
-              onClick={() => openAccountsView(account.id)}
+              onClick={() => setAccountSheetId(account.id)}
               className="snap-start shrink-0 w-40 rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3 text-left transition-colors active:scale-[0.98]"
             >
               <div className="flex items-center justify-between mb-2">
