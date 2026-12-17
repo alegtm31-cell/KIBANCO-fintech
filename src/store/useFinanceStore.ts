@@ -332,6 +332,7 @@ interface FinanceState {
   loginEmail: (email: string, password: string) => Promise<void>;
   logoutGoogle: () => Promise<void>;
   enterDemoMode: () => void;
+  openAuthGate: () => void;
   resetDemoData: () => void;
 }
 
@@ -2187,6 +2188,10 @@ export const useFinanceStore = create<FinanceState>()(
           categories: DEFAULT_CATEGORIES,
           dailyBriefing: null,
         });
+      },
+
+      openAuthGate: () => {
+        set({ hasChosenDemo: false });
       },
 
       resetDemoData: () => {

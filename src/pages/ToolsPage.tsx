@@ -46,6 +46,7 @@ export const ToolsPage: React.FC = () => {
     authUser,
     loginGoogle,
     logoutGoogle,
+    openAuthGate,
     rates,
     financialProfile,
     casheaProfile,
@@ -273,13 +274,22 @@ export const ToolsPage: React.FC = () => {
                 </button>
               </>
             ) : (
-              <button
-                onClick={() => void loginGoogle()}
-                className="flex-1 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold flex items-center justify-center gap-1.5"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                Conectar con Google
-              </button>
+              <>
+                <button
+                  onClick={() => void loginGoogle()}
+                  className="flex-1 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  Google
+                </button>
+                <button
+                  onClick={openAuthGate}
+                  className="flex-1 py-2 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[#30476B] text-xs font-bold flex items-center justify-center gap-1.5"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  Correo / Registro
+                </button>
+              </>
             )
           ) : (
             <button
