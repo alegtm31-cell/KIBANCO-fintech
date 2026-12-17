@@ -575,14 +575,20 @@ export function buildQuincenaAuditReport(state: FullAdvisorState): {
   const gap = getExchangeGapPct(state.rates);
   let vesNote = '';
   if (vesBaselines.length > 0) {
-    const totalVesWeekly = vesBaselines.reduce((s, w) => s + w.amount, 0);
+    const totalVesMonthly = vesBaselines.reduce((s, w) => {
+      const freq = w.frequency ?? 'weekly';
+      if (freq === 'daily') return s + w.amount * 30;
+      if (freq === 'monthly') return s + w.amount;
+      return s + w.amount * 4.33;
+    }, 0);
+    const totalVesWeekly = totalVesMonthly / 4.33;
     const totalVesInUsd = convertToUsd(
       totalVesWeekly,
       'VES',
       state.rates,
       state.rates.activeRateMode
     );
-    vesNote = `Tus rubros semanales en Bolívares (${formatCurrency(totalVesWeekly, 'VES')}/sem ≈ ${formatCurrency(totalVesInUsd, 'USD')}) están calculados a tasa ${state.rates.activeRateMode}; con una brecha de +${gap.toFixed(1)}%, conviene revisarlos cada 15 días si los precios en calle suben al ritmo USDT.`;
+    vesNote = `Tus rubros base en Bolívares (${formatCurrency(totalVesWeekly, 'VES')}/sem ≈ ${formatCurrency(totalVesInUsd, 'USD')}) están calculados a tasa ${state.rates.activeRateMode}; con una brecha de +${gap.toFixed(1)}%, conviene revisarlos cada 15 días si los precios en calle suben al ritmo USDT.`;
   }
 
   const header =

@@ -141,6 +141,7 @@ export function buildCompactAiContext(params: {
     },
     weeklyBase: params.profile.weeklyBaselineExpenses.map((w) => ({
       n: w.name,
+      f: w.frequency ?? 'weekly',
       orig: `${w.amount} ${w.currency}`,
       usd: Number(
         convertToUsd(

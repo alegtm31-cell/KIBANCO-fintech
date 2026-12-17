@@ -12,7 +12,10 @@ import {
   convertUsdToVes,
   formatCurrency,
 } from '../../utils/currency';
-import { getMonthlyExpectedIncomeUsd } from '../../utils/financeAdvisor';
+import {
+  getBaselineItemUsdBreakdown,
+  getMonthlyExpectedIncomeUsd,
+} from '../../utils/financeAdvisor';
 import { getQuincenaWindowByKey } from '../../utils/quincena';
 
 interface QuincenaOverviewCardProps {
@@ -64,8 +67,7 @@ export const QuincenaOverviewCard: React.FC<QuincenaOverviewCardProps> = ({
   const assignedPct = Math.min(100, (assignedBudgetUsd / totalBarBase) * 100);
 
   const estimatedWeeklyUsd = financialProfile.weeklyBaselineExpenses.reduce(
-    (sum, item) =>
-      sum + convertToUsd(item.amount, item.currency, rates, rates.activeRateMode),
+    (sum, item) => sum + getBaselineItemUsdBreakdown(item, rates).weeklyUsd,
     0
   );
 

@@ -2,6 +2,7 @@ export type CurrencyCode = 'VES' | 'USD' | 'EUR' | 'USDT';
 export type DisplayCurrency = 'USD' | 'EUR' | 'USDT';
 export type RateMode = 'BCV' | 'PARALLEL';
 export type IncomeFrequency = 'weekly' | 'biweekly' | 'monthly';
+export type BaselineFrequency = 'daily' | 'weekly' | 'monthly';
 export type SubscriptionPlan = 'free' | 'founder' | 'pro';
 export type GoalCategory = 'event' | 'gift' | 'party' | 'general_savings';
 export type GoalPriority = 'high' | 'medium' | 'low';
@@ -31,6 +32,7 @@ export interface WeeklyBaselineExpense {
   amount: number;
   currency: 'VES' | 'USD' | 'USDT';
   categoryId: string;
+  frequency?: BaselineFrequency;
 }
 
 export interface FinancialProfile {

@@ -8,6 +8,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import { KibancoLogo } from '../ui/KibancoLogo';
 
 export const AuthGateScreen: React.FC = () => {
   const { loginGoogle, registerEmail, loginEmail, enterDemoMode } =
@@ -79,13 +80,16 @@ export const AuthGateScreen: React.FC = () => {
     <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-7 space-y-5 shadow-[0_12px_32px_-8px_rgba(48,71,107,0.12)]">
         {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#30476B] flex items-center justify-center">
-            <span className="font-bold text-xl text-white">K</span>
+        <div className="text-center space-y-2.5">
+          <div className="flex justify-center">
+            <KibancoLogo
+              variant="mark"
+              theme="dark"
+              badge
+              size={48}
+            />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-[#162235]">
-            Kibanco
-          </h1>
+          <h1 className="sr-only">Kibanco</h1>
           <p className="text-xs text-[#526480] leading-relaxed">
             Control financiero multimoneda sincronizado entre tu trabajo, tu casa y tu teléfono.
           </p>

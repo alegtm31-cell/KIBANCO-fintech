@@ -77,7 +77,12 @@ export const OnboardingCardsModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#162235]/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="kb-onboarding-title"
+      className="fixed inset-0 z-50 bg-[#162235]/50 backdrop-blur-xs flex items-center justify-center p-4"
+    >
       <div className="w-full max-w-md rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-[#526480] tabular-nums">
@@ -100,7 +105,7 @@ export const OnboardingCardsModal: React.FC = () => {
             <Icon className="w-7 h-7" />
           </div>
 
-          <h2 className="text-lg font-bold text-[#162235]">{card.title}</h2>
+          <h2 id="kb-onboarding-title" className="text-lg font-bold text-[#162235]">{card.title}</h2>
           <p className="text-xs text-[#526480] leading-relaxed">
             {card.description}
           </p>

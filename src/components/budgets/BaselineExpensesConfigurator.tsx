@@ -8,13 +8,32 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
-import type { IncomeFrequency } from '../../types/finance';
+import type { BaselineFrequency, IncomeFrequency } from '../../types/finance';
 import {
   convertToUsd,
   convertUsdToVes,
   formatCurrency,
 } from '../../utils/currency';
-import { getMonthlyExpectedIncomeUsd } from '../../utils/financeAdvisor';
+import {
+  getBaselineItemUsdBreakdown,
+  getMonthlyExpectedIncomeUsd,
+} from '../../utils/financeAdvisor';
+
+const FREQUENCY_OPTIONS: {
+  value: BaselineFrequency;
+  label: string;
+  short: string;
+}[] = [
+  { value: 'daily', label: 'Diario', short: '/día' },
+  { value: 'weekly', label: 'Semanal', short: '/sem' },
+  { value: 'monthly', label: 'Mensual', short: '/mes' },
+];
+
+const FREQUENCY_UNIT: Record<BaselineFrequency, string> = {
+  daily: '/día',
+  weekly: '/sem',
+  monthly: '/mes',
+};
 
 export const BaselineExpensesConfigurator: React.FC = () => {
   const {
@@ -29,16 +48,22 @@ export const BaselineExpensesConfigurator: React.FC = () => {
   const [newName, setNewName] = useState('');
   const [newAmount, setNewAmount] = useState('');
   const [newCurrency, setNewCurrency] = useState<'VES' | 'USD' | 'USDT'>('VES');
+  const [newFrequency, setNewFrequency] = useState<BaselineFrequency>('weekly');
   const [newCategoryId, setNewCategoryId] = useState('cat-transporte');
 
   const expenseCategories = categories.filter((c) => c.type === 'expense');
 
-  const weeklyTotalUsd = financialProfile.weeklyBaselineExpenses.reduce(
-    (sum, item) =>
-      sum + convertToUsd(item.amount, item.currency, rates, rates.activeRateMode),
-    0
+  const baselineTotals = financialProfile.weeklyBaselineExpenses.reduce(
+    (acc, item) => {
+      const b = getBaselineItemUsdBreakdown(item, rates);
+      acc.weekly += b.weeklyUsd;
+      acc.monthly += b.monthlyUsd;
+      return acc;
+    },
+    { weekly: 0, monthly: 0 }
   );
-  const monthlyTotalUsd = weeklyTotalUsd * 4.33;
+  const weeklyTotalUsd = baselineTotals.weekly;
+  const monthlyTotalUsd = baselineTotals.monthly;
   const weeklyTotalVes = convertUsdToVes(
     weeklyTotalUsd,
     rates,
@@ -64,6 +89,7 @@ export const BaselineExpensesConfigurator: React.FC = () => {
       amount: parsed,
       currency: newCurrency,
       categoryId: newCategoryId,
+      frequency: newFrequency,
     });
     setNewName('');
     setNewAmount('');
@@ -184,10 +210,10 @@ export const BaselineExpensesConfigurator: React.FC = () => {
             </div>
             <div>
               <h2 className="text-sm font-bold text-[#162235]">
-                Gastos Semanales Estimados
+                Gastos Base Estimados
               </h2>
               <p className="text-[11px] text-[#526480]">
-                Regístralos en Bs o divisas · conversión automática ({rates.activeRateMode})
+                Diarios, semanales o mensuales · conversión automática ({rates.activeRateMode})
               </p>
             </div>
           </div>
@@ -197,7 +223,7 @@ export const BaselineExpensesConfigurator: React.FC = () => {
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3">
             <p className="text-[10px] uppercase tracking-wider text-[#526480]">
-              Comprometido Semanal
+              Equivalente Semanal
             </p>
             <p className="text-base font-extrabold tabular-nums text-[#162235] mt-0.5">
               {formatCurrency(weeklyTotalUsd, 'USD')}
@@ -208,7 +234,7 @@ export const BaselineExpensesConfigurator: React.FC = () => {
           </div>
           <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3">
             <p className="text-[10px] uppercase tracking-wider text-[#526480]">
-              Proyección Mensual (×4.33)
+              Proyección Mensual
             </p>
             <p className="text-base font-extrabold tabular-nums text-[#6B5830] mt-0.5">
               {formatCurrency(monthlyTotalUsd, 'USD')}
@@ -257,16 +283,12 @@ export const BaselineExpensesConfigurator: React.FC = () => {
         <ul className="space-y-2">
           {financialProfile.weeklyBaselineExpenses.length === 0 ? (
             <li className="rounded-2xl bg-[#F4F7FB] border border-dashed border-[#DCE4F0] p-4 text-center text-xs text-[#526480]">
-              Agrega tus gastos recurrentes semanales (ej. Pasaje en Bs, Comida semanal, Salidas) para que Kibanco proteja tu saldo diario.
+              Agrega tus gastos recurrentes diarios, semanales o mensuales (ej. Pasaje diario, Mercado semanal, Internet mensual) para que Kibanco proteja tu saldo diario.
             </li>
           ) : (
             financialProfile.weeklyBaselineExpenses.map((item) => {
-              const usdVal = convertToUsd(
-                item.amount,
-                item.currency,
-                rates,
-                rates.activeRateMode
-              );
+              const freq = item.frequency ?? 'weekly';
+              const breakdown = getBaselineItemUsdBreakdown(item, rates);
               const cat = categories.find((c) => c.id === item.categoryId);
 
               return (
@@ -283,17 +305,20 @@ export const BaselineExpensesConfigurator: React.FC = () => {
                       <span className="tabular-nums text-[#162235]">
                         {formatCurrency(item.amount, item.currency)}
                       </span>
-                      /sem
+                      {FREQUENCY_UNIT[freq]}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2.5 shrink-0">
                     <div className="text-right">
                       <p className="text-xs font-bold tabular-nums text-[#30476B]">
-                        {formatCurrency(usdVal, 'USD')}
+                        {formatCurrency(breakdown.originalUsd, 'USD')}
+                        <span className="font-normal text-[10px] text-[#526480]">
+                          {FREQUENCY_UNIT[freq]}
+                        </span>
                       </p>
                       <p className="text-[10px] tabular-nums text-[#526480]">
-                        {formatCurrency(usdVal * 4.33, 'USD')}/mes
+                        {formatCurrency(breakdown.monthlyUsd, 'USD')}/mes
                       </p>
                     </div>
                     <button
@@ -311,19 +336,50 @@ export const BaselineExpensesConfigurator: React.FC = () => {
           )}
         </ul>
 
-        {/* Add New Weekly Baseline Form */}
+        {/* Add New Baseline Form */}
         <form
           onSubmit={handleAddItem}
           className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 space-y-2.5"
         >
-          <p className="text-[11px] font-semibold text-[#162235]">
-            + Agregar rubro semanal
-          </p>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="text-[11px] font-semibold text-[#162235]">
+              + Agregar rubro base
+            </p>
+            <div
+              role="group"
+              aria-label="Frecuencia del gasto"
+              className="inline-flex rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] p-0.5"
+            >
+              {FREQUENCY_OPTIONS.map((opt) => {
+                const active = newFrequency === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setNewFrequency(opt.value)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#30476B] text-white'
+                        : 'text-[#526480] hover:text-[#162235]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <input
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Ej. Pasaje semanal, Comida calle, Gym..."
+            placeholder={
+              newFrequency === 'daily'
+                ? 'Ej. Pasaje diario, Café, Almuerzo...'
+                : newFrequency === 'monthly'
+                  ? 'Ej. Internet, Gimnasio, Plan móvil, Streaming...'
+                  : 'Ej. Pasaje semanal, Comida calle, Salidas...'
+            }
             className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
           />
 
@@ -360,38 +416,32 @@ export const BaselineExpensesConfigurator: React.FC = () => {
             </select>
           </div>
 
-          {Number.parseFloat(newAmount) > 0 && (
-            <p className="text-[11px] tabular-nums text-[#30476B]">
-              Equivalente:{' '}
-              {formatCurrency(
-                convertToUsd(
-                  Number.parseFloat(newAmount),
-                  newCurrency,
-                  rates,
-                  rates.activeRateMode
-                ),
-                'USD'
-              )}
-              /sem ·{' '}
-              {formatCurrency(
-                convertToUsd(
-                  Number.parseFloat(newAmount),
-                  newCurrency,
-                  rates,
-                  rates.activeRateMode
-                ) * 4.33,
-                'USD'
-              )}
-              /mes
-            </p>
-          )}
+          {Number.parseFloat(newAmount) > 0 && (() => {
+            const preview = getBaselineItemUsdBreakdown(
+              {
+                id: 'preview',
+                name: newName,
+                amount: Number.parseFloat(newAmount),
+                currency: newCurrency,
+                categoryId: newCategoryId,
+                frequency: newFrequency,
+              },
+              rates
+            );
+            return (
+              <p className="text-[11px] tabular-nums text-[#30476B]">
+                Equivalente: {formatCurrency(preview.weeklyUsd, 'USD')}/sem ·{' '}
+                {formatCurrency(preview.monthlyUsd, 'USD')}/mes
+              </p>
+            );
+          })()}
 
           <button
             type="submit"
             className="w-full py-2.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-110 transition-all"
           >
             <Plus className="w-4 h-4" />
-            Agregar al cálculo semanal
+            Agregar al cálculo ({FREQUENCY_OPTIONS.find((o) => o.value === newFrequency)?.label.toLowerCase()})
           </button>
         </form>
       </section>

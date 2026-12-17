@@ -255,7 +255,12 @@ export const AiAdvisorDrawer: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end justify-center">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="kb-kiba-title"
+      className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end justify-center"
+    >
       <div className="w-full max-w-xl h-[84dvh] bg-[#FFFFFF] border-t border-x border-[#DCE4F0] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
         {/* Calm Executive Header */}
         <div className="px-4 py-3.5 border-b border-[#DCE4F0] flex items-center justify-between gap-2 bg-[#FFFFFF]">
@@ -264,7 +269,7 @@ export const AiAdvisorDrawer: React.FC = () => {
               <PawPrint className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#162235]">Kiba AI</h2>
+              <h2 id="kb-kiba-title" className="text-sm font-bold text-[#162235]">Kiba AI</h2>
               <p className="text-[11px] text-[#526480] truncate">
                 Copiloto financiero · simulador y auditoría
               </p>
@@ -284,6 +289,7 @@ export const AiAdvisorDrawer: React.FC = () => {
             <button
               type="button"
               onClick={() => setKibaOpen(false)}
+              aria-label="Cerrar asistente Kiba AI"
               className="w-8 h-8 rounded-full bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235]"
             >
               <X className="w-4 h-4" />

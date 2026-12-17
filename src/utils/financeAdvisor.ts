@@ -6,6 +6,7 @@ import type {
   RecurringPayment,
   SafeToSpendResult,
   SavingsGoal,
+  WeeklyBaselineExpense,
 } from '../types/finance';
 import { convertToUsd, convertUsdToVes, getAccountUsdValue } from './currency';
 import { getMonthKey, getQuincenaInfo } from './quincena';
@@ -67,6 +68,51 @@ export function getMonthlyExpectedIncomeUsd(
   }
 }
 
+export function getBaselineItemUsdBreakdown(
+  item: WeeklyBaselineExpense,
+  rates: RatesSettings,
+  daysLeftInMonth = 30,
+  weeksLeftInMonth = 4.33
+): {
+  originalUsd: number;
+  weeklyUsd: number;
+  monthlyUsd: number;
+  remainingUsd: number;
+} {
+  const originalUsd = convertToUsd(
+    item.amount,
+    item.currency,
+    rates,
+    rates.activeRateMode
+  );
+  const freq = item.frequency ?? 'weekly';
+
+  if (freq === 'daily') {
+    return {
+      originalUsd,
+      weeklyUsd: originalUsd * 7,
+      monthlyUsd: originalUsd * 30,
+      remainingUsd: originalUsd * daysLeftInMonth,
+    };
+  }
+
+  if (freq === 'monthly') {
+    return {
+      originalUsd,
+      weeklyUsd: originalUsd / 4.33,
+      monthlyUsd: originalUsd,
+      remainingUsd: originalUsd * (weeksLeftInMonth / 4.33),
+    };
+  }
+
+  return {
+    originalUsd,
+    weeklyUsd: originalUsd,
+    monthlyUsd: originalUsd * 4.33,
+    remainingUsd: originalUsd * weeksLeftInMonth,
+  };
+}
+
 /**
  * Core Kibanco Safe-to-Spend decision engine.
  * Computes how much the user can safely spend TODAY and projected end-of-month surplus
@@ -120,15 +166,25 @@ export function calculateSafeToSpend(params: {
     projectedRemainingIncomeUsd = 0;
   }
 
-  // 3. Weekly baseline expenses converted to USD at active rate
-  const weeklyBaselineTotalUsd = profile.weeklyBaselineExpenses.reduce(
-    (sum, item) =>
-      sum + convertToUsd(item.amount, item.currency, rates, rates.activeRateMode),
-    0
+  // 3. Baseline expenses (daily, weekly, monthly) converted to USD at active rate
+  const baselineTotals = profile.weeklyBaselineExpenses.reduce(
+    (acc, item) => {
+      const b = getBaselineItemUsdBreakdown(
+        item,
+        rates,
+        qInfo.daysLeftInMonth,
+        qInfo.weeksLeftInMonth
+      );
+      acc.weekly += b.weeklyUsd;
+      acc.monthly += b.monthlyUsd;
+      acc.remaining += b.remainingUsd;
+      return acc;
+    },
+    { weekly: 0, monthly: 0, remaining: 0 }
   );
-  const monthlyBaselineTotalUsd = weeklyBaselineTotalUsd * 4.33;
-  const remainingBaselineExpensesUsd =
-    weeklyBaselineTotalUsd * qInfo.weeksLeftInMonth;
+  const weeklyBaselineTotalUsd = baselineTotals.weekly;
+  const monthlyBaselineTotalUsd = baselineTotals.monthly;
+  const remainingBaselineExpensesUsd = baselineTotals.remaining;
 
   // 4. Cashea installments due in the current month (still pending)
   const upcomingCasheaUsd = casheaPurchases.reduce((sum, purchase) => {

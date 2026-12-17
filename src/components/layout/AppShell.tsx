@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   CalendarRange,
@@ -12,13 +12,36 @@ import { useFinanceStore } from '../../store/useFinanceStore';
 import type { AppTab } from '../../types/finance';
 import { formatRate } from '../../utils/currency';
 import { RatesOverrideModal } from './RatesOverrideModal';
-import { OnboardingCardsModal } from './OnboardingCardsModal';
-import { AiAdvisorDrawer } from '../ai/AiAdvisorDrawer';
-import { QuickAddSheet } from '../transactions/QuickAddSheet';
-import { SmsParserModal } from '../transactions/SmsParserModal';
 import { FloatingToolsLauncher } from './FloatingToolsLauncher';
 import { DeleteConfirmAndUndoOverlay } from '../ui/DeleteConfirmAndUndoOverlay';
+import { KibancoLogo } from '../ui/KibancoLogo';
 import { AccountDetailSheet } from '../dashboard/AccountDetailSheet';
+import {
+  SectionGuideProvider,
+  TopbarGuideButton,
+  TopbarGuidePanel,
+} from './SectionGuideBanner';
+
+const OnboardingCardsModal = lazy(() =>
+  import('./OnboardingCardsModal').then((m) => ({
+    default: m.OnboardingCardsModal,
+  }))
+);
+const AiAdvisorDrawer = lazy(() =>
+  import('../ai/AiAdvisorDrawer').then((m) => ({
+    default: m.AiAdvisorDrawer,
+  }))
+);
+const QuickAddSheet = lazy(() =>
+  import('../transactions/QuickAddSheet').then((m) => ({
+    default: m.QuickAddSheet,
+  }))
+);
+const SmsParserModal = lazy(() =>
+  import('../transactions/SmsParserModal').then((m) => ({
+    default: m.SmsParserModal,
+  }))
+);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -60,6 +83,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     isTutorialOpen,
     pendingDelete,
     accountSheetId,
+    theme,
   } = useFinanceStore();
 
   const [exitToastVisible, setExitToastVisible] = useState(false);
@@ -161,38 +185,24 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     rates.activeRateMode === 'BCV' ? rates.bcvUsd : rates.parallelUsdt;
 
   return (
-    <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex flex-col items-center">
-      <div className="w-full max-w-xl min-h-dvh flex flex-col relative bg-[#F4F7FB] sm:border-x sm:border-[#DCE4F0]">
-        {/* Top Executive Header */}
-        <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#DCE4F0] px-4 py-3">
+    <SectionGuideProvider>
+      <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex flex-col items-center">
+        <div className="w-full max-w-xl min-h-dvh flex flex-col relative bg-[#F4F7FB] sm:border-x sm:border-[#DCE4F0]">
+          {/* Top Executive Header */}
+          <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#DCE4F0] px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             {/* Brand Mark */}
             <button
               onClick={() => setActiveTab('inicio')}
-              className="flex items-center gap-2 text-left group"
+              className="flex items-center text-left group"
               aria-label="Ir al inicio de Kibanco"
             >
-              <svg
-                width="30"
-                height="30"
-                viewBox="0 0 32 32"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 transition-transform duration-200 group-active:scale-95"
-              >
-                <rect width="32" height="32" rx="9" fill="#30476B" />
-                <rect x="9" y="8" width="3" height="16" rx="1.5" fill="#FFFFFF" />
-                <path
-                  d="M22 8.5L13.5 16L22 23.5"
-                  stroke="#C0B296"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className="font-serif font-semibold text-[19px] tracking-[-0.025em] text-[#162235] leading-none">
-                Kibanco
-              </span>
+              <KibancoLogo
+                variant="mark"
+                theme={theme === 'dark' ? 'dark' : 'light'}
+                size={30}
+                className="transition-transform duration-200 group-active:scale-95"
+              />
             </button>
 
             {/* Right Controls: Rate Selector + Help + Assistant */}
@@ -200,7 +210,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               <div className="flex items-center bg-[#EDF2F8] border border-[#DCE4F0] rounded-xl p-0.5">
                 <button
                   onClick={() => setActiveRateMode('BCV')}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
                     rates.activeRateMode === 'BCV'
                       ? 'bg-[#30476B] text-white'
                       : 'text-[#526480] hover:text-[#162235]'
@@ -210,7 +220,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 </button>
                 <button
                   onClick={() => setActiveRateMode('PARALLEL')}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
                     rates.activeRateMode === 'PARALLEL'
                       ? 'bg-[#6B5830] text-white'
                       : 'text-[#526480] hover:text-[#162235]'
@@ -221,12 +231,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <button
                   onClick={() => setRatesModalOpen(true)}
                   title="Ver o ajustar tasas de cambio"
-                  className="pl-2 pr-2 py-1 text-[11px] font-semibold tabular-nums text-[#30476B] flex items-center gap-1 hover:text-[#162235]"
+                  className="pl-2 pr-2.5 py-1.5 text-[11px] font-semibold tabular-nums text-[#30476B] flex items-center gap-1 hover:text-[#162235]"
                 >
                   <span>{formatRate(currentRateNumber)}</span>
                   {isLoadingRates && <RefreshCw className="w-3 h-3 animate-spin" />}
                 </button>
               </div>
+
+              <TopbarGuideButton />
 
               <button
                 onClick={() => setKibaOpen(true)}
@@ -241,6 +253,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </button>
             </div>
           </div>
+          <TopbarGuidePanel />
         </header>
 
         {/* Main Scrollable Content */}
@@ -261,6 +274,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ${
                     isActive
                       ? 'text-[#30476B] font-semibold'
@@ -291,6 +305,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ${
                     isActive
                       ? 'text-[#30476B] font-semibold'
@@ -324,12 +339,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         {/* Modals & Drawers */}
         <AccountDetailSheet />
-        <OnboardingCardsModal />
         <RatesOverrideModal />
-        <AiAdvisorDrawer />
-        <QuickAddSheet />
-        <SmsParserModal />
+        <Suspense fallback={null}>
+          <OnboardingCardsModal />
+          <AiAdvisorDrawer />
+          <QuickAddSheet />
+          <SmsParserModal />
+        </Suspense>
+        </div>
       </div>
-    </div>
+    </SectionGuideProvider>
   );
 };

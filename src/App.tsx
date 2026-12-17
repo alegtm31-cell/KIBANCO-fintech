@@ -1,21 +1,70 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AppShell } from './components/layout/AppShell';
-import { AuthGateScreen } from './components/layout/AuthGateScreen';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { KibancoLogo } from './components/ui/KibancoLogo';
 import { DashboardPage } from './pages/DashboardPage';
-import { PlanPage } from './pages/PlanPage';
-import { TransactionsPage } from './pages/TransactionsPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { AccountsPage } from './pages/tools/AccountsPage';
-import { CasheaPage } from './pages/tools/CasheaPage';
-import { ArbitragePage } from './pages/tools/ArbitragePage';
-import { DebtsPage } from './pages/tools/DebtsPage';
-import { ShoppingListsPage } from './pages/tools/ShoppingListsPage';
-import { RecurringPage } from './pages/tools/RecurringPage';
-import { CategoriesPage } from './pages/tools/CategoriesPage';
-import { IntegrationsPage } from './pages/tools/IntegrationsPage';
 import { useFinanceStore } from './store/useFinanceStore';
 import { isFirebaseConfigured, listenAuthState } from './services/firebase';
+
+const AuthGateScreen = lazy(() =>
+  import('./components/layout/AuthGateScreen').then((m) => ({
+    default: m.AuthGateScreen,
+  }))
+);
+const PlanPage = lazy(() =>
+  import('./pages/PlanPage').then((m) => ({ default: m.PlanPage }))
+);
+const TransactionsPage = lazy(() =>
+  import('./pages/TransactionsPage').then((m) => ({
+    default: m.TransactionsPage,
+  }))
+);
+const ToolsPage = lazy(() =>
+  import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage }))
+);
+const AccountsPage = lazy(() =>
+  import('./pages/tools/AccountsPage').then((m) => ({
+    default: m.AccountsPage,
+  }))
+);
+const CasheaPage = lazy(() =>
+  import('./pages/tools/CasheaPage').then((m) => ({ default: m.CasheaPage }))
+);
+const ArbitragePage = lazy(() =>
+  import('./pages/tools/ArbitragePage').then((m) => ({
+    default: m.ArbitragePage,
+  }))
+);
+const DebtsPage = lazy(() =>
+  import('./pages/tools/DebtsPage').then((m) => ({ default: m.DebtsPage }))
+);
+const ShoppingListsPage = lazy(() =>
+  import('./pages/tools/ShoppingListsPage').then((m) => ({
+    default: m.ShoppingListsPage,
+  }))
+);
+const RecurringPage = lazy(() =>
+  import('./pages/tools/RecurringPage').then((m) => ({
+    default: m.RecurringPage,
+  }))
+);
+const CategoriesPage = lazy(() =>
+  import('./pages/tools/CategoriesPage').then((m) => ({
+    default: m.CategoriesPage,
+  }))
+);
+const IntegrationsPage = lazy(() =>
+  import('./pages/tools/IntegrationsPage').then((m) => ({
+    default: m.IntegrationsPage,
+  }))
+);
+
+const ViewFallback: React.FC = () => (
+  <div className="py-16 flex items-center justify-center">
+    <Loader2 className="w-5 h-5 animate-spin text-[#30476B]" />
+  </div>
+);
 
 export const App: React.FC = () => {
   const {
@@ -104,24 +153,38 @@ export const App: React.FC = () => {
 
   if (isFirebaseConfigured && !authResolved) {
     return (
-      <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 animate-spin text-[#30476B]" />
-        <p className="text-xs text-[#526480]">Conectando tu espacio Kibanco...</p>
+      <div className="min-h-dvh bg-[#F4F7FB] text-[#162235] flex flex-col items-center justify-center gap-4 px-4">
+        <KibancoLogo
+          variant="mark"
+          theme="dark"
+          badge
+          size={48}
+        />
+        <div className="flex items-center gap-2 text-xs text-[#526480]">
+          <Loader2 className="w-4 h-4 animate-spin text-[#30476B]" />
+          <span>Conectando tu espacio Kibanco...</span>
+        </div>
       </div>
     );
   }
 
   if (isFirebaseConfigured && !authUser && !hasChosenDemo) {
-    return <AuthGateScreen />;
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <AuthGateScreen />
+      </Suspense>
+    );
   }
 
   const viewKey = subView !== 'none' ? `sub-${subView}` : `tab-${activeTab}`;
 
   return (
     <AppShell>
-      <div key={viewKey} className="kb-view-enter">
-        {renderContent()}
-      </div>
+      <ErrorBoundary key={viewKey}>
+        <Suspense fallback={<ViewFallback />}>
+          <div className="kb-view-enter">{renderContent()}</div>
+        </Suspense>
+      </ErrorBoundary>
     </AppShell>
   );
 };
