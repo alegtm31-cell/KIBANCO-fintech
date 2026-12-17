@@ -15,6 +15,7 @@ import {
   LogIn,
   LogOut,
   Moon,
+  RefreshCw,
   Repeat,
   RotateCcw,
   Scale,
@@ -61,7 +62,9 @@ export const ToolsPage: React.FC = () => {
     subscription,
     resetDemoData,
     restoreFullBackup,
+    forceSyncFromCloud,
   } = useFinanceStore();
+  const [isSyncingNow, setIsSyncingNow] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [restoreFeedback, setRestoreFeedback] = useState<{
@@ -223,6 +226,9 @@ export const ToolsPage: React.FC = () => {
                   ? authUser.displayName ?? authUser.email
                   : 'Modo Local Offline-First'}
               </p>
+              {authUser?.email && (
+                <p className="text-[10px] text-[#526480]">{authUser.email}</p>
+              )}
               <p className="text-[11px] text-[#526480]">
                 Plan{' '}
                 <strong className="uppercase text-[#1F6E58]">
@@ -242,13 +248,30 @@ export const ToolsPage: React.FC = () => {
         <div className="flex gap-2">
           {isFirebaseConfigured ? (
             authUser ? (
-              <button
-                onClick={() => void logoutGoogle()}
-                className="flex-1 py-2 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-xs font-semibold text-[#9E3B3B] flex items-center justify-center gap-1.5"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Cerrar sesión
-              </button>
+              <>
+                <button
+                  onClick={async () => {
+                    setIsSyncingNow(true);
+                    try {
+                      await forceSyncFromCloud();
+                    } finally {
+                      setIsSyncingNow(false);
+                    }
+                  }}
+                  disabled={isSyncingNow}
+                  className="flex-1 py-2 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] flex items-center justify-center gap-1.5 disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? 'animate-spin' : ''}`} />
+                  {isSyncingNow ? 'Sincronizando...' : 'Sincronizar ahora'}
+                </button>
+                <button
+                  onClick={() => void logoutGoogle()}
+                  className="py-2 px-3 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] text-xs font-semibold text-[#9E3B3B] flex items-center justify-center gap-1.5"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Salir
+                </button>
+              </>
             ) : (
               <button
                 onClick={() => void loginGoogle()}

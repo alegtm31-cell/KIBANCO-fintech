@@ -312,6 +312,7 @@ interface FinanceState {
   toggleShoppingListItem: (listId: string, itemId: string) => void;
   removeShoppingListItem: (listId: string, itemId: string) => void;
   checkoutCheckedShoppingItems: (listId: string, accountId: string) => void;
+  forceSyncFromCloud: () => Promise<boolean>;
 
   addRecurringPayment: (payload: Omit<RecurringPayment, 'id'>) => void;
   toggleRecurringPayment: (recId: string) => void;
@@ -2070,6 +2071,29 @@ export const useFinanceStore = create<FinanceState>()(
         userDataUnsub = subscribeUserFirestoreData(user.uid, (patch) => {
           set((state) => ({ ...state, ...patch }));
         });
+      },
+
+      forceSyncFromCloud: async () => {
+        const uid = get().authUser?.uid;
+        if (!uid) return false;
+        const data = await loadUserFirestoreData(uid);
+        if (!data) return false;
+        set((state) => ({
+          rates: data.rates ?? state.rates,
+          financialProfile: data.financialProfile ?? state.financialProfile,
+          casheaProfile: data.casheaProfile ?? state.casheaProfile,
+          accounts: data.accounts.length ? data.accounts : state.accounts,
+          categories: data.categories.length ? data.categories : state.categories,
+          transactions: data.transactions,
+          casheaPurchases: data.casheaPurchases,
+          savingsGoals: data.savingsGoals,
+          budgets: data.budgets,
+          dailyBriefing: data.dailyBriefing,
+          debts: data.debts,
+          shoppingLists: data.shoppingLists,
+          recurringPayments: data.recurringPayments,
+        }));
+        return true;
       },
 
       loginGoogle: async () => {

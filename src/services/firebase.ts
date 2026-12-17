@@ -17,10 +17,12 @@ import {
   persistentMultipleTabManager,
   doc,
   getDoc,
+  getDocFromServer,
   setDoc,
   deleteDoc,
   collection,
   getDocs,
+  getDocsFromServer,
   onSnapshot,
   writeBatch,
   type Firestore,
@@ -164,8 +166,46 @@ export async function seedNewUserIfNeeded(uid: string): Promise<boolean> {
   return true;
 }
 
+function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as unknown as T;
+  }
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = stripUndefined(v);
+      }
+    }
+    return out as T;
+  }
+  return value;
+}
+
 export async function loadUserFirestoreData(uid: string) {
   if (!db) return null;
+
+  const preferServer = typeof navigator === 'undefined' || navigator.onLine;
+  const fetchDoc = async (ref: ReturnType<typeof doc>) => {
+    if (preferServer) {
+      try {
+        return await getDocFromServer(ref);
+      } catch {
+        return await getDoc(ref);
+      }
+    }
+    return await getDoc(ref);
+  };
+  const fetchCol = async (ref: ReturnType<typeof collection>) => {
+    if (preferServer) {
+      try {
+        return await getDocsFromServer(ref);
+      } catch {
+        return await getDocs(ref);
+      }
+    }
+    return await getDocs(ref);
+  };
 
   const [
     ratesSnap,
@@ -182,19 +222,19 @@ export async function loadUserFirestoreData(uid: string) {
     shoppingListsSnap,
     recurringSnap,
   ] = await Promise.all([
-    getDoc(doc(db, 'users', uid, 'settings', 'rates')),
-    getDoc(doc(db, 'users', uid, 'settings', 'financial_profile')),
-    getDoc(doc(db, 'users', uid, 'settings', 'cashea_profile')),
-    getDocs(collection(db, 'users', uid, 'accounts')),
-    getDocs(collection(db, 'users', uid, 'categories')),
-    getDocs(collection(db, 'users', uid, 'transactions')),
-    getDocs(collection(db, 'users', uid, 'cashea_purchases')),
-    getDocs(collection(db, 'users', uid, 'savings_goals')),
-    getDocs(collection(db, 'users', uid, 'budgets')),
-    getDoc(doc(db, 'users', uid, 'ai_cache', 'daily_briefing')),
-    getDocs(collection(db, 'users', uid, 'debts')),
-    getDocs(collection(db, 'users', uid, 'shopping_lists')),
-    getDocs(collection(db, 'users', uid, 'recurring_payments')),
+    fetchDoc(doc(db, 'users', uid, 'settings', 'rates')),
+    fetchDoc(doc(db, 'users', uid, 'settings', 'financial_profile')),
+    fetchDoc(doc(db, 'users', uid, 'settings', 'cashea_profile')),
+    fetchCol(collection(db, 'users', uid, 'accounts')),
+    fetchCol(collection(db, 'users', uid, 'categories')),
+    fetchCol(collection(db, 'users', uid, 'transactions')),
+    fetchCol(collection(db, 'users', uid, 'cashea_purchases')),
+    fetchCol(collection(db, 'users', uid, 'savings_goals')),
+    fetchCol(collection(db, 'users', uid, 'budgets')),
+    fetchDoc(doc(db, 'users', uid, 'ai_cache', 'daily_briefing')),
+    fetchCol(collection(db, 'users', uid, 'debts')),
+    fetchCol(collection(db, 'users', uid, 'shopping_lists')),
+    fetchCol(collection(db, 'users', uid, 'recurring_payments')),
   ]);
 
   const budgetsMap: Record<string, QuincenaBudget> = {};
@@ -341,7 +381,7 @@ export function subscribeUserFirestoreData(
 
 export async function persistRates(uid: string, rates: RatesSettings) {
   if (!db) return;
-  await setDoc(doc(db, 'users', uid, 'settings', 'rates'), rates, { merge: true });
+  await setDoc(doc(db, 'users', uid, 'settings', 'rates'), stripUndefined(rates), { merge: true });
 }
 
 export async function persistFinancialProfile(
@@ -349,14 +389,14 @@ export async function persistFinancialProfile(
   profile: FinancialProfile
 ) {
   if (!db) return;
-  await setDoc(doc(db, 'users', uid, 'settings', 'financial_profile'), profile, {
+  await setDoc(doc(db, 'users', uid, 'settings', 'financial_profile'), stripUndefined(profile), {
     merge: true,
   });
 }
 
 export async function persistAccount(uid: string, account: Account) {
   if (!db) return;
-  await setDoc(doc(db, 'users', uid, 'accounts', account.id), account, {
+  await setDoc(doc(db, 'users', uid, 'accounts', account.id), stripUndefined(account), {
     merge: true,
   });
 }
@@ -368,7 +408,7 @@ export async function deleteAccountDoc(uid: string, accountId: string) {
 
 export async function persistCategory(uid: string, category: Category) {
   if (!db) return;
-  await setDoc(doc(db, 'users', uid, 'categories', category.id), category, {
+  await setDoc(doc(db, 'users', uid, 'categories', category.id), stripUndefined(category), {
     merge: true,
   });
 }
@@ -380,7 +420,7 @@ export async function deleteCategoryDoc(uid: string, categoryId: string) {
 
 export async function persistTransaction(uid: string, tx: Transaction) {
   if (!db) return;
-  await setDoc(doc(db, 'users', uid, 'transactions', tx.id), tx);
+  await setDoc(doc(db, 'users', uid, 'transactions', tx.id), stripUndefined(tx));
 }
 
 export async function deleteTransactionDoc(uid: string, txId: string) {
@@ -393,7 +433,7 @@ export async function persistCasheaPurchase(
   purchase: CasheaPurchase
 ) {
   if (!db) return;
-  await setDoc(doc(db, 'users', uid, 'cashea_purchases', purchase.id), purchase);
+  await setDoc(doc(db, 'users', uid, 'cashea_purchases', purchase.id), stripUndefined(purchase));
 }
 
 export async function deleteCasheaPurchaseDoc(
