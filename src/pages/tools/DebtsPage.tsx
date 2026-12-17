@@ -146,7 +146,7 @@ export const DebtsPage: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreate}
-          className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-2.5"
+          className="rounded-2xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-2.5"
         >
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -299,7 +299,7 @@ export const DebtsPage: React.FC = () => {
             return (
               <div
                 key={debt.id}
-                className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5"
+                className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>

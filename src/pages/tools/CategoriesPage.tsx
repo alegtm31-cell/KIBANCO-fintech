@@ -185,7 +185,7 @@ export const CategoriesPage: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreateCategory}
-          className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-3"
+          className="rounded-2xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-3"
         >
           <p className="text-xs font-bold text-[#162235]">
             Nueva categoría de {typeFilter === 'expense' ? 'egreso' : 'ingreso'}
@@ -243,7 +243,7 @@ export const CategoriesPage: React.FC = () => {
           return (
             <div
               key={cat.id}
-              className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
+              className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 {isEditing ? (
@@ -360,7 +360,7 @@ export const CategoriesPage: React.FC = () => {
       </div>
 
       {/* Customizable Payment Methods */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center gap-2">
           <CreditCard className="w-4 h-4 text-[#6B5830]" />
           <div>

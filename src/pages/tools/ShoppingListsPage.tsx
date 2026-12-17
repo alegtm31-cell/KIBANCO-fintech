@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { convertUsdToVes, formatCurrency } from '../../utils/currency';
-import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 const SHORT_MONTHS = [
   'Ene',
@@ -127,18 +126,7 @@ export const ShoppingListsPage: React.FC = () => {
       </div>
 
       {/* Historical Monthly Market Chart */}
-      <SectionGuideBanner
-        sectionId="compras"
-        title="Listas de Compras e Histórico de Mercado"
-        description="Organiza tus compras del súper con precios estimados en USD o Bs y convierte los ítems marcados en un gasto real al pasar por caja."
-        steps={[
-          'Crea una lista (ej. Mercado quincenal) y agrega productos con su precio estimado.',
-          'Marca las casillas de lo que vas metiendo al carrito para ver el total en tiempo real.',
-          'Al pagar, toca "Liquidar marcados" para registrar el gasto automáticamente en tu cuenta.',
-        ]}
-      />
-
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-[#162235]">
@@ -227,7 +215,7 @@ export const ShoppingListsPage: React.FC = () => {
           return (
             <section
               key={list.id}
-              className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
+              className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -270,11 +258,10 @@ export const ShoppingListsPage: React.FC = () => {
                         <Square className="w-4 h-4 text-[#526480] shrink-0" />
                       )}
                       <span
-                        className={`text-xs truncate ${
-                          item.checked
-                            ? 'line-through text-[#526480]'
-                            : 'text-[#162235] font-medium'
-                        }`}
+                        className={`text-xs truncate ${item.checked
+                          ? 'line-through text-[#526480]'
+                          : 'text-[#162235] font-medium'
+                          }`}
                       >
                         {item.name}
                       </span>

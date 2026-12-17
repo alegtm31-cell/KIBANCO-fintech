@@ -102,7 +102,7 @@ export const ArbitragePage: React.FC = () => {
       </div>
 
       {/* Merchant Price Comparison Inputs */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3.5">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Scale className="w-4 h-4 text-[#30476B]" />
@@ -163,7 +163,7 @@ export const ArbitragePage: React.FC = () => {
 
       {/* Verdict & Implicit Rate Card */}
       {valid && (
-        <section className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-5 space-y-4 shadow-lg">
+        <section className="rounded-2xl bg-[#FFFFFF] border border-[#C7D5EB] p-5 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8EFFA] border border-[#C7D5EB] text-[11px] font-bold text-[#1F6E58]">

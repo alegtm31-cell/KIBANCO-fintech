@@ -156,7 +156,7 @@ export const AccountsPage: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreateAccount}
-          className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-3"
+          className="rounded-2xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 space-y-3"
         >
           <p className="text-xs font-bold text-[#162235]">
             Agregar Banco, Wallet o Efectivo
@@ -251,7 +251,7 @@ export const AccountsPage: React.FC = () => {
 
       {/* 1-Click Quick Reconciliation Banner (Primary Bank / VES Account) */}
       {primaryBankAccount && (
-        <section className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4">
+        <section className="rounded-2xl bg-[#FFFFFF] border border-[#C7D5EB] p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-2xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center justify-center text-[#30476B]">
@@ -303,7 +303,7 @@ export const AccountsPage: React.FC = () => {
       )}
 
       {/* Bank Inbox (Modo Lectura — any VES bank) */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Inbox className="w-4 h-4 text-[#30476B]" />
@@ -468,7 +468,7 @@ export const AccountsPage: React.FC = () => {
         {groupedByCurrency.map((group) => (
           <div
             key={group.currency}
-            className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
+            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3"
           >
             <div className="flex items-center justify-between border-b border-[#DCE4F0] pb-2.5">
               <div>
