@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   CreditCard,
   FastForward,
+  Plus,
   Sparkles,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
@@ -22,6 +23,7 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
     rates,
     payCasheaInstallment,
     revertCasheaInstallmentPayment,
+    openSubView,
   } = useFinanceStore();
 
   const defaultPayAccount =
@@ -136,8 +138,20 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
 
       {/* Installments in active Quincena */}
       {quincenaItems.length === 0 ? (
-        <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 text-center text-xs text-[#526480]">
-          No tienes cuotas de Cashea con vencimiento en {quincenaKey}.
+        <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-4 text-center space-y-2.5">
+          <p className="text-xs text-[#526480]">
+            No tienes cuotas de Cashea con vencimiento en {quincenaKey}.
+          </p>
+          {casheaPurchases.length === 0 && (
+            <button
+              type="button"
+              onClick={() => openSubView('cashea')}
+              className="px-3.5 py-2 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Registrar compra Cashea
+            </button>
+          )}
         </div>
       ) : (
         <ul className="space-y-2">

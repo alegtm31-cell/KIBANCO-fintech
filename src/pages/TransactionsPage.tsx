@@ -8,6 +8,7 @@ import {
   ChevronRight,
   List,
   MessageSquareText,
+  Plus,
   Search,
   Target,
   Trash2,
@@ -51,6 +52,7 @@ export const TransactionsPage: React.FC = () => {
     categories,
     savingsGoals,
     setSmsModalOpen,
+    setQuickAddOpen,
     deleteTransaction,
   } = useFinanceStore();
 
@@ -427,9 +429,19 @@ export const TransactionsPage: React.FC = () => {
       {/* Transactions List */}
       <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4">
         {visibleList.length === 0 ? (
-          <p className="text-center text-xs text-[#526480] py-8">
-            No hay movimientos para mostrar en este período o filtro.
-          </p>
+          <div className="text-center py-8 space-y-3">
+            <p className="text-xs text-[#526480]">
+              No hay movimientos para mostrar en este período o filtro.
+            </p>
+            <button
+              type="button"
+              onClick={() => setQuickAddOpen(true)}
+              className="px-4 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Registrar movimiento
+            </button>
+          </div>
         ) : (
           <ul className="divide-y divide-[#EDF2F8]">
             {visibleList.map((tx) => {

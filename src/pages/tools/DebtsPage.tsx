@@ -13,7 +13,6 @@ import {
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { convertUsdToVes, formatCurrency } from '../../utils/currency';
 import { formatShortDate } from '../../utils/quincena';
-import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 export const DebtsPage: React.FC = () => {
   const {
@@ -121,17 +120,6 @@ export const DebtsPage: React.FC = () => {
       </div>
 
       {/* KPI Strip */}
-      <SectionGuideBanner
-        sectionId="pagar-cobrar"
-        title="Control de Cuentas por Cobrar y Pagar"
-        description="Lleva el registro de préstamos o deudas personales con fecha límite y registra abonos parciales o totales."
-        steps={[
-          'Toca "+ Nuevo" arriba para anotar lo que te deben (Por cobrar) o lo que debes (Por pagar).',
-          'Usa "Registrar abono" en cada tarjeta para descontar pagos parciales.',
-          'Si eliges una cuenta al abonar, el saldo se suma o descuenta automáticamente en tus movimientos.',
-        ]}
-      />
-
       <div className="grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3.5">
           <div className="flex items-center gap-1.5 text-[11px] text-[#526480]">
@@ -164,22 +152,20 @@ export const DebtsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setDirection('receivable')}
-              className={`py-2 rounded-xl text-xs font-bold border ${
-                direction === 'receivable'
-                  ? 'bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58]'
-                  : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
-              }`}
+              className={`py-2 rounded-xl text-xs font-bold border ${direction === 'receivable'
+                ? 'bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58]'
+                : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                }`}
             >
               Me deben (Cobrar)
             </button>
             <button
               type="button"
               onClick={() => setDirection('payable')}
-              className={`py-2 rounded-xl text-xs font-bold border ${
-                direction === 'payable'
-                  ? 'bg-[#FBECEC] border-[#9E3B3B] text-[#9E3B3B]'
-                  : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
-              }`}
+              className={`py-2 rounded-xl text-xs font-bold border ${direction === 'payable'
+                ? 'bg-[#FBECEC] border-[#9E3B3B] text-[#9E3B3B]'
+                : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                }`}
             >
               Yo debo (Pagar)
             </button>
@@ -255,11 +241,10 @@ export const DebtsPage: React.FC = () => {
           <button
             key={t.id}
             onClick={() => setFilter(t.id)}
-            className={`py-1.5 rounded-xl text-xs font-bold transition-colors ${
-              filter === t.id
-                ? 'bg-[#F4F7FB] text-[#162235] border border-[#DCE4F0]'
-                : 'text-[#526480]'
-            }`}
+            className={`py-1.5 rounded-xl text-xs font-bold transition-colors ${filter === t.id
+              ? 'bg-[#F4F7FB] text-[#162235] border border-[#DCE4F0]'
+              : 'text-[#526480]'
+              }`}
           >
             {t.label}
           </button>
@@ -269,9 +254,28 @@ export const DebtsPage: React.FC = () => {
       {/* Debt Cards */}
       <div className="space-y-3">
         {visibleDebts.length === 0 ? (
-          <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-6 text-center text-xs text-[#526480]">
-            <HandCoins className="w-6 h-6 mx-auto mb-1.5 opacity-50" />
-            No hay cuentas registradas en esta vista.
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-6 text-center space-y-3">
+            <HandCoins className="w-6 h-6 mx-auto text-[#788BAB]" />
+            <p className="text-xs text-[#526480]">
+              No hay cuentas registradas en esta vista.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                if (filter === 'payable' || filter === 'receivable') {
+                  setDirection(filter);
+                }
+                setIsCreating(true);
+              }}
+              className="px-4 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              {filter === 'payable'
+                ? 'Agregar cuenta por pagar'
+                : filter === 'receivable'
+                  ? 'Agregar cuenta por cobrar'
+                  : 'Agregar registro'}
+            </button>
           </div>
         ) : (
           visibleDebts.map((debt) => {
@@ -301,11 +305,10 @@ export const DebtsPage: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          isReceivable
-                            ? 'bg-[#E7F4F0] text-[#1F6E58]'
-                            : 'bg-[#FBECEC] text-[#9E3B3B]'
-                        }`}
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isReceivable
+                          ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                          : 'bg-[#FBECEC] text-[#9E3B3B]'
+                          }`}
                       >
                         {isReceivable ? 'Por cobrar' : 'Por pagar'}
                       </span>

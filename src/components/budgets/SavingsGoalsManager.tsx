@@ -303,8 +303,18 @@ export const SavingsGoalsManager: React.FC = () => {
 
       {/* Goals Cards */}
       {savingsGoals.length === 0 ? (
-        <div className="rounded-2xl bg-[#F4F7FB] border border-dashed border-[#DCE4F0] p-5 text-center text-xs text-[#526480]">
-          Aún no tienes metas o eventos programados. Crea uno para que Kibanco aparte la cuota automáticamente.
+        <div className="rounded-2xl bg-[#F4F7FB] border border-dashed border-[#DCE4F0] p-5 text-center space-y-3">
+          <p className="text-xs text-[#526480]">
+            Aún no tienes metas o eventos programados. Crea uno para que Kibanco aparte la cuota automáticamente.
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsCreating(true)}
+            className="px-4 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Crear meta o evento
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
