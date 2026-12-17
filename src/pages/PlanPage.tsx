@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
-  Settings2,
 } from 'lucide-react';
 import { BaselineExpensesConfigurator } from '../components/budgets/BaselineExpensesConfigurator';
 import { QuincenaOverviewCard } from '../components/budgets/QuincenaOverviewCard';
@@ -39,7 +36,9 @@ export const PlanPage: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState(initialQ.year);
   const [selectedMonth, setSelectedMonth] = useState(initialQ.month); // 1-12
   const [selectedHalf, setSelectedHalf] = useState<1 | 2>(initialQ.half);
-  const [showBaselineConfig, setShowBaselineConfig] = useState(false);
+  const [planTab, setPlanTab] = useState<'resumen' | 'categorias' | 'metas'>(
+    'resumen'
+  );
 
   const activeQuincenaKey = buildQuincenaKey(
     selectedYear,
@@ -79,13 +78,13 @@ export const PlanPage: React.FC = () => {
         ]}
       />
       {/* 1. Month Selector + Segmented Switch (1 — 14 | 15 — 31) */}
-      <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-3 space-y-2.5">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3 space-y-2.5">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={handlePrevMonth}
             aria-label="Mes anterior"
-            className="w-8 h-8 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
+            className="w-8 h-8 rounded-lg bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235]"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -98,20 +97,20 @@ export const PlanPage: React.FC = () => {
             type="button"
             onClick={handleNextMonth}
             aria-label="Mes siguiente"
-            className="w-8 h-8 rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235]"
+            className="w-8 h-8 rounded-lg bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235]"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Segmented Quincena Switch: 1 — 14 and 15 — 31 (or actual end day of month) */}
-        <div className="grid grid-cols-2 gap-1.5 bg-[#F4F7FB] p-1 rounded-2xl border border-[#DCE4F0]">
+        {/* Segmented Quincena Switch: 1 — 14 and 15 — 31 */}
+        <div className="grid grid-cols-2 gap-1 bg-[#EDF2F8] p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setSelectedHalf(1)}
-            className={`py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`py-1.5 rounded-lg text-xs font-bold transition-colors ${
               selectedHalf === 1
-                ? 'bg-[#30476B] text-white'
+                ? 'bg-[#FFFFFF] text-[#30476B]'
                 : 'text-[#526480] hover:text-[#162235]'
             }`}
           >
@@ -120,9 +119,9 @@ export const PlanPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedHalf(2)}
-            className={`py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`py-1.5 rounded-lg text-xs font-bold transition-colors ${
               selectedHalf === 2
-                ? 'bg-[#30476B] text-white'
+                ? 'bg-[#FFFFFF] text-[#30476B]'
                 : 'text-[#526480] hover:text-[#162235]'
             }`}
           >
@@ -134,48 +133,72 @@ export const PlanPage: React.FC = () => {
       {/* 2. Card Principal de Quincena */}
       <QuincenaOverviewCard quincenaKey={activeQuincenaKey} />
 
-      {/* 3. Alerta de Pérdida Cambiaria */}
+      {/* 3. Alerta de Pérdida Cambiaria (solo si hay pérdida) */}
       <DevaluationAlertBanner />
 
-      {/* 4. Bloque Compromisos Cashea de la Quincena */}
-      <QuincenaCasheaBlock quincenaKey={activeQuincenaKey} />
-
-      {/* 5. Gestor Visual de Metas, Eventos y Regalos */}
-      <SavingsGoalsManager />
-
-      {/* 6. Semáforo Dinámico por Categoría */}
-      <CategoryBudgetBars quincenaKey={activeQuincenaKey} />
-
-      {/* 7. Configurador de Ingreso Base y Gastos Semanales Estimados */}
-      <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] overflow-hidden">
+      {/* 4. Pestañas de Plan para evitar scroll largo */}
+      <div
+        role="tablist"
+        aria-label="Secciones de Plan"
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#EDF2F8]"
+      >
         <button
           type="button"
-          onClick={() => setShowBaselineConfig((v) => !v)}
-          className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-[#EDF2F8] transition-colors"
+          role="tab"
+          aria-selected={planTab === 'resumen'}
+          onClick={() => setPlanTab('resumen')}
+          className={`py-2 rounded-lg text-xs font-bold transition-colors ${
+            planTab === 'resumen'
+              ? 'bg-[#FFFFFF] text-[#162235]'
+              : 'text-[#526480] hover:text-[#162235]'
+          }`}
         >
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center">
-              <Settings2 className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#162235]">
-                Ingresos y gastos semanales
-              </p>
-            </div>
-          </div>
-          {showBaselineConfig ? (
-            <ChevronUp className="w-4 h-4 text-[#526480]" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-[#526480]" />
-          )}
+          Cashea
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={planTab === 'categorias'}
+          onClick={() => setPlanTab('categorias')}
+          className={`py-2 rounded-lg text-xs font-bold transition-colors ${
+            planTab === 'categorias'
+              ? 'bg-[#FFFFFF] text-[#162235]'
+              : 'text-[#526480] hover:text-[#162235]'
+          }`}
+        >
+          Categorías
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={planTab === 'metas'}
+          onClick={() => setPlanTab('metas')}
+          className={`py-2 rounded-lg text-xs font-bold transition-colors ${
+            planTab === 'metas'
+              ? 'bg-[#FFFFFF] text-[#162235]'
+              : 'text-[#526480] hover:text-[#162235]'
+          }`}
+        >
+          Metas y Base
+        </button>
+      </div>
 
-        {showBaselineConfig && (
-          <div className="p-3 pt-0 border-t border-[#EDF2F8]">
+      {planTab === 'resumen' && (
+        <QuincenaCasheaBlock quincenaKey={activeQuincenaKey} />
+      )}
+
+      {planTab === 'categorias' && (
+        <CategoryBudgetBars quincenaKey={activeQuincenaKey} />
+      )}
+
+      {planTab === 'metas' && (
+        <div className="space-y-4">
+          <SavingsGoalsManager />
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3">
             <BaselineExpensesConfigurator />
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

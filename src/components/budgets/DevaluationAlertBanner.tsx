@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import {
   convertToUsd,
@@ -15,52 +15,30 @@ export const DevaluationAlertBanner: React.FC = () => {
   const totalVesBalance = vesAccounts.reduce((s, a) => s + a.balance, 0);
   const totalLossUsd = getVesDevaluationLossUsd(accounts, rates);
 
-  if (vesAccounts.length === 0 || totalVesBalance <= 0) return null;
-
-  const hasLoss = totalLossUsd >= 0.05;
+  if (vesAccounts.length === 0 || totalVesBalance <= 0 || totalLossUsd < 0.05) {
+    return null;
+  }
 
   return (
-    <section
-      className={`rounded-2xl border p-3.5 transition-all ${
-        hasLoss
-          ? 'bg-[#F5F0E5] border-[#C0B296]'
-          : 'bg-[#FFFFFF] border-[#DCE4F0]'
-      }`}
-    >
+    <section className="rounded-2xl border bg-[#F5F0E5] border-[#C0B296] p-3.5">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
         className="w-full flex items-center justify-between gap-2.5 text-left"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center ${
-              hasLoss
-                ? 'bg-[#F5F0E5] text-[#6B5830]'
-                : 'bg-[#E8EFFA] text-[#1F6E58]'
-            }`}
-          >
-            {hasLoss ? (
-              <AlertTriangle className="w-4 h-4" />
-            ) : (
-              <ShieldCheck className="w-4 h-4" />
-            )}
+          <div className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center bg-[#FFFFFF]/60 text-[#6B5830]">
+            <AlertTriangle className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#162235] truncate">
-              {hasLoss ? (
-                <>
-                  Bolívares en mano · ya perdieron{' '}
-                  <span className="tabular-nums text-[#6B5830]">
-                    {formatCurrency(totalLossUsd, 'USD')}
-                  </span>
-                </>
-              ) : (
-                'Bolívares en mano · sin pérdida cambiaria acumulada'
-              )}
+              Pérdida cambiaria en VES:{' '}
+              <span className="tabular-nums text-[#6B5830]">
+                -{formatCurrency(totalLossUsd, 'USD')}
+              </span>
             </p>
             <p className="text-[11px] text-[#526480]">
-              Total en VES:{' '}
+              Saldo en bolívares:{' '}
               <span className="tabular-nums text-[#162235]">
                 {formatCurrency(totalVesBalance, 'VES')}
               </span>
