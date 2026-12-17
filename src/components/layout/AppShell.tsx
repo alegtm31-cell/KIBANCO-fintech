@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   CalendarRange,
@@ -52,7 +52,105 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setQuickAddOpen,
     setRatesModalOpen,
     isLoadingRates,
+    isQuickAddOpen,
+    isKibaOpen,
+    isSmsModalOpen,
+    isRatesModalOpen,
+    isTutorialOpen,
+    pendingDelete,
   } = useFinanceStore();
+
+  const [exitToastVisible, setExitToastVisible] = useState(false);
+  const exitArmedRef = useRef(false);
+  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handlingPopRef = useRef(false);
+  const depthRef = useRef(0);
+
+  // Initialize history sentinel for Android/iOS back-swipe navigation
+  useEffect(() => {
+    window.history.replaceState({ kbSentinel: 'base' }, '');
+    window.history.pushState({ kbSentinel: 'guard' }, '');
+
+    const onPopState = () => {
+      const s = useFinanceStore.getState();
+      handlingPopRef.current = true;
+
+      if (s.pendingDelete) {
+        s.cancelPendingDelete();
+      } else if (s.isQuickAddOpen) {
+        s.setQuickAddOpen(false);
+      } else if (s.isKibaOpen) {
+        s.setKibaOpen(false);
+      } else if (s.isSmsModalOpen) {
+        s.setSmsModalOpen(false);
+      } else if (s.isRatesModalOpen) {
+        s.setRatesModalOpen(false);
+      } else if (s.isTutorialOpen) {
+        s.setTutorialOpen(false);
+      } else if (s.subView !== 'none') {
+        s.closeSubView();
+      } else if (s.activeTab !== 'inicio') {
+        s.setActiveTab('inicio');
+      } else {
+        // At root (Inicio): require double back-swipe/press to exit
+        if (exitArmedRef.current) {
+          exitArmedRef.current = false;
+          setExitToastVisible(false);
+          if (exitTimerRef.current) {
+            clearTimeout(exitTimerRef.current);
+            exitTimerRef.current = null;
+          }
+          handlingPopRef.current = false;
+          window.history.back();
+          return;
+        }
+
+        exitArmedRef.current = true;
+        setExitToastVisible(true);
+        window.history.pushState({ kbSentinel: 'guard' }, '');
+        if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = setTimeout(() => {
+          exitArmedRef.current = false;
+          setExitToastVisible(false);
+          exitTimerRef.current = null;
+        }, 2500);
+      }
+
+      queueMicrotask(() => {
+        handlingPopRef.current = false;
+      });
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
+    };
+  }, []);
+
+  // Push history entry whenever user navigates deeper inside the app
+  const currentDepth =
+    (activeTab !== 'inicio' ? 1 : 0) +
+    (subView !== 'none' ? 1 : 0) +
+    (isQuickAddOpen ||
+    isKibaOpen ||
+    isSmsModalOpen ||
+    isRatesModalOpen ||
+    isTutorialOpen ||
+    pendingDelete
+      ? 1
+      : 0);
+
+  useEffect(() => {
+    if (handlingPopRef.current) {
+      depthRef.current = currentDepth;
+      return;
+    }
+    if (currentDepth > depthRef.current) {
+      window.history.pushState({ kbDepth: currentDepth }, '');
+    }
+    depthRef.current = currentDepth;
+  }, [currentDepth]);
 
   const currentRateNumber =
     rates.activeRateMode === 'BCV' ? rates.bcvUsd : rates.parallelUsdt;
@@ -192,6 +290,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         {/* Floating Tools FAB & Global Delete Safety Net */}
         <FloatingToolsLauncher />
         <DeleteConfirmAndUndoOverlay />
+
+        {/* Double-Back-to-Exit Toast */}
+        {exitToastVisible && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-[86px] z-50 flex justify-center px-4">
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl bg-[#162235] text-white px-4 py-2.5 text-xs font-semibold"
+            >
+              Desliza o presiona atrás otra vez para salir
+            </div>
+          </div>
+        )}
 
         {/* Modals & Drawers */}
         <OnboardingCardsModal />
