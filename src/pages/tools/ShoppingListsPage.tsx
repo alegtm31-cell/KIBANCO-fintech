@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { convertUsdToVes, formatCurrency } from '../../utils/currency';
+import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 const SHORT_MONTHS = [
   'Ene',
@@ -126,6 +127,17 @@ export const ShoppingListsPage: React.FC = () => {
       </div>
 
       {/* Historical Monthly Market Chart */}
+      <SectionGuideBanner
+        sectionId="compras"
+        title="Listas de Compras e Histórico de Mercado"
+        description="Organiza tus compras del súper con precios estimados en USD o Bs y convierte los ítems marcados en un gasto real al pasar por caja."
+        steps={[
+          'Crea una lista (ej. Mercado quincenal) y agrega productos con su precio estimado.',
+          'Marca las casillas de lo que vas metiendo al carrito para ver el total en tiempo real.',
+          'Al pagar, toca "Liquidar marcados" para registrar el gasto automáticamente en tu cuenta.',
+        ]}
+      />
+
       <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-2.5">
         <div className="flex items-center justify-between">
           <div>

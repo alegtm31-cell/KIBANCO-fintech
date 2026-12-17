@@ -13,6 +13,7 @@ import {
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { convertUsdToVes, formatCurrency } from '../../utils/currency';
 import { formatShortDate } from '../../utils/quincena';
+import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 export const DebtsPage: React.FC = () => {
   const {
@@ -120,6 +121,17 @@ export const DebtsPage: React.FC = () => {
       </div>
 
       {/* KPI Strip */}
+      <SectionGuideBanner
+        sectionId="pagar-cobrar"
+        title="Control de Cuentas por Cobrar y Pagar"
+        description="Lleva el registro de préstamos o deudas personales con fecha límite y registra abonos parciales o totales."
+        steps={[
+          'Toca "+ Nuevo" arriba para anotar lo que te deben (Por cobrar) o lo que debes (Por pagar).',
+          'Usa "Registrar abono" en cada tarjeta para descontar pagos parciales.',
+          'Si eliges una cuenta al abonar, el saldo se suma o descuenta automáticamente en tus movimientos.',
+        ]}
+      />
+
       <div className="grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-3.5">
           <div className="flex items-center gap-1.5 text-[11px] text-[#526480]">
