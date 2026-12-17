@@ -16,6 +16,8 @@ import { OnboardingCardsModal } from './OnboardingCardsModal';
 import { AiAdvisorDrawer } from '../ai/AiAdvisorDrawer';
 import { QuickAddSheet } from '../transactions/QuickAddSheet';
 import { SmsParserModal } from '../transactions/SmsParserModal';
+import { FloatingToolsLauncher } from './FloatingToolsLauncher';
+import { DeleteConfirmAndUndoOverlay } from '../ui/DeleteConfirmAndUndoOverlay';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -186,6 +188,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             })}
           </div>
         </nav>
+
+        {/* Floating Tools FAB & Global Delete Safety Net */}
+        <FloatingToolsLauncher />
+        <DeleteConfirmAndUndoOverlay />
 
         {/* Modals & Drawers */}
         <OnboardingCardsModal />

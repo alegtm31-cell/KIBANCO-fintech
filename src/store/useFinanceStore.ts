@@ -99,6 +99,18 @@ interface AuthUserSummary {
   photoURL: string | null;
 }
 
+export interface PendingDeletePrompt {
+  title: string;
+  detail: string;
+  onConfirm: () => void;
+}
+
+export interface UndoToastState {
+  id: number;
+  message: string;
+  onUndo: () => void;
+}
+
 interface FinanceState {
   // Navigation & UI state
   activeTab: AppTab;
@@ -115,6 +127,8 @@ interface FinanceState {
   dismissedGuides: Record<string, boolean>;
   theme: 'light' | 'dark';
   binanceConfig: BinanceIntegrationConfig;
+  pendingDelete: PendingDeletePrompt | null;
+  undoToast: UndoToastState | null;
 
   // Auth & Mode
   authUser: AuthUserSummary | null;
@@ -154,6 +168,10 @@ interface FinanceState {
   completeOnboarding: () => void;
   toggleSectionGuide: (sectionId: string, dismissed: boolean) => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  confirmPendingDelete: () => void;
+  cancelPendingDelete: () => void;
+  undoLastDelete: () => void;
+  dismissUndoToast: () => void;
   updateBinanceConfig: (patch: Partial<BinanceIntegrationConfig>) => void;
   syncBinanceNow: () => Promise<BinanceSyncResult>;
 
@@ -338,6 +356,26 @@ interface FinanceState {
 
 let bankInboxUnsub: (() => void) | null = null;
 let userDataUnsub: (() => void) | null = null;
+let undoToastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleUndoToast(
+  setFn: (partial: Partial<FinanceState>) => void,
+  message: string,
+  onUndo: () => void
+) {
+  if (undoToastTimer) {
+    clearTimeout(undoToastTimer);
+    undoToastTimer = null;
+  }
+  const id = Date.now();
+  setFn({
+    undoToast: { id, message, onUndo },
+  });
+  undoToastTimer = setTimeout(() => {
+    setFn({ undoToast: null });
+    undoToastTimer = null;
+  }, 7000);
+}
 
 export const useFinanceStore = create<FinanceState>()(
   persist(
@@ -355,6 +393,8 @@ export const useFinanceStore = create<FinanceState>()(
       isTutorialOpen: false,
       dismissedGuides: {},
       theme: 'light',
+      pendingDelete: null,
+      undoToast: null,
       binanceConfig: {
         proxyUrl: (import.meta.env.VITE_BINANCE_PROXY_URL as string | undefined) ?? '',
         apiKey: '',
@@ -410,6 +450,36 @@ export const useFinanceStore = create<FinanceState>()(
           },
         })),
       setTheme: (theme) => set({ theme }),
+
+      confirmPendingDelete: () => {
+        const pending = get().pendingDelete;
+        set({ pendingDelete: null });
+        if (pending) {
+          pending.onConfirm();
+        }
+      },
+
+      cancelPendingDelete: () => set({ pendingDelete: null }),
+
+      undoLastDelete: () => {
+        if (undoToastTimer) {
+          clearTimeout(undoToastTimer);
+          undoToastTimer = null;
+        }
+        const toast = get().undoToast;
+        set({ undoToast: null });
+        if (toast) {
+          toast.onUndo();
+        }
+      },
+
+      dismissUndoToast: () => {
+        if (undoToastTimer) {
+          clearTimeout(undoToastTimer);
+          undoToastTimer = null;
+        }
+        set({ undoToast: null });
+      },
 
       updateBinanceConfig: (patch) =>
         set((state) => ({
@@ -535,15 +605,32 @@ export const useFinanceStore = create<FinanceState>()(
 
       removeWeeklyBaselineExpense: (id) => {
         const current = get().financialProfile;
-        const nextProfile: FinancialProfile = {
-          ...current,
-          weeklyBaselineExpenses: current.weeklyBaselineExpenses.filter(
-            (x) => x.id !== id
-          ),
-        };
-        set({ financialProfile: nextProfile });
-        const uid = get().authUser?.uid;
-        if (uid) void persistFinancialProfile(uid, nextProfile);
+        const target = current.weeklyBaselineExpenses.find((x) => x.id === id);
+        if (!target) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar gasto base "${target.name}"?`,
+            detail: `${formatCurrency(target.amount, target.currency)} / semana dejará de descontarse de tu presupuesto diario.`,
+            onConfirm: () => {
+              const prevProfile = get().financialProfile;
+              const nextProfile: FinancialProfile = {
+                ...prevProfile,
+                weeklyBaselineExpenses: prevProfile.weeklyBaselineExpenses.filter(
+                  (x) => x.id !== id
+                ),
+              };
+              set({ financialProfile: nextProfile });
+              const uid = get().authUser?.uid;
+              if (uid) void persistFinancialProfile(uid, nextProfile);
+
+              scheduleUndoToast(set, `Gasto base "${target.name}" eliminado`, () => {
+                set({ financialProfile: prevProfile });
+                const currentUid = get().authUser?.uid;
+                if (currentUid) void persistFinancialProfile(currentUid, prevProfile);
+              });
+            },
+          },
+        });
       },
 
       setCategoryBudgetAllocation: (quincenaKey, categoryId, amountUsd) => {
@@ -676,12 +763,30 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       deleteSavingsGoal: (goalId) => {
-        const state = get();
+        const goal = get().savingsGoals.find((g) => g.id === goalId);
+        if (!goal) return;
         set({
-          savingsGoals: state.savingsGoals.filter((g) => g.id !== goalId),
+          pendingDelete: {
+            title: `¿Eliminar meta "${goal.name}"?`,
+            detail: `Meta de ${formatCurrency(goal.targetAmountUsd, 'USD')} (ahorrado ${formatCurrency(goal.savedAmountUsd, 'USD')}).`,
+            onConfirm: () => {
+              const state = get();
+              set({
+                savingsGoals: state.savingsGoals.filter((g) => g.id !== goalId),
+              });
+              const uid = state.authUser?.uid;
+              if (uid) void deleteSavingsGoalDoc(uid, goalId);
+
+              scheduleUndoToast(set, `Meta "${goal.name}" eliminada`, () => {
+                set((s) => ({
+                  savingsGoals: [goal, ...s.savingsGoals.filter((g) => g.id !== goal.id)],
+                }));
+                const currentUid = get().authUser?.uid;
+                if (currentUid) void persistSavingsGoal(currentUid, goal);
+              });
+            },
+          },
         });
-        const uid = state.authUser?.uid;
-        if (uid) void deleteSavingsGoalDoc(uid, goalId);
       },
 
       payCasheaInstallment: (payload) => {
@@ -864,63 +969,197 @@ export const useFinanceStore = create<FinanceState>()(
           (t) => t.source === 'cashea' && t.note.includes(expectedToken)
         );
         if (matchingTx) {
-          get().deleteTransaction(matchingTx.id);
+          const cur = get();
+          const updatedAccounts: Account[] = [];
+          const nextAccounts = cur.accounts.map((acc) => {
+            if (matchingTx.type === 'expense' && acc.id === matchingTx.accountId) {
+              const nextBal = Number((acc.balance + matchingTx.amountOriginal).toFixed(2));
+              const nextCost =
+                acc.currency === 'VES'
+                  ? Number((acc.costBasisUsd + matchingTx.amountUsdEquivalent).toFixed(2))
+                  : convertToUsd(nextBal, acc.currency, cur.rates, acc.rateType);
+              const updated = { ...acc, balance: nextBal, costBasisUsd: nextCost };
+              updatedAccounts.push(updated);
+              return updated;
+            }
+            return acc;
+          });
+          set({
+            accounts: nextAccounts,
+            transactions: cur.transactions.filter((t) => t.id !== matchingTx.id),
+          });
+          const curUid = cur.authUser?.uid;
+          if (curUid) {
+            void deleteTransactionDoc(curUid, matchingTx.id);
+            for (const acc of updatedAccounts) {
+              void persistAccount(curUid, acc);
+            }
+          }
         }
       },
 
       deleteCasheaPurchase: (purchaseId: string) => {
-        const state = get();
+        const purchase = get().casheaPurchases.find((p) => p.id === purchaseId);
+        if (!purchase) return;
+        const pendingCount = purchase.installments.filter(
+          (i) => i.status === 'pending'
+        ).length;
         set({
-          casheaPurchases: state.casheaPurchases.filter((p) => p.id !== purchaseId),
+          pendingDelete: {
+            title: `¿Eliminar compra Cashea "${purchase.merchant}"?`,
+            detail:
+              pendingCount > 0
+                ? `Tiene ${pendingCount} ${pendingCount === 1 ? 'cuota pendiente' : 'cuotas pendientes'} y liberará ese cupo.`
+                : `Compra completada por ${formatCurrency(purchase.totalAmountUsd, 'USD')}.`,
+            onConfirm: () => {
+              const state = get();
+              set({
+                casheaPurchases: state.casheaPurchases.filter(
+                  (p) => p.id !== purchaseId
+                ),
+              });
+              const uid = state.authUser?.uid;
+              if (uid) {
+                void deleteCasheaPurchaseDoc(uid, purchaseId);
+              }
+
+              scheduleUndoToast(
+                set,
+                `Compra "${purchase.merchant}" eliminada`,
+                () => {
+                  set((s) => ({
+                    casheaPurchases: [
+                      purchase,
+                      ...s.casheaPurchases.filter((p) => p.id !== purchase.id),
+                    ],
+                  }));
+                  const currentUid = get().authUser?.uid;
+                  if (currentUid) void persistCasheaPurchase(currentUid, purchase);
+                }
+              );
+            },
+          },
         });
-        const uid = state.authUser?.uid;
-        if (uid) {
-          void deleteCasheaPurchaseDoc(uid, purchaseId);
-        }
       },
 
       deleteTransaction: (txId) => {
-        const state = get();
-        const tx = state.transactions.find((t) => t.id === txId);
+        const tx = get().transactions.find((t) => t.id === txId);
         if (!tx) return;
-
-        const updatedAccounts: Account[] = [];
-        const nextAccounts = state.accounts.map((acc) => {
-          if (tx.type === 'expense' && acc.id === tx.accountId) {
-            const nextBal = Number((acc.balance + tx.amountOriginal).toFixed(2));
-            const nextCost =
-              acc.currency === 'VES'
-                ? Number((acc.costBasisUsd + tx.amountUsdEquivalent).toFixed(2))
-                : convertToUsd(nextBal, acc.currency, state.rates, acc.rateType);
-            const updated = { ...acc, balance: nextBal, costBasisUsd: nextCost };
-            updatedAccounts.push(updated);
-            return updated;
-          }
-          if (tx.type === 'income' && acc.id === tx.accountId) {
-            const nextBal = Math.max(0, Number((acc.balance - tx.amountOriginal).toFixed(2)));
-            const nextCost =
-              acc.currency === 'VES'
-                ? Math.max(0, Number((acc.costBasisUsd - tx.amountUsdEquivalent).toFixed(2)))
-                : convertToUsd(nextBal, acc.currency, state.rates, acc.rateType);
-            const updated = { ...acc, balance: nextBal, costBasisUsd: nextCost };
-            updatedAccounts.push(updated);
-            return updated;
-          }
-          return acc;
-        });
-
+        const label = tx.note?.trim() || 'Movimiento';
         set({
-          accounts: nextAccounts,
-          transactions: state.transactions.filter((t) => t.id !== txId),
-        });
+          pendingDelete: {
+            title: '¿Eliminar este movimiento?',
+            detail: `${label} (${formatCurrency(tx.amountOriginal, tx.currencyOriginal)}) — se revertirá el efecto en el saldo de la cuenta.`,
+            onConfirm: () => {
+              const state = get();
+              const targetTx = state.transactions.find((t) => t.id === txId);
+              if (!targetTx) return;
 
-        const uid = state.authUser?.uid;
-        if (uid) {
-          void deleteTransactionDoc(uid, txId);
-          for (const acc of updatedAccounts) {
-            void persistAccount(uid, acc);
-          }
-        }
+              const prevAccountSnapshot = state.accounts.find(
+                (a) => a.id === targetTx.accountId
+              );
+              const updatedAccounts: Account[] = [];
+              const nextAccounts = state.accounts.map((acc) => {
+                if (targetTx.type === 'expense' && acc.id === targetTx.accountId) {
+                  const nextBal = Number(
+                    (acc.balance + targetTx.amountOriginal).toFixed(2)
+                  );
+                  const nextCost =
+                    acc.currency === 'VES'
+                      ? Number(
+                          (
+                            acc.costBasisUsd + targetTx.amountUsdEquivalent
+                          ).toFixed(2)
+                        )
+                      : convertToUsd(
+                          nextBal,
+                          acc.currency,
+                          state.rates,
+                          acc.rateType
+                        );
+                  const updated = {
+                    ...acc,
+                    balance: nextBal,
+                    costBasisUsd: nextCost,
+                  };
+                  updatedAccounts.push(updated);
+                  return updated;
+                }
+                if (targetTx.type === 'income' && acc.id === targetTx.accountId) {
+                  const nextBal = Math.max(
+                    0,
+                    Number((acc.balance - targetTx.amountOriginal).toFixed(2))
+                  );
+                  const nextCost =
+                    acc.currency === 'VES'
+                      ? Math.max(
+                          0,
+                          Number(
+                            (
+                              acc.costBasisUsd - targetTx.amountUsdEquivalent
+                            ).toFixed(2)
+                          )
+                        )
+                      : convertToUsd(
+                          nextBal,
+                          acc.currency,
+                          state.rates,
+                          acc.rateType
+                        );
+                  const updated = {
+                    ...acc,
+                    balance: nextBal,
+                    costBasisUsd: nextCost,
+                  };
+                  updatedAccounts.push(updated);
+                  return updated;
+                }
+                return acc;
+              });
+
+              set({
+                accounts: nextAccounts,
+                transactions: state.transactions.filter((t) => t.id !== txId),
+              });
+
+              const uid = state.authUser?.uid;
+              if (uid) {
+                void deleteTransactionDoc(uid, txId);
+                for (const acc of updatedAccounts) {
+                  void persistAccount(uid, acc);
+                }
+              }
+
+              scheduleUndoToast(set, `Movimiento eliminado`, () => {
+                const s = get();
+                const restoredAccounts: Account[] = [];
+                const nextAccs = s.accounts.map((acc) => {
+                  if (acc.id !== targetTx.accountId) return acc;
+                  if (prevAccountSnapshot) {
+                    restoredAccounts.push(prevAccountSnapshot);
+                    return prevAccountSnapshot;
+                  }
+                  return acc;
+                });
+                const nextTxs = [
+                  targetTx,
+                  ...s.transactions.filter((t) => t.id !== targetTx.id),
+                ].sort(
+                  (a, b) =>
+                    new Date(b.date).getTime() - new Date(a.date).getTime()
+                );
+                set({ accounts: nextAccs, transactions: nextTxs });
+                const currentUid = s.authUser?.uid;
+                if (currentUid) {
+                  void persistTransaction(currentUid, targetTx);
+                  for (const acc of restoredAccounts) {
+                    void persistAccount(currentUid, acc);
+                  }
+                }
+              });
+            },
+          },
+        });
       },
 
       reconcileAccountBalance: (accountId, realBalance, note, skipTransaction) => {
@@ -1173,9 +1412,32 @@ export const useFinanceStore = create<FinanceState>()(
       deleteAccount: (accountId) => {
         const state = get();
         if (state.accounts.length <= 1) return;
-        set({ accounts: state.accounts.filter((a) => a.id !== accountId) });
-        const uid = state.authUser?.uid;
-        if (uid) void deleteAccountDoc(uid, accountId);
+        const account = state.accounts.find((a) => a.id === accountId);
+        if (!account) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar cuenta "${account.name}"?`,
+            detail: `Saldo actual: ${formatCurrency(account.balance, account.currency)}.`,
+            onConfirm: () => {
+              const cur = get();
+              if (cur.accounts.length <= 1) return;
+              set({ accounts: cur.accounts.filter((a) => a.id !== accountId) });
+              const uid = cur.authUser?.uid;
+              if (uid) void deleteAccountDoc(uid, accountId);
+
+              scheduleUndoToast(set, `Cuenta "${account.name}" eliminada`, () => {
+                set((s) => ({
+                  accounts: [
+                    ...s.accounts.filter((a) => a.id !== account.id),
+                    account,
+                  ],
+                }));
+                const currentUid = get().authUser?.uid;
+                if (currentUid) void persistAccount(currentUid, account);
+              });
+            },
+          },
+        });
       },
 
       addCategory: (payload) => {
@@ -1216,11 +1478,32 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       deleteCategory: (categoryId) => {
-        set((state) => ({
-          categories: state.categories.filter((c) => c.id !== categoryId),
-        }));
-        const uid = get().authUser?.uid;
-        if (uid) void deleteCategoryDoc(uid, categoryId);
+        const cat = get().categories.find((c) => c.id === categoryId);
+        if (!cat) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar categoría "${cat.name}"?`,
+            detail: 'Se quitará de la lista de categorías disponibles.',
+            onConfirm: () => {
+              set((state) => ({
+                categories: state.categories.filter((c) => c.id !== categoryId),
+              }));
+              const uid = get().authUser?.uid;
+              if (uid) void deleteCategoryDoc(uid, categoryId);
+
+              scheduleUndoToast(set, `Categoría "${cat.name}" eliminada`, () => {
+                set((s) => ({
+                  categories: [
+                    ...s.categories.filter((c) => c.id !== cat.id),
+                    cat,
+                  ],
+                }));
+                const currentUid = get().authUser?.uid;
+                if (currentUid) void persistCategory(currentUid, cat);
+              });
+            },
+          },
+        });
       },
 
       addSubcategory: (categoryId, name) => {
@@ -1245,21 +1528,46 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       removeSubcategory: (categoryId, subcategoryId) => {
-        const state = get();
-        let updated: Category | null = null;
-        const next = state.categories.map((c) => {
-          if (c.id !== categoryId) return c;
-          updated = {
-            ...c,
-            subcategories: c.subcategories.filter(
-              (s) => s.id !== subcategoryId
-            ),
-          };
-          return updated;
+        const prevCat = get().categories.find((c) => c.id === categoryId);
+        const sub = prevCat?.subcategories.find((s) => s.id === subcategoryId);
+        if (!prevCat || !sub) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar subcategoría "${sub.name}"?`,
+            detail: `Pertenece a la categoría "${prevCat.name}".`,
+            onConfirm: () => {
+              const state = get();
+              let updated: Category | null = null;
+              const next = state.categories.map((c) => {
+                if (c.id !== categoryId) return c;
+                updated = {
+                  ...c,
+                  subcategories: c.subcategories.filter(
+                    (s) => s.id !== subcategoryId
+                  ),
+                };
+                return updated;
+              });
+              set({ categories: next });
+              const uid = state.authUser?.uid;
+              if (uid && updated) void persistCategory(uid, updated);
+
+              scheduleUndoToast(
+                set,
+                `Subcategoría "${sub.name}" eliminada`,
+                () => {
+                  set((s) => ({
+                    categories: s.categories.map((c) =>
+                      c.id === prevCat.id ? prevCat : c
+                    ),
+                  }));
+                  const currentUid = get().authUser?.uid;
+                  if (currentUid) void persistCategory(currentUid, prevCat);
+                }
+              );
+            },
+          },
         });
-        set({ categories: next });
-        const uid = state.authUser?.uid;
-        if (uid && updated) void persistCategory(uid, updated);
       },
 
       addPaymentMethod: (label) => {
@@ -1273,9 +1581,25 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       removePaymentMethod: (label) => {
-        set((state) => ({
-          paymentMethods: state.paymentMethods.filter((m) => m !== label),
-        }));
+        if (!get().paymentMethods.includes(label)) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar método "${label}"?`,
+            detail: 'Se quitará de los métodos rápidos de pago.',
+            onConfirm: () => {
+              set((state) => ({
+                paymentMethods: state.paymentMethods.filter((m) => m !== label),
+              }));
+              scheduleUndoToast(set, `Método "${label}" eliminado`, () => {
+                set((s) => ({
+                  paymentMethods: s.paymentMethods.includes(label)
+                    ? s.paymentMethods
+                    : [...s.paymentMethods, label],
+                }));
+              });
+            },
+          },
+        });
       },
 
       addMulticurrencyTransfer: (payload) => {
@@ -1756,11 +2080,33 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       deleteDebtItem: (debtId) => {
-        set((state) => ({
-          debts: state.debts.filter((d) => d.id !== debtId),
-        }));
-        const uid = get().authUser?.uid;
-        if (uid) void deleteDebtDoc(uid, debtId);
+        const debt = get().debts.find((d) => d.id === debtId);
+        if (!debt) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar registro de "${debt.person}"?`,
+            detail: `${debt.direction === 'receivable' ? 'Por cobrar' : 'Por pagar'}: ${formatCurrency(debt.totalAmountUsd, 'USD')}.`,
+            onConfirm: () => {
+              set((state) => ({
+                debts: state.debts.filter((d) => d.id !== debtId),
+              }));
+              const uid = get().authUser?.uid;
+              if (uid) void deleteDebtDoc(uid, debtId);
+
+              scheduleUndoToast(
+                set,
+                `Registro de "${debt.person}" eliminado`,
+                () => {
+                  set((s) => ({
+                    debts: [debt, ...s.debts.filter((d) => d.id !== debt.id)],
+                  }));
+                  const currentUid = get().authUser?.uid;
+                  if (currentUid) void persistDebt(currentUid, debt);
+                }
+              );
+            },
+          },
+        });
       },
 
       createShoppingList: (title) => {
@@ -1778,11 +2124,34 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       deleteShoppingList: (listId) => {
-        set((state) => ({
-          shoppingLists: state.shoppingLists.filter((l) => l.id !== listId),
-        }));
-        const uid = get().authUser?.uid;
-        if (uid) void deleteShoppingListDoc(uid, listId);
+        const list = get().shoppingLists.find((l) => l.id === listId);
+        if (!list) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar lista "${list.title}"?`,
+            detail: `Contiene ${list.items.length} ${list.items.length === 1 ? 'ítem' : 'ítems'}.`,
+            onConfirm: () => {
+              set((state) => ({
+                shoppingLists: state.shoppingLists.filter(
+                  (l) => l.id !== listId
+                ),
+              }));
+              const uid = get().authUser?.uid;
+              if (uid) void deleteShoppingListDoc(uid, listId);
+
+              scheduleUndoToast(set, `Lista "${list.title}" eliminada`, () => {
+                set((s) => ({
+                  shoppingLists: [
+                    list,
+                    ...s.shoppingLists.filter((l) => l.id !== list.id),
+                  ],
+                }));
+                const currentUid = get().authUser?.uid;
+                if (currentUid) void persistShoppingList(currentUid, list);
+              });
+            },
+          },
+        });
       },
 
       addShoppingListItem: (listId, name, amount, currency) => {
@@ -1841,20 +2210,41 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       removeShoppingListItem: (listId, itemId) => {
-        const state = get();
-        const target = state.shoppingLists.find((l) => l.id === listId);
-        if (!target) return;
-        const updated: ShoppingList = {
-          ...target,
-          items: target.items.filter((it) => it.id !== itemId),
-        };
+        const prevList = get().shoppingLists.find((l) => l.id === listId);
+        const item = prevList?.items.find((it) => it.id === itemId);
+        if (!prevList || !item) return;
         set({
-          shoppingLists: state.shoppingLists.map((l) =>
-            l.id === listId ? updated : l
-          ),
+          pendingDelete: {
+            title: `¿Eliminar "${item.name}" de la lista?`,
+            detail: `Estimado: ${formatCurrency(item.estimatedUsd, 'USD')}.`,
+            onConfirm: () => {
+              const state = get();
+              const target = state.shoppingLists.find((l) => l.id === listId);
+              if (!target) return;
+              const updated: ShoppingList = {
+                ...target,
+                items: target.items.filter((it) => it.id !== itemId),
+              };
+              set({
+                shoppingLists: state.shoppingLists.map((l) =>
+                  l.id === listId ? updated : l
+                ),
+              });
+              const uid = state.authUser?.uid;
+              if (uid) void persistShoppingList(uid, updated);
+
+              scheduleUndoToast(set, `"${item.name}" eliminado`, () => {
+                set((s) => ({
+                  shoppingLists: s.shoppingLists.map((l) =>
+                    l.id === prevList.id ? prevList : l
+                  ),
+                }));
+                const currentUid = get().authUser?.uid;
+                if (currentUid) void persistShoppingList(currentUid, prevList);
+              });
+            },
+          },
         });
-        const uid = state.authUser?.uid;
-        if (uid) void persistShoppingList(uid, updated);
       },
 
       checkoutCheckedShoppingItems: (listId, accountId) => {
@@ -1925,13 +2315,38 @@ export const useFinanceStore = create<FinanceState>()(
       },
 
       deleteRecurringPayment: (recId) => {
-        set((state) => ({
-          recurringPayments: state.recurringPayments.filter(
-            (r) => r.id !== recId
-          ),
-        }));
-        const uid = get().authUser?.uid;
-        if (uid) void deleteRecurringPaymentDoc(uid, recId);
+        const rec = get().recurringPayments.find((r) => r.id === recId);
+        if (!rec) return;
+        set({
+          pendingDelete: {
+            title: `¿Eliminar pago recurrente "${rec.name}"?`,
+            detail: `${formatCurrency(rec.amount, rec.currency)} el día ${rec.dayOfMonth} de cada mes.`,
+            onConfirm: () => {
+              set((state) => ({
+                recurringPayments: state.recurringPayments.filter(
+                  (r) => r.id !== recId
+                ),
+              }));
+              const uid = get().authUser?.uid;
+              if (uid) void deleteRecurringPaymentDoc(uid, recId);
+
+              scheduleUndoToast(
+                set,
+                `Pago recurrente "${rec.name}" eliminado`,
+                () => {
+                  set((s) => ({
+                    recurringPayments: [
+                      ...s.recurringPayments.filter((r) => r.id !== rec.id),
+                      rec,
+                    ],
+                  }));
+                  const currentUid = get().authUser?.uid;
+                  if (currentUid) void persistRecurringPayment(currentUid, rec);
+                }
+              );
+            },
+          },
+        });
       },
 
       executeRecurringPaymentNow: (recId, accountId) => {

@@ -5,23 +5,18 @@ import {
   ChevronRight,
   Cloud,
   CloudOff,
-  CreditCard,
   DatabaseBackup,
   Download,
   FileJson,
-  HandCoins,
   HelpCircle,
-  Landmark,
   Link2,
   LogIn,
   LogOut,
   Moon,
   RefreshCw,
-  Repeat,
   RotateCcw,
   Scale,
   ShieldAlert,
-  ShoppingCart,
   Sun,
   Tag,
 } from 'lucide-react';
@@ -34,13 +29,10 @@ import {
   parseAndValidateBackupJson,
   triggerFileDownload,
 } from '../services/exportService';
-import { calculateCasheaSummary } from '../utils/casheaCalculator';
-import { formatCurrency, getExchangeGapPct } from '../utils/currency';
-import { getQuincenaKey } from '../utils/quincena';
+import { getExchangeGapPct } from '../utils/currency';
 
 export const ToolsPage: React.FC = () => {
   const {
-    openAccountsView,
     openSubView,
     theme,
     setTheme,
@@ -60,7 +52,6 @@ export const ToolsPage: React.FC = () => {
     debts,
     shoppingLists,
     recurringPayments,
-    bankInbox,
     subscription,
     resetDemoData,
     restoreFullBackup,
@@ -75,15 +66,7 @@ export const ToolsPage: React.FC = () => {
     message: string;
   } | null>(null);
 
-  const pendingInbox = bankInbox.filter((m) => !m.processed).length;
-  const casheaSummary = calculateCasheaSummary(
-    casheaProfile,
-    casheaPurchases,
-    getQuincenaKey()
-  );
   const gapPct = getExchangeGapPct(rates);
-  const openDebtsCount = debts.filter((d) => d.status === 'open').length;
-  const activeRecurringCount = recurringPayments.filter((r) => r.active).length;
 
   const handleCsvDownload = () => {
     const csv = exportTransactionsToCsv(transactions, accounts, categories);
@@ -161,7 +144,7 @@ export const ToolsPage: React.FC = () => {
       />
 
       {/* Apariencia: Modo Claro / Modo Oscuro */}
-      <section className="kb-card rounded-2xl p-4 flex items-center justify-between gap-3">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center">
             {theme === 'dark' ? (
@@ -207,7 +190,7 @@ export const ToolsPage: React.FC = () => {
       </section>
 
       {/* Cloud Sync & Subscription Status */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
@@ -305,37 +288,9 @@ export const ToolsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Advanced Modules */}
+      {/* Configuration & Exchange Modules (Operational tools moved to bottom-right FAB) */}
       <section className="space-y-2.5">
-        {/* 1. Cuentas & Sync Bancario */}
-        <button
-          onClick={() => openAccountsView(null)}
-          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center">
-              <Landmark className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="text-xs font-bold text-[#162235]">
-                  Cuentas, Bancos & Sync
-                </p>
-                {pendingInbox > 0 && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#E8EFFA] text-[#30476B]">
-                    {pendingInbox} nuevos
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-[#526480]">
-                Bancos, wallets y saldos
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#526480]" />
-        </button>
-
-        {/* 1b. Categorías, Subcategorías y Tipos de Pago */}
+        {/* Categorías, Subcategorías y Tipos de Pago */}
         <button
           onClick={() => openSubView('categorias')}
           className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
@@ -356,7 +311,7 @@ export const ToolsPage: React.FC = () => {
           <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
 
-        {/* 1c. Conectar Binance (Solo Lectura) y Gmail (Cashea + Bancos) */}
+        {/* Conectar Binance (Solo Lectura) y Gmail (Cashea + Bancos) */}
         <button
           onClick={() => openSubView('integraciones')}
           className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
@@ -377,33 +332,7 @@ export const ToolsPage: React.FC = () => {
           <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
 
-        {/* 2. Gestor Completo de Cashea */}
-        <button
-          onClick={() => openSubView('cashea')}
-          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#C0B296] p-3.5 flex items-center justify-between text-left transition-all"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F5F0E5] text-[#6B5830] flex items-center justify-center">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="text-xs font-bold text-[#162235]">
-                  Gestor Cashea & Excedente
-                </p>
-                <span className="text-[10px] tabular-nums font-bold text-[#1F6E58]">
-                  {formatCurrency(casheaSummary.availableUsd, 'USD')} disp.
-                </span>
-              </div>
-              <p className="text-[11px] text-[#526480]">
-                Cupo, excedente y cuotas
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#526480]" />
-        </button>
-
-        {/* 3. Calculadora de Arbitraje / Brecha Cambiaria */}
+        {/* Calculadora de Arbitraje / Brecha Cambiaria */}
         <button
           onClick={() => openSubView('arbitraje')}
           className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3.5 flex items-center justify-between text-left transition-all"
@@ -421,53 +350,15 @@ export const ToolsPage: React.FC = () => {
                   +{gapPct.toFixed(1)}%
                 </span>
               </div>
-              <p className="text-[11px] text-[#526480]">
-                Bs vs Divisas
-              </p>
+              <p className="text-[11px] text-[#526480]">Bs vs Divisas</p>
             </div>
           </div>
           <ChevronRight className="w-4 h-4 text-[#526480]" />
         </button>
-
-        {/* Grid of 3 Practical Organizers: Pagar/Cobrar | Lista de Compras | Recurrentes */}
-        <div className="grid grid-cols-3 gap-2 pt-1">
-          <button
-            onClick={() => openSubView('deudas')}
-            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#C2E2D8] p-3 text-left transition-all"
-          >
-            <HandCoins className="w-5 h-5 text-[#1F6E58] mb-2" />
-            <p className="text-xs font-bold text-[#162235]">Pagar / Cobrar</p>
-            <p className="text-[10px] text-[#526480] mt-0.5">
-              {openDebtsCount} activas
-            </p>
-          </button>
-
-          <button
-            onClick={() => openSubView('compras')}
-            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3 text-left transition-all"
-          >
-            <ShoppingCart className="w-5 h-5 text-[#30476B] mb-2" />
-            <p className="text-xs font-bold text-[#162235]">Compras</p>
-            <p className="text-[10px] text-[#526480] mt-0.5">
-              {shoppingLists.length} listas + gráfica
-            </p>
-          </button>
-
-          <button
-            onClick={() => openSubView('recurrentes')}
-            className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] hover:border-[#788BAB] p-3 text-left transition-all"
-          >
-            <Repeat className="w-5 h-5 text-[#788BAB] mb-2" />
-            <p className="text-xs font-bold text-[#162235]">Recurrentes</p>
-            <p className="text-[10px] text-[#526480] mt-0.5">
-              {activeRecurringCount} fijos/mes
-            </p>
-          </button>
-        </div>
       </section>
 
       {/* Exportación y Respaldo (Compact 3-button row) */}
-      <section className="kb-card rounded-2xl p-4 space-y-3">
+      <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
         <h2 className="text-sm font-bold text-[#162235]">
           Exportar y respaldar
         </h2>
@@ -550,7 +441,7 @@ export const ToolsPage: React.FC = () => {
       </button>
 
       {/* Aviso Legal e Independencia */}
-      <section className="rounded-3xl bg-[#F4F7FB] border border-[#DCE4F0] p-4 flex items-start gap-3">
+      <section className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-4 flex items-start gap-3">
         <ShieldAlert className="w-5 h-5 text-[#526480] shrink-0 mt-0.5" />
         <div className="space-y-1">
           <h3 className="text-xs font-bold text-[#162235]">
