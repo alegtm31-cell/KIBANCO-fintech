@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import { TAB_BACK_LABELS } from '../../types/finance';
 import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 const COLOR_PALETTE = [
@@ -28,6 +29,7 @@ export const CategoriesPage: React.FC = () => {
   const {
     categories,
     paymentMethods,
+    activeTab,
     closeSubView,
     addCategory,
     updateCategory,
@@ -110,7 +112,7 @@ export const CategoriesPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">
           Categorías y Pagos

@@ -185,14 +185,11 @@ export const TransactionsPage: React.FC = () => {
     <div className="space-y-3.5">
       {/* Header + SMS Parser Shortcut + View Mode Switch */}
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-base font-bold text-[#162235]">Movimientos</h1>
-          <p className="text-[11px] text-[#526480]">
-            {visibleList.length}{' '}
-            {visibleList.length === 1 ? 'registro' : 'registros'}
-            {selectedDayKey ? ` · ${selectedDayKey}` : ''}
-          </p>
-        </div>
+        <p className="text-xs font-medium text-[#526480] tabular-nums">
+          {visibleList.length}{' '}
+          {visibleList.length === 1 ? 'registro' : 'registros'}
+          {selectedDayKey ? ` · ${selectedDayKey}` : ''}
+        </p>
 
         <div className="flex items-center gap-2">
           <button

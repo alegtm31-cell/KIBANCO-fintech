@@ -8,7 +8,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
-import type { CurrencyCode } from '../../types/finance';
+import { TAB_BACK_LABELS, type CurrencyCode } from '../../types/finance';
 import { convertToUsd, formatCurrency } from '../../utils/currency';
 import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
@@ -18,6 +18,7 @@ export const RecurringPage: React.FC = () => {
     categories,
     accounts,
     rates,
+    activeTab,
     closeSubView,
     addRecurringPayment,
     toggleRecurringPayment,
@@ -82,7 +83,7 @@ export const RecurringPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">
           Movimientos Recurrentes

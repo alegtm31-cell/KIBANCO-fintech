@@ -7,6 +7,7 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import { TAB_BACK_LABELS } from '../../types/finance';
 import {
   formatCurrency,
   formatRate,
@@ -15,7 +16,7 @@ import {
 import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 export const ArbitragePage: React.FC = () => {
-  const { rates, closeSubView } = useFinanceStore();
+  const { rates, activeTab, closeSubView } = useFinanceStore();
 
   // Default example: Commerce charges $40 at BCV in Bs, or $35 cash promo in USD
   const [priceUsdStr, setPriceUsdStr] = useState('36');
@@ -61,7 +62,7 @@ export const ArbitragePage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">
           Arbitraje / Brecha VE

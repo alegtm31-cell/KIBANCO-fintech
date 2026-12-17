@@ -13,7 +13,12 @@ import {
   X,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
-import type { Account, CurrencyCode, RateMode } from '../../types/finance';
+import {
+  TAB_BACK_LABELS,
+  type Account,
+  type CurrencyCode,
+  type RateMode,
+} from '../../types/finance';
 import {
   convertToUsd,
   formatCurrency,
@@ -33,6 +38,7 @@ export const AccountsPage: React.FC = () => {
     rates,
     categories,
     bankInbox,
+    activeTab,
     closeSubView,
     openSubView,
     addAccount,
@@ -120,7 +126,7 @@ export const AccountsPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Volver
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">
           Cuentas y Bancos

@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import { TAB_BACK_LABELS } from '../../types/finance';
 import { convertUsdToVes, formatCurrency } from '../../utils/currency';
 import { formatShortDate } from '../../utils/quincena';
 import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
@@ -20,6 +21,7 @@ export const DebtsPage: React.FC = () => {
     debts,
     accounts,
     rates,
+    activeTab,
     closeSubView,
     addDebtItem,
     registerDebtPayment,
@@ -101,7 +103,7 @@ export const DebtsPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">Pagar / Cobrar</h1>
         <button

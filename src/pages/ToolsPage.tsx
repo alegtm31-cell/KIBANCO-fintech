@@ -128,10 +128,6 @@ export const ToolsPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-base font-bold text-[#162235]">Herramientas</h1>
-      </div>
-
       <SectionGuideBanner
         sectionId="herramientas"
         title="Tu suite financiera completa"

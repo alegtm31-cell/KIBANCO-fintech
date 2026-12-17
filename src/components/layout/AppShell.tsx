@@ -169,15 +169,28 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             {/* Brand Mark */}
             <button
               onClick={() => setActiveTab('inicio')}
-              className="flex items-center gap-2.5 text-left"
+              className="flex items-center gap-2 text-left group"
               aria-label="Ir al inicio de Kibanco"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#30476B] flex items-center justify-center shadow-xs">
-                <span className="font-bold text-sm tracking-tight text-white">
-                  K
-                </span>
-              </div>
-              <span className="font-serif font-bold text-lg tracking-tight text-[#162235]">
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 32 32"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-200 group-active:scale-95"
+              >
+                <rect width="32" height="32" rx="9" fill="#30476B" />
+                <rect x="9" y="8" width="3" height="16" rx="1.5" fill="#FFFFFF" />
+                <path
+                  d="M22 8.5L13.5 16L22 23.5"
+                  stroke="#C0B296"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="font-serif font-semibold text-[19px] tracking-[-0.025em] text-[#162235] leading-none">
                 Kibanco
               </span>
             </button>

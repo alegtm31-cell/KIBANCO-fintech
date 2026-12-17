@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import { TAB_BACK_LABELS } from '../../types/finance';
 import { convertUsdToVes, formatCurrency } from '../../utils/currency';
 import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
@@ -40,6 +41,7 @@ export const ShoppingListsPage: React.FC = () => {
     transactions,
     accounts,
     rates,
+    activeTab,
     closeSubView,
     createShoppingList,
     deleteShoppingList,
@@ -118,7 +120,7 @@ export const ShoppingListsPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">Lista de Compras</h1>
         <span className="text-xs text-[#526480]">

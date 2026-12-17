@@ -14,10 +14,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
-import type {
-  CasheaInstallmentCount,
-  CasheaLevel,
-  CasheaLineType,
+import {
+  TAB_BACK_LABELS,
+  type CasheaInstallmentCount,
+  type CasheaLevel,
+  type CasheaLineType,
 } from '../../types/finance';
 import {
   CASHEA_DOWN_PAYMENT_PRESETS,
@@ -38,6 +39,7 @@ export const CasheaPage: React.FC = () => {
     casheaPurchases,
     accounts,
     rates,
+    activeTab,
     closeSubView,
     updateCasheaProfile,
     payCasheaInstallment,
@@ -232,7 +234,7 @@ export const CasheaPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-base font-bold text-[#162235]">Gestor Cashea</h1>
         <span className="text-xs font-medium tabular-nums px-2 py-0.5 rounded-md bg-[#E8EFFA] text-[#30476B]">

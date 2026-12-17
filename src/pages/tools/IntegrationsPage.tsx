@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import { TAB_BACK_LABELS } from '../../types/finance';
 import {
   buildPrefilledGmailScript,
   CLOUDFLARE_WORKER_SNIPPET,
@@ -27,6 +28,7 @@ export const IntegrationsPage: React.FC = () => {
     accounts,
     authUser,
     binanceConfig,
+    activeTab,
     closeSubView,
     openAccountsView,
     updateBinanceConfig,
@@ -93,7 +95,7 @@ export const IntegrationsPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526480] hover:text-[#162235]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Herramientas
+          {TAB_BACK_LABELS[activeTab]}
         </button>
         <h1 className="text-sm font-bold text-[#162235]">
           Conectar Binance y Cashea

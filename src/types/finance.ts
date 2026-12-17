@@ -219,6 +219,13 @@ export interface SafeToSpendResult {
 }
 
 export type AppTab = 'inicio' | 'movimientos' | 'plan' | 'herramientas';
+
+export const TAB_BACK_LABELS: Record<AppTab, string> = {
+  inicio: 'Inicio',
+  movimientos: 'Movimientos',
+  plan: 'Plan',
+  herramientas: 'Herramientas',
+};
 export type SubView =
   | 'none'
   | 'cuentas'
