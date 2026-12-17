@@ -18,6 +18,7 @@ export const BncReconcileModal: React.FC<BncReconcileModalProps> = ({
     account ? String(account.balance) : ''
   );
   const [note, setNote] = useState('');
+  const [skipTransaction, setSkipTransaction] = useState(false);
 
   if (!account) return null;
 
@@ -37,7 +38,7 @@ export const BncReconcileModal: React.FC<BncReconcileModalProps> = ({
       onClose();
       return;
     }
-    reconcileAccountBalance(account.id, parsed, note);
+    reconcileAccountBalance(account.id, parsed, note, skipTransaction);
     onClose();
   };
 
@@ -87,36 +88,55 @@ export const BncReconcileModal: React.FC<BncReconcileModalProps> = ({
           </div>
 
           {valid && Math.abs(diff) >= 0.01 && (
-            <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 flex items-center justify-between">
-              <div>
-                <p className="text-[11px] text-[#526480]">
-                  Movimiento de ajuste automático
-                </p>
-                <p className="text-xs text-[#162235]">
-                  Se registrará un{' '}
-                  <strong
-                    className={
+            <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[11px] text-[#526480]">
+                    {skipTransaction
+                      ? 'Ajuste directo de saldo'
+                      : 'Movimiento de ajuste automático'}
+                  </p>
+                  <p className="text-xs text-[#162235]">
+                    {skipTransaction ? (
+                      'Solo se actualizará el saldo (sin crear movimiento)'
+                    ) : (
+                      <>
+                        Se registrará un{' '}
+                        <strong
+                          className={
+                            diff > 0 ? 'text-[#1F6E58]' : 'text-[#9E3B3B]'
+                          }
+                        >
+                          {diff > 0 ? 'Ingreso' : 'Egreso'}
+                        </strong>{' '}
+                        por la diferencia
+                      </>
+                    )}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`text-sm font-bold tabular-nums ${
                       diff > 0 ? 'text-[#1F6E58]' : 'text-[#9E3B3B]'
-                    }
+                    }`}
                   >
-                    {diff > 0 ? 'Ingreso' : 'Egreso'}
-                  </strong>{' '}
-                  por la diferencia
-                </p>
+                    {diff > 0 ? '+' : '-'}
+                    {formatCurrency(Math.abs(diff), account.currency)}
+                  </p>
+                  <p className="text-[10px] tabular-nums text-[#30476B]">
+                    ≈ {formatCurrency(diffUsd, 'USD')}
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <p
-                  className={`text-sm font-bold tabular-nums ${
-                    diff > 0 ? 'text-[#1F6E58]' : 'text-[#9E3B3B]'
-                  }`}
-                >
-                  {diff > 0 ? '+' : '-'}
-                  {formatCurrency(Math.abs(diff), account.currency)}
-                </p>
-                <p className="text-[10px] tabular-nums text-[#30476B]">
-                  ≈ {formatCurrency(diffUsd, 'USD')}
-                </p>
-              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#162235] cursor-pointer pt-2 border-t border-[#DCE4F0]">
+                <input
+                  type="checkbox"
+                  checked={skipTransaction}
+                  onChange={(e) => setSkipTransaction(e.target.checked)}
+                  className="rounded border-[#C0B296] text-[#30476B]"
+                />
+                Solo corregir saldo (no registrar ingreso/egreso)
+              </label>
             </div>
           )}
 
@@ -138,7 +158,9 @@ export const BncReconcileModal: React.FC<BncReconcileModalProps> = ({
             className="w-full py-3 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white font-bold text-sm flex items-center justify-center gap-2 hover:brightness-110"
           >
             <Check className="w-4 h-4" />
-            Aplicar saldo real y generar ajuste
+            {skipTransaction
+              ? 'Actualizar saldo sin crear movimiento'
+              : 'Aplicar saldo real y generar ajuste'}
           </button>
         </form>
       </div>

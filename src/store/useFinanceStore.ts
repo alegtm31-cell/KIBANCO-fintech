@@ -5,6 +5,8 @@ import type {
   AppTab,
   BankInboxMessage,
   BinanceIntegrationConfig,
+  CasheaInstallmentCount,
+  CasheaLineType,
   CasheaProfile,
   CasheaPurchase,
   Category,
@@ -48,11 +50,13 @@ import {
 import { fetchLiveRates } from '../services/ratesService';
 import {
   deleteAccountDoc,
+  deleteCasheaPurchaseDoc,
   deleteCategoryDoc,
   deleteDebtDoc,
   deleteRecurringPaymentDoc,
   deleteSavingsGoalDoc,
   deleteShoppingListDoc,
+  deleteTransactionDoc,
   isFirebaseConfigured,
   loadUserFirestoreData,
   markBankInboxProcessed,
@@ -196,9 +200,23 @@ interface FinanceState {
     installmentNumber: number;
     accountId: string;
   }) => void;
+  markCasheaInstallmentPaidWithoutDebit: (payload: {
+    purchaseId: string;
+    installmentNumber: number;
+  }) => void;
+  revertCasheaInstallmentPayment: (payload: {
+    purchaseId: string;
+    installmentNumber: number;
+  }) => void;
+  deleteCasheaPurchase: (purchaseId: string) => void;
 
   // Actions — Accounts, Movements, Transfers, Cashea & 1-Click BNC Reconciliation
-  reconcileAccountBalance: (accountId: string, realBalance: number, note?: string) => void;
+  reconcileAccountBalance: (
+    accountId: string,
+    realBalance: number,
+    note?: string,
+    skipTransaction?: boolean
+  ) => void;
   addQuickTransaction: (payload: {
     type: 'income' | 'expense';
     amountOriginal: number;
@@ -216,6 +234,7 @@ interface FinanceState {
   addAccount: (payload: Omit<Account, 'id' | 'costBasisUsd'>) => void;
   updateAccount: (accountId: string, patch: Partial<Omit<Account, 'id'>>) => void;
   deleteAccount: (accountId: string) => void;
+  deleteTransaction: (txId: string) => void;
 
   addCategory: (payload: {
     name: string;
@@ -242,12 +261,16 @@ interface FinanceState {
   }) => void;
   addCasheaPurchase: (payload: {
     merchant: string;
+    lineType?: CasheaLineType;
     totalAmountUsd: number;
     downPaymentPct: number;
-    installmentsCount: 3 | 6 | 9 | 12;
-    paymentAccountId: string;
+    installmentsCount: CasheaInstallmentCount;
+    paymentAccountId?: string;
     categoryId: string | null;
     note: string;
+    isHistorical?: boolean;
+    alreadyPaidCount?: number;
+    nextDueDate?: string; // YYYY-MM-DD
   }) => void;
 
   // Actions — Bank Inbox (Read-only BNC sync)
@@ -763,7 +786,140 @@ export const useFinanceStore = create<FinanceState>()(
         }
       },
 
-      reconcileAccountBalance: (accountId, realBalance, note) => {
+      markCasheaInstallmentPaidWithoutDebit: ({ purchaseId, installmentNumber }) => {
+        const state = get();
+        const purchase = state.casheaPurchases.find((p) => p.id === purchaseId);
+        if (!purchase) return;
+        const targetInst = purchase.installments.find(
+          (i) => i.number === installmentNumber && i.status === 'pending'
+        );
+        if (!targetInst) return;
+
+        const updatedPurchase: CasheaPurchase = {
+          ...purchase,
+          installments: purchase.installments.map((inst) =>
+            inst.number === installmentNumber
+              ? {
+                  ...inst,
+                  status: 'paid' as const,
+                  paidDate: new Date().toISOString(),
+                }
+              : inst
+          ),
+        };
+
+        set({
+          casheaPurchases: state.casheaPurchases.map((p) =>
+            p.id === updatedPurchase.id ? updatedPurchase : p
+          ),
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void persistCasheaPurchase(uid, updatedPurchase);
+        }
+      },
+
+      revertCasheaInstallmentPayment: ({ purchaseId, installmentNumber }) => {
+        const state = get();
+        const purchase = state.casheaPurchases.find((p) => p.id === purchaseId);
+        if (!purchase) return;
+        const targetInst = purchase.installments.find(
+          (i) => i.number === installmentNumber && i.status === 'paid'
+        );
+        if (!targetInst) return;
+
+        const updatedPurchase: CasheaPurchase = {
+          ...purchase,
+          installments: purchase.installments.map((inst) =>
+            inst.number === installmentNumber
+              ? {
+                  number: inst.number,
+                  dueDate: inst.dueDate,
+                  amountUsd: inst.amountUsd,
+                  status: 'pending' as const,
+                  quincenaKey: inst.quincenaKey,
+                }
+              : inst
+          ),
+        };
+
+        set({
+          casheaPurchases: state.casheaPurchases.map((p) =>
+            p.id === updatedPurchase.id ? updatedPurchase : p
+          ),
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void persistCasheaPurchase(uid, updatedPurchase);
+        }
+
+        const expectedToken = `cuota #${installmentNumber}/${purchase.installmentsCount} Cashea · ${purchase.merchant}`;
+        const matchingTx = state.transactions.find(
+          (t) => t.source === 'cashea' && t.note.includes(expectedToken)
+        );
+        if (matchingTx) {
+          get().deleteTransaction(matchingTx.id);
+        }
+      },
+
+      deleteCasheaPurchase: (purchaseId: string) => {
+        const state = get();
+        set({
+          casheaPurchases: state.casheaPurchases.filter((p) => p.id !== purchaseId),
+        });
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void deleteCasheaPurchaseDoc(uid, purchaseId);
+        }
+      },
+
+      deleteTransaction: (txId) => {
+        const state = get();
+        const tx = state.transactions.find((t) => t.id === txId);
+        if (!tx) return;
+
+        const updatedAccounts: Account[] = [];
+        const nextAccounts = state.accounts.map((acc) => {
+          if (tx.type === 'expense' && acc.id === tx.accountId) {
+            const nextBal = Number((acc.balance + tx.amountOriginal).toFixed(2));
+            const nextCost =
+              acc.currency === 'VES'
+                ? Number((acc.costBasisUsd + tx.amountUsdEquivalent).toFixed(2))
+                : convertToUsd(nextBal, acc.currency, state.rates, acc.rateType);
+            const updated = { ...acc, balance: nextBal, costBasisUsd: nextCost };
+            updatedAccounts.push(updated);
+            return updated;
+          }
+          if (tx.type === 'income' && acc.id === tx.accountId) {
+            const nextBal = Math.max(0, Number((acc.balance - tx.amountOriginal).toFixed(2)));
+            const nextCost =
+              acc.currency === 'VES'
+                ? Math.max(0, Number((acc.costBasisUsd - tx.amountUsdEquivalent).toFixed(2)))
+                : convertToUsd(nextBal, acc.currency, state.rates, acc.rateType);
+            const updated = { ...acc, balance: nextBal, costBasisUsd: nextCost };
+            updatedAccounts.push(updated);
+            return updated;
+          }
+          return acc;
+        });
+
+        set({
+          accounts: nextAccounts,
+          transactions: state.transactions.filter((t) => t.id !== txId),
+        });
+
+        const uid = state.authUser?.uid;
+        if (uid) {
+          void deleteTransactionDoc(uid, txId);
+          for (const acc of updatedAccounts) {
+            void persistAccount(uid, acc);
+          }
+        }
+      },
+
+      reconcileAccountBalance: (accountId, realBalance, note, skipTransaction) => {
         const state = get();
         const target = state.accounts.find((a) => a.id === accountId);
         if (!target) return;
@@ -797,6 +953,19 @@ export const useFinanceStore = create<FinanceState>()(
           balance: Number(realBalance.toFixed(2)),
           costBasisUsd: Number(newCostBasisUsd.toFixed(2)),
         };
+
+        if (skipTransaction) {
+          set({
+            accounts: state.accounts.map((a) =>
+              a.id === accountId ? updatedAccount : a
+            ),
+          });
+          const uid = state.authUser?.uid;
+          if (uid) {
+            void persistAccount(uid, updatedAccount);
+          }
+          return;
+        }
 
         const now = new Date();
         const adjustmentTx: Transaction = {
@@ -1226,24 +1395,31 @@ export const useFinanceStore = create<FinanceState>()(
 
       addCasheaPurchase: (payload) => {
         const state = get();
-        const payAcc = state.accounts.find((a) => a.id === payload.paymentAccountId);
-        if (!payAcc || payload.totalAmountUsd <= 0 || !payload.merchant.trim()) {
+        const isHistorical = Boolean(payload.isHistorical);
+        const payAcc = payload.paymentAccountId
+          ? state.accounts.find((a) => a.id === payload.paymentAccountId)
+          : undefined;
+        if ((!isHistorical && !payAcc) || payload.totalAmountUsd <= 0 || !payload.merchant.trim()) {
           return;
         }
 
         const now = new Date();
         const currentQ = getQuincenaKey(now);
+        const lineType: CasheaLineType = payload.lineType ?? 'principal';
         const summary = calculateCasheaSummary(
           state.casheaProfile,
           state.casheaPurchases,
           currentQ,
           now
         );
+        const lineAvailableUsd =
+          lineType === 'cotidiana' ? summary.dailyAvailableUsd : summary.availableUsd;
+
         const sim = simulateCasheaPurchase(
           payload.totalAmountUsd,
           payload.downPaymentPct,
           payload.installmentsCount,
-          summary.availableUsd
+          lineAvailableUsd
         );
 
         const downPaymentUsd = Number(sim.totalCashTodayUsd.toFixed(2));
@@ -1255,11 +1431,28 @@ export const useFinanceStore = create<FinanceState>()(
             ? Math.floor((financedUsd / payload.installmentsCount) * 100) / 100
             : 0;
 
+        const alreadyPaidCount = isHistorical
+          ? Math.max(0, Math.min(payload.installmentsCount - 1, payload.alreadyPaidCount ?? 0))
+          : 0;
+
+        const parsedNextDue =
+          isHistorical && payload.nextDueDate
+            ? new Date(`${payload.nextDueDate}T12:00:00`)
+            : null;
+        const hasValidNextDue =
+          parsedNextDue !== null && !Number.isNaN(parsedNextDue.getTime());
+
         const installments = Array.from(
           { length: payload.installmentsCount },
           (_, idx) => {
             const num = idx + 1;
-            const dueDate = new Date(now.getTime() + num * 14 * 86400000);
+            const isPaid = num <= alreadyPaidCount;
+            const dueDate = hasValidNextDue
+              ? new Date(
+                  parsedNextDue.getTime() +
+                    (num - (alreadyPaidCount + 1)) * 14 * 86400000
+                )
+              : new Date(now.getTime() + num * 14 * 86400000);
             const isLast = num === payload.installmentsCount;
             const amountUsd = isLast
               ? Number(
@@ -1274,8 +1467,9 @@ export const useFinanceStore = create<FinanceState>()(
               number: num,
               dueDate: dueDate.toISOString(),
               amountUsd: Math.max(0, amountUsd),
-              status: 'pending' as const,
+              status: isPaid ? ('paid' as const) : ('pending' as const),
               quincenaKey: getQuincenaKey(dueDate),
+              ...(isPaid ? { paidDate: dueDate.toISOString() } : {}),
             };
           }
         ).filter((inst) => inst.amountUsd > 0);
@@ -1283,6 +1477,7 @@ export const useFinanceStore = create<FinanceState>()(
         const newPurchase: CasheaPurchase = {
           id: `cashea-${Date.now()}`,
           merchant: payload.merchant.trim(),
+          lineType,
           totalAmountUsd: Number(payload.totalAmountUsd.toFixed(2)),
           downPaymentUsd,
           financedAmountUsd: financedUsd,
@@ -1290,6 +1485,18 @@ export const useFinanceStore = create<FinanceState>()(
           purchaseDate: now.toISOString(),
           installments,
         };
+
+        if (isHistorical || !payAcc) {
+          set({
+            casheaPurchases: [newPurchase, ...state.casheaPurchases],
+            isQuickAddOpen: false,
+          });
+          const uid = state.authUser?.uid;
+          if (uid) {
+            void persistCasheaPurchase(uid, newPurchase);
+          }
+          return;
+        }
 
         // Debit ONLY the down payment today from selected account (at BCV if VES)
         let debitNative = downPaymentUsd;

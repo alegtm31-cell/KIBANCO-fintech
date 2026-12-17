@@ -293,12 +293,25 @@ export async function persistTransaction(uid: string, tx: Transaction) {
   await setDoc(doc(db, 'users', uid, 'transactions', tx.id), tx);
 }
 
+export async function deleteTransactionDoc(uid: string, txId: string) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'transactions', txId));
+}
+
 export async function persistCasheaPurchase(
   uid: string,
   purchase: CasheaPurchase
 ) {
   if (!db) return;
   await setDoc(doc(db, 'users', uid, 'cashea_purchases', purchase.id), purchase);
+}
+
+export async function deleteCasheaPurchaseDoc(
+  uid: string,
+  purchaseId: string
+) {
+  if (!db) return;
+  await deleteDoc(doc(db, 'users', uid, 'cashea_purchases', purchaseId));
 }
 
 export async function persistSavingsGoal(uid: string, goal: SavingsGoal) {

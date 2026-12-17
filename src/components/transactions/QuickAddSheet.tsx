@@ -21,8 +21,13 @@ import {
 } from 'lucide-react';
 import { KibancoSelect } from '../ui/KibancoSelect';
 import { useFinanceStore } from '../../store/useFinanceStore';
-import type { CurrencyCode } from '../../types/finance';
+import type {
+  CasheaInstallmentCount,
+  CasheaLineType,
+  CurrencyCode,
+} from '../../types/finance';
 import {
+  CASHEA_DOWN_PAYMENT_PRESETS,
   calculateCasheaSummary,
   simulateCasheaPurchase,
 } from '../../utils/casheaCalculator';
@@ -101,11 +106,19 @@ export const QuickAddSheet: React.FC = () => {
   );
 
   // Cashea purchase fields
+  const [casheaLineType, setCasheaLineType] =
+    useState<CasheaLineType>('principal');
   const [merchant, setMerchant] = useState('');
   const [downPaymentPct, setDownPaymentPct] = useState<number>(
     casheaProfile.defaultDownPaymentPct
   );
-  const [installmentsCount, setInstallmentsCount] = useState<3 | 6 | 9 | 12>(3);
+  const [installmentsCount, setInstallmentsCount] =
+    useState<CasheaInstallmentCount>(3);
+  const [casheaHistorical, setCasheaHistorical] = useState(false);
+  const [casheaAlreadyPaid, setCasheaAlreadyPaid] = useState(0);
+  const [casheaNextDueDate, setCasheaNextDueDate] = useState(() =>
+    new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
+  );
   const [casheaPayAccountId, setCasheaPayAccountId] = useState(
     accounts.find((a) => a.currency === 'VES')?.id ?? accounts[0]?.id ?? ''
   );
@@ -295,11 +308,15 @@ export const QuickAddSheet: React.FC = () => {
     casheaPurchases,
     getQuincenaKey()
   );
+  const casheaAvailableLine =
+    casheaLineType === 'cotidiana'
+      ? casheaSummary.dailyAvailableUsd
+      : casheaSummary.availableUsd;
   const casheaSim = simulateCasheaPurchase(
     numericAmount,
     downPaymentPct,
     installmentsCount,
-    casheaSummary.availableUsd
+    casheaAvailableLine
   );
   const casheaInitialVes = casheaSim.totalCashTodayUsd * rates.bcvUsd;
 
@@ -355,19 +372,25 @@ export const QuickAddSheet: React.FC = () => {
     }
 
     if (mode === 'cashea') {
-      if (!casheaPayAccount || !merchant.trim()) return;
+      if ((!casheaHistorical && !casheaPayAccount) || !merchant.trim()) return;
       addCasheaPurchase({
         merchant: merchant.trim(),
+        lineType: casheaLineType,
         totalAmountUsd: numericAmount,
         downPaymentPct,
         installmentsCount,
-        paymentAccountId: casheaPayAccount.id,
+        paymentAccountId: casheaPayAccount?.id,
         categoryId: 'cat-cashea',
         note,
+        isHistorical: casheaHistorical,
+        alreadyPaidCount: casheaHistorical ? casheaAlreadyPaid : 0,
+        nextDueDate: casheaHistorical ? casheaNextDueDate : undefined,
       });
       setAmountStr('');
       setMerchant('');
       setNote('');
+      setCasheaHistorical(false);
+      setCasheaAlreadyPaid(0);
     }
   };
 
@@ -965,6 +988,37 @@ export const QuickAddSheet: React.FC = () => {
           {/* MODE 4: COMPRA CASHEA AUTOMATIZADA */}
           {mode === 'cashea' && (
             <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCasheaLineType('principal');
+                    if (installmentsCount === 1) setInstallmentsCount(3);
+                  }}
+                  className={`py-2 rounded-xl text-xs font-bold border ${
+                    casheaLineType === 'principal'
+                      ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
+                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                  }`}
+                >
+                  Línea Principal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCasheaLineType('cotidiana');
+                    setInstallmentsCount(1);
+                    setCasheaAlreadyPaid(0);
+                  }}
+                  className={`py-2 rounded-xl text-xs font-bold border ${
+                    casheaLineType === 'cotidiana'
+                      ? 'bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58]'
+                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                  }`}
+                >
+                  Línea Cotidiana (1 cuota)
+                </button>
+              </div>
               <div className="space-y-2.5">
                 <div>
                   <label className="text-xs font-semibold text-[#526480] block mb-1.5">
@@ -999,18 +1053,36 @@ export const QuickAddSheet: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
                 <div>
-                  <label className="text-xs font-medium text-[#526480] block mb-1">
-                    % Inicial ({downPaymentPct}%)
-                  </label>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[40, 50, 60].map((pct) => (
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-medium text-[#526480]">
+                      % Inicial ({downPaymentPct}%)
+                    </label>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] text-[#526480]">Otro %:</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={90}
+                        step={1}
+                        value={downPaymentPct}
+                        onChange={(e) =>
+                          setDownPaymentPct(
+                            Math.max(0, Math.min(90, Number(e.target.value) || 0))
+                          )
+                        }
+                        className="w-14 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-0.5 text-xs font-bold tabular-nums text-[#162235] text-right focus:outline-none focus:border-[#30476B]"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {CASHEA_DOWN_PAYMENT_PRESETS.map((pct) => (
                       <button
                         key={pct}
                         type="button"
                         onClick={() => setDownPaymentPct(pct)}
-                        className={`min-h-[42px] py-2 rounded-xl text-xs font-bold border ${
+                        className={`min-h-[38px] py-1.5 rounded-xl text-[11px] font-bold border ${
                           downPaymentPct === pct
                             ? 'bg-[#F5F0E5] border-[#6B5830] text-[#6B5830]'
                             : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
@@ -1026,36 +1098,99 @@ export const QuickAddSheet: React.FC = () => {
                   <label className="text-xs font-medium text-[#526480] block mb-1">
                     Cuotas (cada 14 días)
                   </label>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {([3, 6, 9, 12] as const).map((cnt) => (
-                      <button
-                        key={cnt}
-                        type="button"
-                        onClick={() => setInstallmentsCount(cnt)}
-                        className={`min-h-[42px] py-2 rounded-xl text-xs font-bold border ${
-                          installmentsCount === cnt
-                            ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
-                            : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
-                        }`}
-                      >
-                        {cnt}
-                      </button>
-                    ))}
-                  </div>
+                  {casheaLineType === 'cotidiana' ? (
+                    <div className="min-h-[38px] py-1.5 px-3 rounded-xl text-xs font-bold border bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58] flex items-center justify-center">
+                      1 cuota a 14 días
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {([3, 6, 9, 12] as const).map((cnt) => (
+                        <button
+                          key={cnt}
+                          type="button"
+                          onClick={() => {
+                            setInstallmentsCount(cnt);
+                            setCasheaAlreadyPaid((prev) => Math.min(prev, cnt - 1));
+                          }}
+                          className={`min-h-[38px] py-1.5 rounded-xl text-xs font-bold border ${
+                            installmentsCount === cnt
+                              ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
+                              : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                          }`}
+                        >
+                          {cnt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] p-2.5 space-y-2">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[#162235] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={casheaHistorical}
+                      onChange={(e) => setCasheaHistorical(e.target.checked)}
+                      className="rounded border-[#C0B296] text-[#6B5830]"
+                    />
+                    Compra ya iniciada (no debitar hoy)
+                  </label>
+                  {casheaHistorical && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] text-[#526480] block mb-1">
+                          Cuotas ya pagadas
+                        </label>
+                        <select
+                          value={casheaAlreadyPaid}
+                          onChange={(e) =>
+                            setCasheaAlreadyPaid(Number(e.target.value))
+                          }
+                          className="w-full rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-xs text-[#162235]"
+                        >
+                          {Array.from({ length: installmentsCount }, (_, i) => i).map(
+                            (n) => (
+                              <option key={n} value={n}>
+                                {n} de {installmentsCount} pagadas
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-[#526480] block mb-1">
+                          Próximo vencimiento
+                        </label>
+                        <input
+                          type="date"
+                          value={casheaNextDueDate}
+                          onChange={(e) => setCasheaNextDueDate(e.target.value)}
+                          className="w-full rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-xs text-[#162235]"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="rounded-2xl bg-[#F4F7FB] border border-[#C0B296] p-3 space-y-1.5 text-xs">
                 <div className="flex justify-between text-[#526480]">
-                  <span>Línea Cashea disponible</span>
+                  <span>
+                    {casheaLineType === 'cotidiana'
+                      ? 'Línea Cotidiana disponible'
+                      : 'Línea Principal disponible'}
+                  </span>
                   <span className="tabular-nums text-[#162235]">
-                    {formatCurrency(casheaSummary.availableUsd, 'USD')}
+                    {formatCurrency(casheaAvailableLine, 'USD')}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#162235] font-semibold">
-                    Se debita HOY ({downPaymentPct}%
-                    {casheaSim.excessCashUsd > 0 ? ' + excedente' : ''})
+                    {casheaHistorical
+                      ? 'Sin débito hoy (solo deuda pendiente)'
+                      : `Se debita HOY (${downPaymentPct}%${
+                          casheaSim.excessCashUsd > 0 ? ' + excedente' : ''
+                        })`}
                   </span>
                   <div className="text-right">
                     <p className="tabular-nums font-extrabold text-[#6B5830]">

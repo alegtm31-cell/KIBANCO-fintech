@@ -41,9 +41,15 @@ export interface FinancialProfile {
   weeklyBaselineExpenses: WeeklyBaselineExpense[];
 }
 
+export type CasheaLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type CasheaLineType = 'principal' | 'cotidiana';
+export type CasheaInstallmentCount = 1 | 3 | 6 | 9 | 12;
+
 export interface CasheaProfile {
   creditLineUsd: number;
+  dailyLineUsd?: number; // Línea Cotidiana (1 cuota)
   defaultDownPaymentPct: number;
+  level?: CasheaLevel;
 }
 
 export interface SubscriptionSettings {
@@ -113,10 +119,11 @@ export interface CasheaInstallment {
 export interface CasheaPurchase {
   id: string;
   merchant: string;
+  lineType?: CasheaLineType;
   totalAmountUsd: number;
   downPaymentUsd: number;
   financedAmountUsd: number;
-  installmentsCount: 3 | 6 | 9 | 12;
+  installmentsCount: CasheaInstallmentCount;
   purchaseDate: string; // ISO string
   installments: CasheaInstallment[];
 }

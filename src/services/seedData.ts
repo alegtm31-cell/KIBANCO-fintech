@@ -34,7 +34,9 @@ export const DEFAULT_SUBSCRIPTION: SubscriptionSettings = {
 
 export const DEFAULT_CASHEA_PROFILE: CasheaProfile = {
   creditLineUsd: 300,
+  dailyLineUsd: 60,
   defaultDownPaymentPct: 40,
+  level: 3,
 };
 
 export const DEFAULT_PAYMENT_METHODS: string[] = [

@@ -16,8 +16,13 @@ interface QuincenaCasheaBlockProps {
 export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
   quincenaKey,
 }) => {
-  const { casheaPurchases, accounts, rates, payCasheaInstallment } =
-    useFinanceStore();
+  const {
+    casheaPurchases,
+    accounts,
+    rates,
+    payCasheaInstallment,
+    revertCasheaInstallmentPayment,
+  } = useFinanceStore();
 
   const defaultPayAccount =
     accounts.find((a) => a.name.toUpperCase().includes('BNC')) ??
@@ -27,12 +32,13 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
   const [payAccountId, setPayAccountId] = useState(
     defaultPayAccount?.id ?? ''
   );
-  const [showFutureAdvanceable, setShowFutureAdvanceable] = useState(false);
+  const [showFutureAdvanceable, setShowFutureAdvanceable] = useState(true);
 
   const { quincenaItems, otherPendingItems } = useMemo(() => {
     const inQuincena: {
       purchaseId: string;
       merchant: string;
+      lineType: 'principal' | 'cotidiana';
       totalInstallments: number;
       number: number;
       dueDate: string;
@@ -48,6 +54,7 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
         const entry = {
           purchaseId: p.id,
           merchant: p.merchant,
+          lineType: p.lineType ?? 'principal',
           totalInstallments: p.installmentsCount,
           number: inst.number,
           dueDate: inst.dueDate,
@@ -164,10 +171,24 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
                   </span>
 
                   {isPaid ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#E7F4F0] text-[#1F6E58] text-[11px] font-bold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Pagada
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#E7F4F0] text-[#1F6E58] text-[11px] font-bold">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Pagada
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          revertCasheaInstallmentPayment({
+                            purchaseId: item.purchaseId,
+                            installmentNumber: item.number,
+                          })
+                        }
+                        className="px-2 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] text-[10px] font-semibold text-[#526480] hover:text-[#9E3B3B]"
+                      >
+                        Revertir
+                      </button>
+                    </div>
                   ) : (
                     <button
                       type="button"
@@ -201,8 +222,8 @@ export const QuincenaCasheaBlock: React.FC<QuincenaCasheaBlockProps> = ({
           >
             <FastForward className="w-3.5 h-3.5" />
             {showFutureAdvanceable
-              ? 'Ocultar cuotas de otras quincenas'
-              : `Adelantar cuotas futuras (${otherPendingItems.length} pendientes)`}
+              ? `Ocultar cuotas futuras (${otherPendingItems.length})`
+              : `Ver todas las cuotas futuras (${otherPendingItems.length} pendientes)`}
           </button>
 
           {showFutureAdvanceable && (

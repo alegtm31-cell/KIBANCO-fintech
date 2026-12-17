@@ -10,6 +10,7 @@ import {
   MessageSquareText,
   Search,
   Target,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useFinanceStore } from '../store/useFinanceStore';
@@ -50,6 +51,7 @@ export const TransactionsPage: React.FC = () => {
     categories,
     savingsGoals,
     setSmsModalOpen,
+    deleteTransaction,
   } = useFinanceStore();
 
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
@@ -513,24 +515,34 @@ export const TransactionsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <p
-                      className={`text-xs font-bold tabular-nums ${
-                        isTransfer
-                          ? 'text-[#30476B]'
-                          : isIncome
-                            ? 'text-[#1F6E58]'
-                            : 'text-[#9E3B3B]'
-                      }`}
-                    >
-                      {isTransfer ? '⇄ ' : isIncome ? '+' : '-'}
-                      {formatCurrency(tx.amountOriginal, tx.currencyOriginal)}
-                    </p>
-                    {tx.currencyOriginal !== 'USD' && (
-                      <p className="text-[10px] tabular-nums text-[#526480]">
-                        ≈ {formatCurrency(tx.amountUsdEquivalent, 'USD')}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="text-right">
+                      <p
+                        className={`text-xs font-bold tabular-nums ${
+                          isTransfer
+                            ? 'text-[#30476B]'
+                            : isIncome
+                              ? 'text-[#1F6E58]'
+                              : 'text-[#9E3B3B]'
+                        }`}
+                      >
+                        {isTransfer ? '⇄ ' : isIncome ? '+' : '-'}
+                        {formatCurrency(tx.amountOriginal, tx.currencyOriginal)}
                       </p>
-                    )}
+                      {tx.currencyOriginal !== 'USD' && (
+                        <p className="text-[10px] tabular-nums text-[#526480]">
+                          ≈ {formatCurrency(tx.amountUsdEquivalent, 'USD')}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => deleteTransaction(tx.id)}
+                      title="Eliminar movimiento"
+                      className="p-1.5 rounded-lg text-[#788BAB] hover:text-[#9E3B3B] hover:bg-[#FBECEC] transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </li>
               );

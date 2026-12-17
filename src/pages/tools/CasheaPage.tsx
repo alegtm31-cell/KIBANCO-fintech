@@ -8,10 +8,20 @@ import {
   CreditCard,
   Pencil,
   ShoppingBag,
+  Trash2,
 } from 'lucide-react';
 import { useFinanceStore } from '../../store/useFinanceStore';
+import type {
+  CasheaInstallmentCount,
+  CasheaLevel,
+  CasheaLineType,
+} from '../../types/finance';
 import {
+  CASHEA_DOWN_PAYMENT_PRESETS,
+  CASHEA_LEVELS,
   calculateCasheaSummary,
+  getCasheaLevelInfo,
+  resolveCasheaLevel,
   simulateCasheaPurchase,
 } from '../../utils/casheaCalculator';
 import { formatCurrency, formatRate } from '../../utils/currency';
@@ -27,6 +37,9 @@ export const CasheaPage: React.FC = () => {
     closeSubView,
     updateCasheaProfile,
     payCasheaInstallment,
+    markCasheaInstallmentPaidWithoutDebit,
+    revertCasheaInstallmentPayment,
+    deleteCasheaPurchase,
     addCasheaPurchase,
   } = useFinanceStore();
 
@@ -36,22 +49,37 @@ export const CasheaPage: React.FC = () => {
     getQuincenaKey()
   );
 
+  const currentLevel = resolveCasheaLevel(casheaProfile);
+  const currentLevelInfo = getCasheaLevelInfo(currentLevel);
+
   // Profile editor state
   const [editingProfile, setEditingProfile] = useState(false);
   const [creditInput, setCreditInput] = useState(
     String(casheaProfile.creditLineUsd)
   );
+  const [dailyCreditInput, setDailyCreditInput] = useState(
+    String(casheaProfile.dailyLineUsd ?? 0)
+  );
+  const [levelInput, setLevelInput] = useState<CasheaLevel>(currentLevel);
   const [defaultPctInput, setDefaultPctInput] = useState<number>(
     casheaProfile.defaultDownPaymentPct
   );
 
   // Excess simulator state
+  const [simLineType, setSimLineType] = useState<CasheaLineType>('principal');
   const [simPriceStr, setSimPriceStr] = useState('220');
   const [simMerchant, setSimMerchant] = useState('');
   const [simDownPct, setSimDownPct] = useState<number>(
     casheaProfile.defaultDownPaymentPct
   );
-  const [simInstallments, setSimInstallments] = useState<3 | 6 | 9 | 12>(3);
+  const [simInstallments, setSimInstallments] =
+    useState<CasheaInstallmentCount>(3);
+  const [simHistorical, setSimHistorical] = useState(false);
+  const [simAlreadyPaid, setSimAlreadyPaid] = useState(0);
+  const [simNextDueDate, setSimNextDueDate] = useState(() => {
+    const d = new Date(Date.now() + 14 * 86400000);
+    return d.toISOString().slice(0, 10);
+  });
 
   // Payment account state
   const defaultAcc =
@@ -60,12 +88,14 @@ export const CasheaPage: React.FC = () => {
     accounts[0];
   const [payAccountId, setPayAccountId] = useState(defaultAcc?.id ?? '');
 
+  const simAvailableLine =
+    simLineType === 'cotidiana' ? summary.dailyAvailableUsd : summary.availableUsd;
   const simPrice = Number.parseFloat(simPriceStr) || 0;
   const sim = simulateCasheaPurchase(
     simPrice,
     simDownPct,
     simInstallments,
-    summary.availableUsd
+    simAvailableLine
   );
 
   const selectedAccount =
@@ -74,28 +104,40 @@ export const CasheaPage: React.FC = () => {
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedLine = Number.parseFloat(creditInput);
+    const parsedDaily = Number.parseFloat(dailyCreditInput);
+    const clampedPct = Math.max(0, Math.min(90, defaultPctInput || 0));
     if (Number.isFinite(parsedLine) && parsedLine >= 0) {
       updateCasheaProfile({
         creditLineUsd: parsedLine,
-        defaultDownPaymentPct: defaultPctInput,
+        dailyLineUsd: Number.isFinite(parsedDaily) && parsedDaily >= 0 ? parsedDaily : 0,
+        level: levelInput,
+        defaultDownPaymentPct: clampedPct,
       });
-      setSimDownPct(defaultPctInput);
+      setSimDownPct(clampedPct);
     }
     setEditingProfile(false);
   };
 
   const handleRegisterSimulatedPurchase = () => {
-    if (simPrice <= 0 || !selectedAccount) return;
+    if (simPrice <= 0 || (!simHistorical && !selectedAccount)) return;
     addCasheaPurchase({
       merchant: simMerchant.trim() || 'Compra Cashea',
+      lineType: simLineType,
       totalAmountUsd: simPrice,
       downPaymentPct: simDownPct,
       installmentsCount: simInstallments,
-      paymentAccountId: selectedAccount.id,
+      paymentAccountId: selectedAccount?.id,
       categoryId: 'cat-cashea',
-      note: 'Registrada desde Gestor Cashea',
+      note: simHistorical
+        ? 'Compra previa registrada sin cargo hoy'
+        : 'Registrada desde Gestor Cashea',
+      isHistorical: simHistorical,
+      alreadyPaidCount: simHistorical ? simAlreadyPaid : 0,
+      nextDueDate: simHistorical ? simNextDueDate : undefined,
     });
     setSimMerchant('');
+    setSimHistorical(false);
+    setSimAlreadyPaid(0);
   };
 
   return (
@@ -138,7 +180,8 @@ export const CasheaPage: React.FC = () => {
                 Línea de Compra Cashea
               </p>
               <p className="text-[11px] text-[#526480]">
-                Nivel inicial por defecto: {casheaProfile.defaultDownPaymentPct}%
+                Nivel {currentLevelInfo.level} ({currentLevelInfo.name}) · Inicial por defecto:{' '}
+                {casheaProfile.defaultDownPaymentPct}%
               </p>
             </div>
           </div>
@@ -147,6 +190,8 @@ export const CasheaPage: React.FC = () => {
             type="button"
             onClick={() => {
               setCreditInput(String(casheaProfile.creditLineUsd));
+              setDailyCreditInput(String(casheaProfile.dailyLineUsd ?? 0));
+              setLevelInput(currentLevel);
               setDefaultPctInput(casheaProfile.defaultDownPaymentPct);
               setEditingProfile((v) => !v);
             }}
@@ -157,86 +202,174 @@ export const CasheaPage: React.FC = () => {
           </button>
         </div>
 
-        {editingProfile && (
-          <form
-            onSubmit={handleSaveProfile}
-            className="rounded-2xl bg-[#F4F7FB] border border-[#C0B296] p-3 space-y-2.5"
-          >
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="text-[10px] text-[#526480] block mb-1">
-                  Línea aprobada total (USD)
-                </label>
-                <input
-                  type="number"
-                  step="5"
-                  value={creditInput}
-                  onChange={(e) => setCreditInput(e.target.value)}
-                  className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-1.5 text-xs tabular-nums text-[#162235]"
-                />
+        {editingProfile && (() => {
+          const selectedLevelInfo = getCasheaLevelInfo(levelInput);
+          return (
+            <form
+              onSubmit={handleSaveProfile}
+              className="rounded-2xl bg-[#F4F7FB] border border-[#C0B296] p-3 space-y-2.5"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-[#526480] block mb-1">
+                    Línea Principal (USD)
+                  </label>
+                  <input
+                    type="number"
+                    step="5"
+                    value={creditInput}
+                    onChange={(e) => setCreditInput(e.target.value)}
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-1.5 text-xs tabular-nums text-[#162235]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-[#526480] block mb-1">
+                    Línea Cotidiana (USD · 1 cuota)
+                  </label>
+                  <input
+                    type="number"
+                    step="5"
+                    min="0"
+                    value={dailyCreditInput}
+                    onChange={(e) => setDailyCreditInput(e.target.value)}
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-1.5 text-xs tabular-nums text-[#162235]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-[#526480] block mb-1">
+                    Nivel Club Cashea Más
+                  </label>
+                  <select
+                    value={levelInput}
+                    onChange={(e) => {
+                      const nextLevel = Number(e.target.value) as CasheaLevel;
+                      setLevelInput(nextLevel);
+                      setDefaultPctInput(
+                        getCasheaLevelInfo(nextLevel).baseDownPaymentPct
+                      );
+                    }}
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
+                  >
+                    {CASHEA_LEVELS.map((lvl) => (
+                      <option key={lvl.level} value={lvl.level}>
+                        Nivel {lvl.level} — {lvl.name} (Base {lvl.baseDownPaymentPct}%)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] text-[#526480] block mb-1">
+                    % Inicial por defecto
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={90}
+                    step={5}
+                    value={defaultPctInput}
+                    onChange={(e) =>
+                      setDefaultPctInput(
+                        Math.max(0, Math.min(90, Number(e.target.value) || 0))
+                      )
+                    }
+                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-1.5 text-xs tabular-nums text-[#162235]"
+                  />
+                </div>
               </div>
+              <div className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-[10px] text-[#526480] space-y-0.5">
+                <p className="font-semibold text-[#162235]">
+                  Nivel {selectedLevelInfo.level} ({selectedLevelInfo.name}):{' '}
+                  {selectedLevelInfo.downPaymentNote}
+                </p>
+                <p>
+                  Modo Más Cuotas: hasta {selectedLevelInfo.maxInstallments} cuotas · Requisito:{' '}
+                  {selectedLevelInfo.requirement}
+                </p>
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-xs font-extrabold flex items-center justify-center gap-1"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Guardar configuración Cashea
+              </button>
+            </form>
+          );
+        })()}
+
+        <div className="space-y-3">
+          {/* Línea Principal */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#162235]">
+              <span>Línea Principal</span>
+              <span className="text-[10px] font-normal text-[#526480] tabular-nums">
+                Tope {formatCurrency(summary.creditLineUsd, 'USD')}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] text-[#526480] block mb-1">
-                  % Inicial de tu nivel
-                </label>
-                <select
-                  value={defaultPctInput}
-                  onChange={(e) => setDefaultPctInput(Number(e.target.value))}
-                  className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
-                >
-                  <option value={60}>60% (Nivel 1)</option>
-                  <option value={50}>50% (Nivel 2)</option>
-                  <option value={40}>40% (Nivel 3+)</option>
-                </select>
+                <p className="text-[11px] text-[#526480]">Disponible hoy</p>
+                <p className="text-2xl font-extrabold tabular-nums text-[#1F6E58]">
+                  {formatCurrency(summary.availableUsd, 'USD')}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-[11px] text-[#526480]">Comprometida</p>
+                <p className="text-xl font-extrabold tabular-nums text-[#6B5830]">
+                  {formatCurrency(summary.committedUsd, 'USD')}
+                </p>
               </div>
             </div>
-            <button
-              type="submit"
-              className="w-full py-2 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-xs font-extrabold flex items-center justify-center gap-1"
-            >
-              <Check className="w-3.5 h-3.5" />
-              Guardar configuración Cashea
-            </button>
-          </form>
-        )}
+            <div className="space-y-1">
+              <div className="h-2.5 w-full rounded-full bg-[#F4F7FB] border border-[#DCE4F0] overflow-hidden flex">
+                <div
+                  className="h-full bg-[#6B5830] transition-all"
+                  style={{ width: `${summary.utilizationPct}%` }}
+                />
+                <div
+                  className="h-full bg-[#30476B]/60 transition-all"
+                  style={{ width: `${Math.max(0, 100 - summary.utilizationPct)}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] text-[#526480] tabular-nums">
+                <span>Ocupado: {summary.utilizationPct.toFixed(0)}%</span>
+                <span>Libre: {(100 - summary.utilizationPct).toFixed(0)}%</span>
+              </div>
+            </div>
+          </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <p className="text-[11px] text-[#526480]">Disponible hoy</p>
-            <p className="text-2xl font-extrabold tabular-nums text-[#1F6E58]">
-              {formatCurrency(summary.availableUsd, 'USD')}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-[11px] text-[#526480]">Comprometida</p>
-            <p className="text-xl font-extrabold tabular-nums text-[#6B5830]">
-              {formatCurrency(summary.committedUsd, 'USD')}
-            </p>
-            <p className="text-[10px] text-[#526480] tabular-nums">
-              de {formatCurrency(summary.creditLineUsd, 'USD')}
-            </p>
-          </div>
-        </div>
-
-        {/* Visual Utilization Bar */}
-        <div className="space-y-1">
-          <div className="h-3 w-full rounded-full bg-[#F4F7FB] border border-[#DCE4F0] overflow-hidden flex">
-            <div
-              className="h-full bg-[#6B5830] transition-all"
-              style={{ width: `${summary.utilizationPct}%` }}
-              title="Línea comprometida"
-            />
-            <div
-              className="h-full bg-[#30476B]/60 transition-all"
-              style={{ width: `${Math.max(0, 100 - summary.utilizationPct)}%` }}
-              title="Línea disponible"
-            />
-          </div>
-          <div className="flex justify-between text-[10px] text-[#526480] tabular-nums">
-            <span>Ocupado: {summary.utilizationPct.toFixed(0)}%</span>
-            <span>
-              Libre: {(100 - summary.utilizationPct).toFixed(0)}%
-            </span>
+          {/* Línea Cotidiana */}
+          <div className="pt-3 border-t border-[#EDF2F8] space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#162235]">
+              <span>Línea Cotidiana (1 cuota)</span>
+              <span className="text-[10px] font-normal text-[#526480] tabular-nums">
+                Tope {formatCurrency(summary.dailyLineUsd, 'USD')}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-[11px] text-[#526480]">Disponible hoy</p>
+                <p className="text-lg font-extrabold tabular-nums text-[#1F6E58]">
+                  {formatCurrency(summary.dailyAvailableUsd, 'USD')}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-[11px] text-[#526480]">Comprometida</p>
+                <p className="text-base font-extrabold tabular-nums text-[#6B5830]">
+                  {formatCurrency(summary.dailyCommittedUsd, 'USD')}
+                </p>
+              </div>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#F4F7FB] border border-[#DCE4F0] overflow-hidden flex">
+              <div
+                className="h-full bg-[#6B5830] transition-all"
+                style={{ width: `${summary.dailyUtilizationPct}%` }}
+              />
+              <div
+                className="h-full bg-[#1F6E58]/50 transition-all"
+                style={{ width: `${Math.max(0, 100 - summary.dailyUtilizationPct)}%` }}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -253,6 +386,38 @@ export const CasheaPage: React.FC = () => {
               Simula cuánto pagas hoy si el precio supera tu línea disponible
             </p>
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSimLineType('principal');
+              if (simInstallments === 1) setSimInstallments(3);
+            }}
+            className={`py-2 rounded-xl text-xs font-bold border ${
+              simLineType === 'principal'
+                ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
+                : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+            }`}
+          >
+            Línea Principal
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSimLineType('cotidiana');
+              setSimInstallments(1);
+              setSimAlreadyPaid(0);
+            }}
+            className={`py-2 rounded-xl text-xs font-bold border ${
+              simLineType === 'cotidiana'
+                ? 'bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58]'
+                : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+            }`}
+          >
+            Línea Cotidiana (1 cuota)
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -283,13 +448,31 @@ export const CasheaPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-2.5">
           <div>
-            <label className="text-[10px] text-[#526480] block mb-1">
-              % Inicial ({simDownPct}%)
-            </label>
-            <div className="grid grid-cols-3 gap-1">
-              {[40, 50, 60].map((pct) => (
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[10px] text-[#526480]">
+                % Inicial flexible ({simDownPct}%)
+              </label>
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] text-[#526480]">Otro %:</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={90}
+                  step={1}
+                  value={simDownPct}
+                  onChange={(e) =>
+                    setSimDownPct(
+                      Math.max(0, Math.min(90, Number(e.target.value) || 0))
+                    )
+                  }
+                  className="w-14 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#162235] text-right focus:outline-none focus:border-[#30476B]"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-7 gap-1">
+              {CASHEA_DOWN_PAYMENT_PRESETS.map((pct) => (
                 <button
                   key={pct}
                   type="button"
@@ -304,28 +487,95 @@ export const CasheaPage: React.FC = () => {
                 </button>
               ))}
             </div>
+            {simDownPct < currentLevelInfo.baseDownPaymentPct && (
+              <p className="text-[10px] text-[#30476B] mt-1">
+                {simDownPct === 0
+                  ? 'Promo especial 0% inicial (campañas / aliados seleccionados).'
+                  : `Inicial reducida en aliados (base Nivel ${currentLevelInfo.level}: ${currentLevelInfo.baseDownPaymentPct}%).`}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="text-[10px] text-[#526480] block mb-1">
-              Modalidad de cuotas
-            </label>
-            <div className="grid grid-cols-4 gap-1">
-              {([3, 6, 9, 12] as const).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setSimInstallments(n)}
-                  className={`py-1.5 rounded-lg text-xs font-bold border ${
-                    simInstallments === n
-                      ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
-                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[10px] text-[#526480]">
+                Modalidad de cuotas (cada 14 días)
+              </label>
+              <span className="text-[10px] text-[#526480]">
+                {simLineType === 'cotidiana'
+                  ? 'Línea Cotidiana: 1 cuota'
+                  : `Nivel ${currentLevelInfo.level}: hasta ${currentLevelInfo.maxInstallments} cuotas`}
+              </span>
             </div>
+            {simLineType === 'cotidiana' ? (
+              <div className="py-1.5 px-3 rounded-lg text-xs font-bold border bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58] text-center">
+                1 cuota a 14 días
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 gap-1">
+                {([3, 6, 9, 12] as const).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => {
+                      setSimInstallments(n);
+                      setSimAlreadyPaid((prev) => Math.min(prev, n - 1));
+                    }}
+                    className={`py-1.5 rounded-lg text-xs font-bold border ${
+                      simInstallments === n
+                        ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
+                        : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Compra ya iniciada / histórica (sin debitar hoy) */}
+          <div className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] p-2.5 space-y-2">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#162235] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={simHistorical}
+                onChange={(e) => setSimHistorical(e.target.checked)}
+                className="rounded border-[#C0B296] text-[#6B5830]"
+              />
+              Compra ya iniciada (no debitar cuenta hoy)
+            </label>
+            {simHistorical && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label className="text-[10px] text-[#526480] block mb-1">
+                    Cuotas ya pagadas
+                  </label>
+                  <select
+                    value={simAlreadyPaid}
+                    onChange={(e) => setSimAlreadyPaid(Number(e.target.value))}
+                    className="w-full rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-xs text-[#162235]"
+                  >
+                    {Array.from({ length: simInstallments }, (_, i) => i).map((n) => (
+                      <option key={n} value={n}>
+                        {n} de {simInstallments} pagadas
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] text-[#526480] block mb-1">
+                    Próximo vencimiento
+                  </label>
+                  <input
+                    type="date"
+                    value={simNextDueDate}
+                    onChange={(e) => setSimNextDueDate(e.target.value)}
+                    className="w-full rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-xs text-[#162235]"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -389,7 +639,9 @@ export const CasheaPage: React.FC = () => {
               className="w-full mt-1 py-2.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-[#1F6E58] font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-[#30476B]/30 transition-colors"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              Registrar esta compra usando {selectedAccount?.name ?? 'cuenta'}
+              {simHistorical
+                ? `Registrar solo cuotas pendientes (sin cargo hoy)`
+                : `Registrar esta compra usando ${selectedAccount?.name ?? 'cuenta'}`}
             </button>
           </div>
         )}
@@ -436,27 +688,48 @@ export const CasheaPage: React.FC = () => {
                   key={purchase.id}
                   className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-2.5"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-bold text-[#162235]">
-                        {purchase.merchant}
-                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-[#162235]">
+                          {purchase.merchant}
+                        </p>
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                            purchase.lineType === 'cotidiana'
+                              ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                              : 'bg-[#E8EFFA] text-[#30476B]'
+                          }`}
+                        >
+                          {purchase.lineType === 'cotidiana' ? 'Cotidiana' : 'Principal'}
+                        </span>
+                      </div>
                       <p className="text-[11px] text-[#526480]">
                         Total {formatCurrency(purchase.totalAmountUsd, 'USD')} ·
                         Inicial {formatCurrency(purchase.downPaymentUsd, 'USD')}
                       </p>
                     </div>
-                    <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        pendingCount === 0
-                          ? 'bg-[#E7F4F0] text-[#1F6E58]'
-                          : 'bg-[#F5F0E5] text-[#6B5830]'
-                      }`}
-                    >
-                      {pendingCount === 0
-                        ? 'Completada'
-                        : `${pendingCount} pend.`}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          pendingCount === 0
+                            ? 'bg-[#E7F4F0] text-[#1F6E58]'
+                            : 'bg-[#F5F0E5] text-[#6B5830]'
+                        }`}
+                      >
+                        {pendingCount === 0
+                          ? 'Completada'
+                          : `${pendingCount} pend.`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => deleteCasheaPurchase(purchase.id)}
+                        title="Eliminar compra Cashea"
+                        className="p-1 rounded-lg text-[#788BAB] hover:text-[#9E2A2B] hover:bg-[#FFFFFF]"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   <ul className="divide-y divide-[#EDF2F8]">
@@ -484,25 +757,54 @@ export const CasheaPage: React.FC = () => {
                           </div>
 
                           {isPaid ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1F6E58]">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              Pagada
-                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1F6E58]">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                Pagada
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  revertCasheaInstallmentPayment({
+                                    purchaseId: purchase.id,
+                                    installmentNumber: inst.number,
+                                  })
+                                }
+                                className="px-2 py-1 rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] text-[10px] font-semibold text-[#526480] hover:text-[#9E3B3B] hover:border-[#9E3B3B]/40"
+                              >
+                                Revertir
+                              </button>
+                            </div>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                selectedAccount &&
-                                payCasheaInstallment({
-                                  purchaseId: purchase.id,
-                                  installmentNumber: inst.number,
-                                  accountId: selectedAccount.id,
-                                })
-                              }
-                              className="px-2.5 py-1.5 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-[11px] font-extrabold hover:brightness-110"
-                            >
-                              Pagar / Adelantar
-                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  markCasheaInstallmentPaidWithoutDebit({
+                                    purchaseId: purchase.id,
+                                    installmentNumber: inst.number,
+                                  })
+                                }
+                                title="Marcar como ya pagada sin debitar tu cuenta"
+                                className="px-2 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] text-[#526480] hover:text-[#162235] text-[10px] font-semibold"
+                              >
+                                Ya pagada
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  selectedAccount &&
+                                  payCasheaInstallment({
+                                    purchaseId: purchase.id,
+                                    installmentNumber: inst.number,
+                                    accountId: selectedAccount.id,
+                                  })
+                                }
+                                className="px-2.5 py-1.5 rounded-xl bg-[#6B5830] hover:bg-[#574726] text-white text-[11px] font-extrabold hover:brightness-110"
+                              >
+                                Pagar / Adelantar
+                              </button>
+                            </div>
                           )}
                         </li>
                       );
