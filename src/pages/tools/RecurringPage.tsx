@@ -10,6 +10,7 @@ import {
 import { useFinanceStore } from '../../store/useFinanceStore';
 import type { CurrencyCode } from '../../types/finance';
 import { convertToUsd, formatCurrency } from '../../utils/currency';
+import { SectionGuideBanner } from '../../components/layout/SectionGuideBanner';
 
 export const RecurringPage: React.FC = () => {
   const {
@@ -92,6 +93,17 @@ export const RecurringPage: React.FC = () => {
       </div>
 
       {/* Safe-to-Spend Impact Summary */}
+      <SectionGuideBanner
+        sectionId="recurrentes"
+        title="Pagos Fijos y Suscripciones Mensuales"
+        description="Registra tus pagos que se repiten cada mes (internet, condominio, suscripciones) para que Kibanco los reserve antes de calcular cuánto puedes gastar hoy."
+        steps={[
+          'Agrega el nombre, monto, moneda y día del mes en que suele cobrarse.',
+          'Los pagos activos pendientes del mes se descuentan automáticamente de "Puedes gastar hoy".',
+          'Cuando lo pagues, toca "Registrar pago" para pasarlo a tus movimientos sin volver a escribirlo.',
+        ]}
+      />
+
       <section className="rounded-3xl bg-[#FFFFFF] border border-[#C7D5EB] p-4 grid grid-cols-2 gap-3">
         <div>
           <p className="text-[10px] uppercase tracking-wider text-[#526480]">
