@@ -14,6 +14,8 @@ import { formatCurrency, getAccountUsdValue } from '../../utils/currency';
 import { formatShortDate } from '../../utils/quincena';
 import { BncReconcileModal } from '../tools/BncReconcileModal';
 
+type LedgerFilter = 'all' | 'in' | 'out';
+
 export const AccountDetailSheet: React.FC = () => {
   const {
     accountSheetId,
@@ -27,6 +29,7 @@ export const AccountDetailSheet: React.FC = () => {
   } = useFinanceStore();
 
   const [reconcileOpen, setReconcileOpen] = useState(false);
+  const [filter, setFilter] = useState<LedgerFilter>('all');
 
   const account = accounts.find((a) => a.id === accountSheetId) ?? null;
 
@@ -54,6 +57,17 @@ export const AccountDetailSheet: React.FC = () => {
     return { totalInUsd: inUsd, totalOutUsd: outUsd };
   }, [account, accountTxs]);
 
+  const visibleTxs = useMemo(() => {
+    if (!account) return [];
+    if (filter === 'all') return accountTxs;
+    return accountTxs.filter((tx) => {
+      const isIn =
+        tx.type === 'income' ||
+        (tx.type === 'transfer' && tx.toAccountId === account.id);
+      return filter === 'in' ? isIn : !isIn;
+    });
+  }, [account, accountTxs, filter]);
+
   if (!account) return null;
 
   const usdEq = getAccountUsdValue(account, rates, false);
@@ -67,47 +81,65 @@ export const AccountDetailSheet: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Movimientos de ${account.name}`}
+          aria-label={`Detalle de ${account.name}`}
           className="w-full max-w-xl max-h-[88dvh] bg-[#FFFFFF] border-t sm:border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
-          <div className="px-4 pt-4 pb-3 border-b border-[#EDF2F8] flex items-start justify-between gap-2 shrink-0">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#162235] truncate">
-                  {account.name}
-                </h2>
-                <span className="px-1.5 py-0.5 rounded bg-[#EDF2F8] text-[#526480] text-[10px] font-semibold shrink-0">
-                  {account.currency === 'VES'
-                    ? `VES · ${account.rateType}`
-                    : account.currency}
-                </span>
-              </div>
-              <div className="flex items-baseline gap-2 mt-1">
-                <p className="text-2xl font-bold tabular-nums text-[#162235] tracking-tight">
-                  {formatCurrency(account.balance, account.currency)}
-                </p>
-                {account.currency !== 'USD' && (
-                  <span className="text-xs tabular-nums text-[#526480]">
-                    ≈ {formatCurrency(usdEq, 'USD')}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setAccountSheetId(null)}
-              aria-label="Cerrar detalle de cuenta"
-              className="w-8 h-8 rounded-lg bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235] shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          {/* Sheet Drag Handle (mobile) */}
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0">
+            <span className="w-9 h-1 rounded-full bg-[#DCE4F0]" />
           </div>
 
-          {/* Direct Actions + Flow Totals */}
-          <div className="px-4 py-3 border-b border-[#EDF2F8] space-y-3 shrink-0">
+          {/* Editorial Account Header */}
+          <div className="px-5 pt-2 sm:pt-4 pb-3.5 border-b border-[#EDF2F8] shrink-0 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-bold text-[#162235] truncate">
+                    {account.name}
+                  </h2>
+                  <span className="px-1.5 py-0.5 rounded bg-[#EDF2F8] text-[#526480] text-[10px] font-semibold shrink-0">
+                    {account.currency === 'VES'
+                      ? `VES · ${account.rateType}`
+                      : account.currency}
+                  </span>
+                </div>
+
+                <div className="flex items-baseline gap-2 mt-1 flex-wrap">
+                  <p className="text-2xl font-bold tabular-nums text-[#162235] tracking-tight">
+                    {formatCurrency(account.balance, account.currency)}
+                  </p>
+                  {account.currency !== 'USD' && (
+                    <span className="text-xs tabular-nums text-[#526480]">
+                      ≈ {formatCurrency(usdEq, 'USD')}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-[11px] tabular-nums text-[#526480] mt-1">
+                  Entradas{' '}
+                  <strong className="text-[#1F6E58]">
+                    +{formatCurrency(totalInUsd, 'USD')}
+                  </strong>
+                  {' · '}
+                  Salidas{' '}
+                  <strong className="text-[#9E3B3B]">
+                    -{formatCurrency(totalOutUsd, 'USD')}
+                  </strong>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAccountSheetId(null)}
+                aria-label="Cerrar detalle de cuenta"
+                className="w-8 h-8 rounded-lg bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235] shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Direct Account Actions */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -115,7 +147,7 @@ export const AccountDetailSheet: React.FC = () => {
                 className="py-2.5 px-3 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Registrar movimiento
+                Registrar
               </button>
               <button
                 type="button"
@@ -126,53 +158,70 @@ export const AccountDetailSheet: React.FC = () => {
                 Actualizar saldo
               </button>
             </div>
-
-            <div className="grid grid-cols-2 divide-x divide-[#EDF2F8] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] py-2">
-              <div className="px-3 flex items-center justify-between text-xs">
-                <span className="text-[#526480]">Entradas</span>
-                <span className="font-bold tabular-nums text-[#1F6E58]">
-                  +{formatCurrency(totalInUsd, 'USD')}
-                </span>
-              </div>
-              <div className="px-3 flex items-center justify-between text-xs">
-                <span className="text-[#526480]">Salidas</span>
-                <span className="font-bold tabular-nums text-[#9E3B3B]">
-                  -{formatCurrency(totalOutUsd, 'USD')}
-                </span>
-              </div>
-            </div>
           </div>
 
-          {/* Movements List */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 pb-safe">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-[#162235]">
-                Movimientos en {account.name}
-              </p>
+          {/* Filter Strip */}
+          {accountTxs.length > 0 && (
+            <div className="px-5 py-2 border-b border-[#EDF2F8] flex items-center justify-between gap-2 shrink-0 bg-[#F4F7FB]">
+              <div
+                role="tablist"
+                aria-label="Filtrar movimientos de la cuenta"
+                className="flex gap-1"
+              >
+                {(
+                  [
+                    { id: 'all', label: 'Todos' },
+                    { id: 'in', label: 'Entradas' },
+                    { id: 'out', label: 'Salidas' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === tab.id}
+                    onClick={() => setFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                      filter === tab.id
+                        ? 'bg-[#FFFFFF] text-[#162235]'
+                        : 'text-[#526480] hover:text-[#162235]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
               <span className="text-[11px] text-[#526480] tabular-nums">
-                {accountTxs.length}{' '}
-                {accountTxs.length === 1 ? 'registro' : 'registros'}
+                {visibleTxs.length}{' '}
+                {visibleTxs.length === 1 ? 'registro' : 'registros'}
               </span>
             </div>
+          )}
 
-            {accountTxs.length === 0 ? (
+          {/* Scrollable Flat Ledger */}
+          <div className="flex-1 overflow-y-auto px-5 py-3 pb-safe">
+            {visibleTxs.length === 0 ? (
               <div className="py-8 text-center space-y-2.5">
                 <ReceiptText className="w-6 h-6 mx-auto text-[#788BAB]" />
                 <p className="text-xs text-[#526480]">
-                  Aún no hay movimientos registrados en {account.name}.
+                  {accountTxs.length === 0
+                    ? `Aún no hay movimientos en ${account.name}.`
+                    : 'No hay movimientos en este filtro.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => openQuickAddForAccount(account.id)}
-                  className="px-3.5 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Registrar primero
-                </button>
+                {accountTxs.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => openQuickAddForAccount(account.id)}
+                    className="px-3.5 py-2 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Registrar movimiento
+                  </button>
+                )}
               </div>
             ) : (
               <ul className="divide-y divide-[#EDF2F8]">
-                {accountTxs.map((tx) => {
+                {visibleTxs.map((tx) => {
                   const category = categories.find(
                     (c) => c.id === tx.categoryId
                   );
@@ -227,7 +276,13 @@ export const AccountDetailSheet: React.FC = () => {
                                   : 'text-[#9E3B3B]'
                             }`}
                           >
-                            {isTransfer ? (isIncomingTransfer ? '+' : '-') : isIncome ? '+' : '-'}
+                            {isTransfer
+                              ? isIncomingTransfer
+                                ? '+'
+                                : '-'
+                              : isIncome
+                                ? '+'
+                                : '-'}
                             {formatCurrency(
                               tx.amountOriginal,
                               tx.currencyOriginal
