@@ -408,22 +408,32 @@ export const QuickAddSheet: React.FC = () => {
         : inputCurrency;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end justify-center">
-      <div className="w-full max-w-xl max-h-[92dvh] bg-[#FFFFFF] border-t border-x border-[#DCE4F0] rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
-        {/* Top Bar with Voice + SMS */}
-        <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-[#EDF2F8] shrink-0">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-[#162235]">
-              Nuevo Movimiento
-            </h2>
+    <div
+      className="fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center sm:p-4"
+      onClick={resetAndClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Nuevo movimiento"
+        className="w-full max-w-xl max-h-[92dvh] bg-[#FFFFFF] border-t sm:border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 border-b border-[#EDF2F8] shrink-0">
+          <h2 className="text-base font-bold text-[#162235]">
+            Nuevo movimiento
+          </h2>
+
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={handleToggleVoice}
               title="Dictar movimiento por voz"
-              className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              className={`h-8 inline-flex items-center gap-1 px-2.5 rounded-lg text-xs font-semibold transition-colors ${
                 isListening
-                  ? 'bg-[#FBECEC] border-[#9E3B3B] text-[#9E3B3B] animate-pulse'
-                  : 'bg-[#E8EFFA] border-[#C7D5EB] text-[#1F6E58] hover:bg-[#30476B]/25'
+                  ? 'bg-[#FBECEC] text-[#9E3B3B] animate-pulse'
+                  : 'bg-[#EDF2F8] text-[#1F6E58] hover:bg-[#E8EFFA]'
               }`}
             >
               {isListening ? (
@@ -442,175 +452,172 @@ export const QuickAddSheet: React.FC = () => {
                 setQuickAddOpen(false);
                 setSmsModalOpen(true);
               }}
-              className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-semibold text-[#30476B] hover:bg-[#DCE7F7] transition-colors"
+              className="h-8 inline-flex items-center gap-1 px-2.5 rounded-lg bg-[#EDF2F8] text-xs font-semibold text-[#30476B] hover:bg-[#E8EFFA] transition-colors"
             >
               <MessageSquareText className="w-3.5 h-3.5" />
               SMS
             </button>
+            <button
+              type="button"
+              onClick={resetAndClose}
+              aria-label="Cerrar"
+              className="w-8 h-8 rounded-lg bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235] transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={resetAndClose}
-            aria-label="Cerrar"
-            className="w-10 h-10 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480] hover:text-[#162235] shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Voice Feedback Strip */}
         {voiceFeedback && (
-          <div className="mx-4 mt-2 rounded-xl bg-[#F4F7FB] border border-[#C7D5EB] px-3 py-2 text-xs text-[#1F6E58] shrink-0">
+          <div className="px-4 py-2 bg-[#E7F4F0] border-b border-[#C2E2D8] text-xs font-medium text-[#1F6E58] shrink-0">
             {voiceFeedback}
           </div>
         )}
 
-        {/* 4-Mode Selector */}
+        {/* 4-Mode Segmented Control */}
         <div className="px-4 pt-3 shrink-0">
-          <div className="grid grid-cols-4 gap-1.5 bg-[#F4F7FB] p-1.5 rounded-2xl border border-[#DCE4F0]">
+          <div className="grid grid-cols-4 gap-1 bg-[#EDF2F8] p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setMode('expense')}
-              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors ${
                 mode === 'expense'
-                  ? 'bg-[#FBECEC] text-[#9E3B3B] border border-[#ECCACA]'
+                  ? 'bg-[#FFFFFF] text-[#9E3B3B]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowUpRight className="w-3.5 h-3.5" />
               Egreso
             </button>
             <button
               type="button"
               onClick={() => setMode('income')}
-              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors ${
                 mode === 'income'
-                  ? 'bg-[#E7F4F0] text-[#1F6E58] border border-[#C2E2D8]'
+                  ? 'bg-[#FFFFFF] text-[#1F6E58]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <ArrowDownLeft className="w-4 h-4" />
+              <ArrowDownLeft className="w-3.5 h-3.5" />
               Ingreso
             </button>
             <button
               type="button"
               onClick={() => setMode('transfer')}
-              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors ${
                 mode === 'transfer'
-                  ? 'bg-[#E8EFFA] text-[#30476B] border border-[#C7D5EB]'
+                  ? 'bg-[#FFFFFF] text-[#30476B]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <ArrowLeftRight className="w-4 h-4" />
+              <ArrowLeftRight className="w-3.5 h-3.5" />
               Cambiar
             </button>
             <button
               type="button"
               onClick={() => setMode('cashea')}
-              className={`min-h-[42px] py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition-all ${
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors ${
                 mode === 'cashea'
-                  ? 'bg-[#F5F0E5] text-[#6B5830] border border-[#C0B296]'
+                  ? 'bg-[#FFFFFF] text-[#6B5830]'
                   : 'text-[#526480] hover:text-[#162235]'
               }`}
             >
-              <CreditCard className="w-4 h-4" />
+              <CreditCard className="w-3.5 h-3.5" />
               Cashea
             </button>
           </div>
         </div>
 
-        {/* Pinned Amount Display + Currency Toggle (Native Phone Keyboard) */}
-        <div className="px-4 pt-2.5 pb-2 shrink-0 border-b border-[#EDF2F8]">
-          <div
-            onClick={() => amountInputRef.current?.focus()}
-            className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] focus-within:border-[#30476B] px-3.5 py-3 cursor-text transition-colors"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-[#526480] font-medium">
-                {mode === 'cashea'
-                  ? 'Precio total (USD)'
-                  : mode === 'transfer'
-                    ? `Monto (${fromAccount?.currency ?? 'USD'})`
-                    : 'Toca para escribir el monto'}
-              </span>
+        {/* Flush Amount Input Strip */}
+        <div
+          onClick={() => amountInputRef.current?.focus()}
+          className="px-4 py-3 border-b border-[#EDF2F8] cursor-text shrink-0"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-[#526480]">
+              {mode === 'cashea'
+                ? 'Precio total (USD)'
+                : mode === 'transfer'
+                  ? `Monto origen (${fromAccount?.currency ?? 'USD'})`
+                  : 'Monto'}
+            </span>
 
-              {(mode === 'expense' || mode === 'income') && (
-                <div
-                  className="flex bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl p-0.5 gap-0.5"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {(['VES', 'USD', 'USDT'] as CurrencyCode[]).map((cur) => (
-                    <button
-                      key={cur}
-                      type="button"
-                      onClick={() => setInputCurrency(cur)}
-                      className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors ${
-                        inputCurrency === cur
-                          ? 'bg-[#30476B] text-white'
-                          : 'text-[#526480]'
-                      }`}
-                    >
-                      {cur === 'VES' ? 'Bs' : cur}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2 mt-1.5">
-              <span className="text-base font-bold text-[#526480]">
-                {currentDisplayUnit === 'VES' ? 'Bs' : currentDisplayUnit}
-              </span>
-              <input
-                ref={amountInputRef}
-                type="text"
-                inputMode="decimal"
-                enterKeyHint="done"
-                autoComplete="off"
-                value={amountStr}
-                onChange={(e) => {
-                  const normalized = e.target.value
-                    .replace(/,/g, '.')
-                    .replace(/[^0-9.]/g, '');
-                  const parts = normalized.split('.');
-                  const cleaned =
-                    parts.length > 2
-                      ? `${parts[0]}.${parts.slice(1).join('')}`
-                      : normalized;
-                  setAmountStr(cleaned);
-                }}
-                placeholder="0.00"
-                className="w-full min-h-[44px] bg-transparent text-right text-3xl font-extrabold tabular-nums text-[#162235] focus:outline-none"
-              />
-            </div>
-
-            {(mode === 'expense' || mode === 'income') && numericAmount > 0 && (
-              <p className="text-xs tabular-nums text-[#30476B] text-right mt-0.5">
-                {inputCurrency === 'VES'
-                  ? `≈ ${formatCurrency(txUsdPreview, 'USD')} (${effectiveRateMode})`
-                  : `≈ ${formatCurrency(txVesPreview, 'VES')} (${effectiveRateMode})`}
-              </p>
+            {(mode === 'expense' || mode === 'income') && (
+              <div
+                className="flex bg-[#EDF2F8] rounded-lg p-0.5 gap-0.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {(['VES', 'USD', 'USDT'] as CurrencyCode[]).map((cur) => (
+                  <button
+                    key={cur}
+                    type="button"
+                    onClick={() => setInputCurrency(cur)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                      inputCurrency === cur
+                        ? 'bg-[#30476B] text-white'
+                        : 'text-[#526480] hover:text-[#162235]'
+                    }`}
+                  >
+                    {cur === 'VES' ? 'Bs' : cur}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
+
+          <div className="flex items-baseline justify-between gap-2 mt-1">
+            <span className="text-sm font-bold text-[#526480]">
+              {currentDisplayUnit === 'VES' ? 'Bs' : currentDisplayUnit}
+            </span>
+            <input
+              ref={amountInputRef}
+              type="text"
+              inputMode="decimal"
+              enterKeyHint="done"
+              autoComplete="off"
+              value={amountStr}
+              onChange={(e) => {
+                const normalized = e.target.value
+                  .replace(/,/g, '.')
+                  .replace(/[^0-9.]/g, '');
+                const parts = normalized.split('.');
+                const cleaned =
+                  parts.length > 2
+                    ? `${parts[0]}.${parts.slice(1).join('')}`
+                    : normalized;
+                setAmountStr(cleaned);
+              }}
+              placeholder="0.00"
+              className="w-full bg-transparent text-right text-3xl font-bold tabular-nums text-[#162235] focus:outline-none"
+            />
+          </div>
+
+          {(mode === 'expense' || mode === 'income') && numericAmount > 0 && (
+            <p className="text-[11px] tabular-nums text-[#30476B] text-right mt-0.5">
+              {inputCurrency === 'VES'
+                ? `≈ ${formatCurrency(txUsdPreview, 'USD')} (${effectiveRateMode})`
+                : `≈ ${formatCurrency(txVesPreview, 'VES')} (${effectiveRateMode})`}
+            </p>
+          )}
         </div>
 
         {/* Scrollable Form */}
         <form
           id="quick-add-form"
           onSubmit={handleSubmit}
-          className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5"
+          className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4"
         >
-
           {/* MODE 1 & 2: EGRESO / INGRESO */}
           {(mode === 'expense' || mode === 'income') && (
-            <div className="space-y-3">
-              {/* Account / Bank + Payment Method */}
-              <div className="space-y-3">
+            <div className="space-y-4">
+              {/* Account + Payment Method */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5">
-                      <Landmark className="w-4 h-4 text-[#30476B]" />
-                      Banco / Cuenta
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="text-[11px] font-semibold text-[#526480] flex items-center gap-1">
+                      <Landmark className="w-3.5 h-3.5 text-[#30476B]" />
+                      Cuenta
                     </label>
                     <button
                       type="button"
@@ -618,17 +625,16 @@ export const QuickAddSheet: React.FC = () => {
                         setQuickAddOpen(false);
                         openSubView('cuentas');
                       }}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1.5 hover:bg-[#DCE7F7] transition-colors"
+                      className="text-[11px] font-semibold text-[#30476B] hover:underline"
                     >
-                      <Plus className="w-4 h-4" />
-                      Bancos
+                      + Bancos
                     </button>
                   </div>
                   <KibancoSelect
                     title="Seleccionar Banco / Cuenta"
                     value={accountId}
                     onChange={setAccountId}
-                    icon={<Landmark className="w-5 h-5" />}
+                    icon={<Landmark className="w-4 h-4" />}
                     options={accounts.map((acc) => ({
                       value: acc.id,
                       label: acc.name,
@@ -647,34 +653,27 @@ export const QuickAddSheet: React.FC = () => {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5">
-                      <Wallet className="w-4 h-4 text-[#30476B]" />
-                      Tipo de pago
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="text-[11px] font-semibold text-[#526480] flex items-center gap-1">
+                      <Wallet className="w-3.5 h-3.5 text-[#30476B]" />
+                      Método
                     </label>
                     <button
                       type="button"
                       onClick={() => setAddingPayMethod((v) => !v)}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] text-xs font-bold text-[#30476B] flex items-center gap-1.5 hover:bg-[#DCE7F7] transition-colors"
+                      className="text-[11px] font-semibold text-[#30476B] hover:underline"
                     >
-                      {addingPayMethod ? (
-                        'Listo'
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4" />
-                          Nuevo
-                        </>
-                      )}
+                      {addingPayMethod ? 'Listo' : '+ Nuevo'}
                     </button>
                   </div>
                   {addingPayMethod ? (
-                    <div className="flex gap-2">
+                    <div className="flex gap-1.5">
                       <input
                         type="text"
                         value={newPayMethodText}
                         onChange={(e) => setNewPayMethodText(e.target.value)}
-                        placeholder="Ej. Biopago, Cashea, Wally..."
-                        className="w-full min-h-[50px] rounded-2xl bg-[#F4F7FB] border border-[#30476B] px-3.5 py-2.5 text-sm text-[#162235]"
+                        placeholder="Ej. Biopago, Wally..."
+                        className="w-full min-h-[46px] rounded-xl bg-[#F4F7FB] border border-[#30476B] px-3 py-2 text-xs text-[#162235]"
                       />
                       <button
                         type="button"
@@ -686,9 +685,9 @@ export const QuickAddSheet: React.FC = () => {
                           }
                           setAddingPayMethod(false);
                         }}
-                        className="min-h-[50px] px-4 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white shrink-0 flex items-center justify-center"
+                        className="min-h-[46px] px-3.5 rounded-xl bg-[#30476B] hover:bg-[#243754] text-white shrink-0 flex items-center justify-center"
                       >
-                        <Plus className="w-5 h-5" />
+                        <Plus className="w-4 h-4" />
                       </button>
                     </div>
                   ) : (
@@ -696,7 +695,7 @@ export const QuickAddSheet: React.FC = () => {
                       title="Tipo de pago"
                       value={paymentMethod}
                       onChange={setPaymentMethod}
-                      icon={<Wallet className="w-5 h-5" />}
+                      icon={<Wallet className="w-4 h-4" />}
                       searchable
                       options={paymentMethods.map((pm) => ({
                         value: pm,
@@ -711,17 +710,17 @@ export const QuickAddSheet: React.FC = () => {
                 </div>
               </div>
 
-              {/* Interactive Category & Subcategory Search */}
-              <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] p-3.5 space-y-3">
+              {/* Category & Subcategory (Flat section, no nested card) */}
+              <div className="pt-3 border-t border-[#EDF2F8] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-[#526480] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[#526480] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={catSearch}
                       onChange={(e) => setCatSearch(e.target.value)}
                       placeholder="Buscar categoría (ej. farmacia, delivery)..."
-                      className="w-full min-h-[46px] rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] pl-10 pr-3 py-2 text-sm text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
+                      className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] pl-8 pr-3 py-2 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
                     />
                   </div>
                   <button
@@ -730,16 +729,15 @@ export const QuickAddSheet: React.FC = () => {
                       setQuickAddOpen(false);
                       openSubView('categorias');
                     }}
-                    title="Editar o crear categorías"
-                    className="min-h-[46px] px-4 py-2 rounded-2xl bg-[#E8EFFA] border border-[#C7D5EB] text-sm font-bold text-[#30476B] flex items-center gap-1.5 shrink-0 hover:bg-[#DCE7F7]"
+                    className="px-2.5 py-2 rounded-xl bg-[#EDF2F8] text-xs font-semibold text-[#30476B] hover:bg-[#E8EFFA] inline-flex items-center gap-1 shrink-0"
                   >
-                    <Pencil className="w-4 h-4" />
+                    <Pencil className="w-3.5 h-3.5" />
                     Editar
                   </button>
                 </div>
 
                 {categorySearchHits.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {categorySearchHits.map((hit, idx) => (
                       <button
                         key={`${hit.catId}-${hit.subId}-${idx}`}
@@ -749,26 +747,26 @@ export const QuickAddSheet: React.FC = () => {
                           setSubcategoryId(hit.subId);
                           setCatSearch('');
                         }}
-                        className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#FFFFFF] border border-[#C7D5EB] text-xs font-semibold text-[#162235] hover:bg-[#E8EFFA]"
+                        className="px-2.5 py-1 rounded-full bg-[#E8EFFA] text-[11px] font-semibold text-[#162235]"
                       >
-                        {hit.catName} → <span className="text-[#30476B]">{hit.subName}</span>
+                        {hit.catName} →{' '}
+                        <span className="text-[#30476B]">{hit.subName}</span>
                       </button>
                     ))}
                   </div>
                 )}
 
-                <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5 mb-1.5">
-                      <Tag className="w-4 h-4 text-[#30476B]" />
+                    <label className="text-[11px] font-semibold text-[#526480] flex items-center gap-1 mb-1">
+                      <Tag className="w-3.5 h-3.5 text-[#30476B]" />
                       Categoría
                     </label>
                     <KibancoSelect
                       title="Seleccionar Categoría"
                       value={activeCategory?.id ?? ''}
-                      surface="white"
                       searchable
-                      icon={<Tag className="w-5 h-5" />}
+                      icon={<Tag className="w-4 h-4" />}
                       onChange={(val) => {
                         const nextCat = filteredCategories.find(
                           (c) => c.id === val
@@ -793,16 +791,15 @@ export const QuickAddSheet: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5 mb-1.5">
-                      <Layers className="w-4 h-4 text-[#30476B]" />
+                    <label className="text-[11px] font-semibold text-[#526480] flex items-center gap-1 mb-1">
+                      <Layers className="w-3.5 h-3.5 text-[#30476B]" />
                       Subcategoría
                     </label>
                     <KibancoSelect
                       title={`Subcategorías · ${activeCategory?.name ?? ''}`}
                       value={subcategoryId}
-                      surface="white"
                       searchable
-                      icon={<Layers className="w-5 h-5" />}
+                      icon={<Layers className="w-4 h-4" />}
                       onChange={setSubcategoryId}
                       options={[
                         { value: '', label: 'General' },
@@ -824,56 +821,60 @@ export const QuickAddSheet: React.FC = () => {
               </div>
 
               {/* Optional Goal Link */}
-              <div>
-                <label className="text-xs font-semibold text-[#526480] flex items-center gap-1.5 mb-1.5">
-                  <Target className="w-4 h-4 text-[#1F6E58]" />
-                  Vincular a Meta / Evento (opcional)
-                </label>
-                <KibancoSelect
-                  title="Vincular a Meta o Evento"
-                  value={goalId}
-                  onChange={setGoalId}
-                  icon={<Target className="w-5 h-5" />}
-                  options={[
-                    { value: '', label: 'Ninguna', sublabel: 'No vincular a ninguna meta' },
-                    ...activeGoals.map((g) => ({
-                      value: g.id,
-                      label: g.name,
-                      sublabel: `Ahorrado ${formatCurrency(g.savedAmountUsd, 'USD')} / ${formatCurrency(g.targetAmountUsd, 'USD')}`,
-                    })),
-                  ]}
-                />
-              </div>
+              {activeGoals.length > 0 && (
+                <div className="pt-3 border-t border-[#EDF2F8] space-y-2">
+                  <label className="text-[11px] font-semibold text-[#526480] flex items-center gap-1">
+                    <Target className="w-3.5 h-3.5 text-[#1F6E58]" />
+                    Vincular a Meta / Evento (opcional)
+                  </label>
+                  <KibancoSelect
+                    title="Vincular a Meta o Evento"
+                    value={goalId}
+                    onChange={setGoalId}
+                    icon={<Target className="w-4 h-4" />}
+                    options={[
+                      {
+                        value: '',
+                        label: 'Ninguna',
+                        sublabel: 'No vincular a ninguna meta',
+                      },
+                      ...activeGoals.map((g) => ({
+                        value: g.id,
+                        label: g.name,
+                        sublabel: `Ahorrado ${formatCurrency(g.savedAmountUsd, 'USD')} / ${formatCurrency(g.targetAmountUsd, 'USD')}`,
+                      })),
+                    ]}
+                  />
 
-              {goalId && (
-                <div className="rounded-xl bg-[#F4F7FB] border border-[#C7D5EB] p-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[#526480]">
-                    Efecto sobre la meta:
-                  </span>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setGoalAction('contribute')}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
-                        goalAction === 'contribute'
-                          ? 'bg-[#E8EFFA] text-[#1F6E58]'
-                          : 'text-[#526480]'
-                      }`}
-                    >
-                      Abonar ahorro
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setGoalAction('execute')}
-                      className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
-                        goalAction === 'execute'
-                          ? 'bg-[#E8EFFA] text-[#30476B]'
-                          : 'text-[#526480]'
-                      }`}
-                    >
-                      Ejecutar evento
-                    </button>
-                  </div>
+                  {goalId && (
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-[#526480]">Efecto en la meta:</span>
+                      <div className="flex bg-[#EDF2F8] p-0.5 rounded-lg gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setGoalAction('contribute')}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
+                            goalAction === 'contribute'
+                              ? 'bg-[#FFFFFF] text-[#1F6E58]'
+                              : 'text-[#526480]'
+                          }`}
+                        >
+                          Abonar ahorro
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setGoalAction('execute')}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
+                            goalAction === 'execute'
+                              ? 'bg-[#FFFFFF] text-[#30476B]'
+                              : 'text-[#526480]'
+                          }`}
+                        >
+                          Ejecutar evento
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -881,72 +882,69 @@ export const QuickAddSheet: React.FC = () => {
 
           {/* MODE 3: TRANSFERIR / CAMBIAR MULTIMONEDA */}
           {mode === 'transfer' && (
-            <div className="space-y-2.5">
-              <div className="space-y-2.5">
-                <div>
-                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
-                    Desde cuenta
-                  </label>
-                  <KibancoSelect
-                    title="Cuenta de origen"
-                    value={fromAccount?.id ?? ''}
-                    onChange={setFromAccountId}
-                    icon={<Landmark className="w-5 h-5" />}
-                    options={accounts.map((acc) => ({
+            <div className="space-y-3">
+              <div>
+                <label className="text-[11px] font-semibold text-[#526480] block mb-1">
+                  Desde cuenta
+                </label>
+                <KibancoSelect
+                  title="Cuenta de origen"
+                  value={fromAccount?.id ?? ''}
+                  onChange={setFromAccountId}
+                  icon={<Landmark className="w-4 h-4" />}
+                  options={accounts.map((acc) => ({
+                    value: acc.id,
+                    label: acc.name,
+                    sublabel: formatCurrency(acc.balance, acc.currency, true),
+                    badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
+                    dotColor: acc.color,
+                  }))}
+                />
+              </div>
+
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={swapTransferAccounts}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#EDF2F8] hover:bg-[#E8EFFA] inline-flex items-center gap-1.5 text-xs font-semibold text-[#30476B] transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Invertir cuentas
+                </button>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-[#526480] block mb-1">
+                  Hacia cuenta
+                </label>
+                <KibancoSelect
+                  title="Cuenta de destino"
+                  value={toAccount?.id ?? ''}
+                  onChange={setToAccountId}
+                  icon={<Landmark className="w-4 h-4" />}
+                  options={accounts
+                    .filter((acc) => acc.id !== fromAccount?.id)
+                    .map((acc) => ({
                       value: acc.id,
                       label: acc.name,
                       sublabel: formatCurrency(acc.balance, acc.currency, true),
                       badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
                       dotColor: acc.color,
                     }))}
-                  />
-                </div>
-
-                <div className="flex justify-center">
-                  <button
-                    type="button"
-                    onClick={swapTransferAccounts}
-                    title="Invertir cuentas"
-                    className="min-h-[40px] px-4 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center gap-1.5 text-xs font-bold text-[#30476B] hover:bg-[#DCE7F7]"
-                  >
-                    <RefreshCw className="w-4 h-4" />
-                    Invertir cuentas
-                  </button>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
-                    Hacia cuenta
-                  </label>
-                  <KibancoSelect
-                    title="Cuenta de destino"
-                    value={toAccount?.id ?? ''}
-                    onChange={setToAccountId}
-                    icon={<Landmark className="w-5 h-5" />}
-                    options={accounts
-                      .filter((acc) => acc.id !== fromAccount?.id)
-                      .map((acc) => ({
-                        value: acc.id,
-                        label: acc.name,
-                        sublabel: formatCurrency(acc.balance, acc.currency, true),
-                        badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
-                        dotColor: acc.color,
-                      }))}
-                  />
-                </div>
+                />
               </div>
 
               {isCrossCurrency && (
-                <div className="rounded-2xl bg-[#F4F7FB] border border-[#C7D5EB] p-3 space-y-2">
-                  <div className="flex items-center justify-between">
+                <div className="pt-3 border-t border-[#EDF2F8] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
                     <label className="text-[11px] font-semibold text-[#162235]">
-                      Tasa real de la operación (Bs / Divisa)
+                      Tasa de operación (Bs / Divisa)
                     </label>
                     <div className="flex gap-1">
                       <button
                         type="button"
                         onClick={() => setTransferRateStr(String(rates.bcvUsd))}
-                        className="px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#DCE4F0] text-[10px] tabular-nums text-[#1F6E58]"
+                        className="px-2 py-0.5 rounded-md bg-[#E7F4F0] text-[11px] font-semibold tabular-nums text-[#1F6E58]"
                       >
                         BCV {formatRate(rates.bcvUsd)}
                       </button>
@@ -955,7 +953,7 @@ export const QuickAddSheet: React.FC = () => {
                         onClick={() =>
                           setTransferRateStr(String(rates.parallelUsdt))
                         }
-                        className="px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#DCE4F0] text-[10px] tabular-nums text-[#30476B]"
+                        className="px-2 py-0.5 rounded-md bg-[#E8EFFA] text-[11px] font-semibold tabular-nums text-[#30476B]"
                       >
                         USDT {formatRate(rates.parallelUsdt)}
                       </button>
@@ -967,15 +965,15 @@ export const QuickAddSheet: React.FC = () => {
                     step="0.01"
                     value={transferRateStr}
                     onChange={(e) => setTransferRateStr(e.target.value)}
-                    className="w-full rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-3 py-2 text-sm tabular-nums font-bold text-[#30476B]"
+                    className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-sm tabular-nums font-bold text-[#30476B]"
                   />
 
                   {numericAmount > 0 && toAccount && (
-                    <div className="flex items-center justify-between pt-1 text-xs">
+                    <div className="flex items-center justify-between text-xs pt-1">
                       <span className="text-[#526480]">
                         Recibes en {toAccount.name}:
                       </span>
-                      <span className="tabular-nums font-extrabold text-[#1F6E58]">
+                      <span className="tabular-nums font-bold text-[#1F6E58]">
                         +{formatCurrency(transferDestinationPreview, toAccount.currency)}
                       </span>
                     </div>
@@ -987,18 +985,18 @@ export const QuickAddSheet: React.FC = () => {
 
           {/* MODE 4: COMPRA CASHEA AUTOMATIZADA */}
           {mode === 'cashea' && (
-            <div className="space-y-2.5">
-              <div className="grid grid-cols-2 gap-1.5">
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EDF2F8]">
                 <button
                   type="button"
                   onClick={() => {
                     setCasheaLineType('principal');
                     if (installmentsCount === 1) setInstallmentsCount(3);
                   }}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
+                  className={`py-2 rounded-lg text-xs font-bold transition-colors ${
                     casheaLineType === 'principal'
-                      ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
-                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                      ? 'bg-[#FFFFFF] text-[#30476B]'
+                      : 'text-[#526480] hover:text-[#162235]'
                   }`}
                 >
                   Línea Principal
@@ -1010,18 +1008,19 @@ export const QuickAddSheet: React.FC = () => {
                     setInstallmentsCount(1);
                     setCasheaAlreadyPaid(0);
                   }}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
+                  className={`py-2 rounded-lg text-xs font-bold transition-colors ${
                     casheaLineType === 'cotidiana'
-                      ? 'bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58]'
-                      : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                      ? 'bg-[#FFFFFF] text-[#1F6E58]'
+                      : 'text-[#526480] hover:text-[#162235]'
                   }`}
                 >
-                  Línea Cotidiana (1 cuota)
+                  Línea Cotidiana · 1 cuota
                 </button>
               </div>
-              <div className="space-y-2.5">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
+                  <label className="text-[11px] font-semibold text-[#526480] block mb-1">
                     Comercio aliado
                   </label>
                   <input
@@ -1030,150 +1029,153 @@ export const QuickAddSheet: React.FC = () => {
                     value={merchant}
                     onChange={(e) => setMerchant(e.target.value)}
                     placeholder="Ej. Farmatodo, IVOO..."
-                    className="w-full min-h-[50px] rounded-2xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-sm text-[#162235]"
+                    className="w-full min-h-[46px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3 py-2 text-xs text-[#162235]"
                   />
                 </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#526480] block mb-1.5">
-                    Cuenta pago inicial
+                {!casheaHistorical && (
+                  <div>
+                    <label className="text-[11px] font-semibold text-[#526480] block mb-1">
+                      Cuenta pago inicial
+                    </label>
+                    <KibancoSelect
+                      title="Cuenta para pagar inicial"
+                      value={casheaPayAccount?.id ?? ''}
+                      onChange={setCasheaPayAccountId}
+                      icon={<Landmark className="w-4 h-4" />}
+                      options={accounts.map((acc) => ({
+                        value: acc.id,
+                        label: acc.name,
+                        sublabel: formatCurrency(acc.balance, acc.currency, true),
+                        badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
+                        dotColor: acc.color,
+                      }))}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11px] font-semibold text-[#526480]">
+                    Inicial ({downPaymentPct}%)
                   </label>
-                  <KibancoSelect
-                    title="Cuenta para pagar inicial"
-                    value={casheaPayAccount?.id ?? ''}
-                    onChange={setCasheaPayAccountId}
-                    icon={<Landmark className="w-5 h-5" />}
-                    options={accounts.map((acc) => ({
-                      value: acc.id,
-                      label: acc.name,
-                      sublabel: formatCurrency(acc.balance, acc.currency, true),
-                      badge: acc.currency === 'VES' ? 'Bs' : acc.currency,
-                      dotColor: acc.color,
-                    }))}
-                  />
+                  <div className="flex items-center gap-1">
+                    <span className="text-[11px] text-[#526480]">Otro %:</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={90}
+                      step={1}
+                      value={downPaymentPct}
+                      onChange={(e) =>
+                        setDownPaymentPct(
+                          Math.max(0, Math.min(90, Number(e.target.value) || 0))
+                        )
+                      }
+                      className="w-14 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-0.5 text-xs font-bold tabular-nums text-[#162235] text-right"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {CASHEA_DOWN_PAYMENT_PRESETS.map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setDownPaymentPct(pct)}
+                      className={`py-1.5 rounded-lg text-[11px] font-bold tabular-nums transition-colors ${
+                        downPaymentPct === pct
+                          ? 'bg-[#6B5830] text-white'
+                          : 'bg-[#EDF2F8] text-[#526480] hover:text-[#162235]'
+                      }`}
+                    >
+                      {pct}%
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-medium text-[#526480]">
-                      % Inicial ({downPaymentPct}%)
-                    </label>
-                    <div className="flex items-center gap-1">
-                      <span className="text-[11px] text-[#526480]">Otro %:</span>
-                      <input
-                        type="number"
-                        min={0}
-                        max={90}
-                        step={1}
-                        value={downPaymentPct}
-                        onChange={(e) =>
-                          setDownPaymentPct(
-                            Math.max(0, Math.min(90, Number(e.target.value) || 0))
-                          )
-                        }
-                        className="w-14 rounded-lg bg-[#F4F7FB] border border-[#DCE4F0] px-2 py-0.5 text-xs font-bold tabular-nums text-[#162235] text-right focus:outline-none focus:border-[#30476B]"
-                      />
-                    </div>
+              <div>
+                <label className="text-[11px] font-semibold text-[#526480] block mb-1">
+                  Cuotas (cada 14 días)
+                </label>
+                {casheaLineType === 'cotidiana' ? (
+                  <div className="py-2 px-3 rounded-xl text-xs font-bold bg-[#E7F4F0] text-[#1F6E58] text-center">
+                    1 cuota sin interés a 14 días
                   </div>
-                  <div className="grid grid-cols-7 gap-1">
-                    {CASHEA_DOWN_PAYMENT_PRESETS.map((pct) => (
+                ) : (
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {([3, 6, 9, 12] as const).map((cnt) => (
                       <button
-                        key={pct}
+                        key={cnt}
                         type="button"
-                        onClick={() => setDownPaymentPct(pct)}
-                        className={`min-h-[38px] py-1.5 rounded-xl text-[11px] font-bold border ${
-                          downPaymentPct === pct
-                            ? 'bg-[#F5F0E5] border-[#6B5830] text-[#6B5830]'
-                            : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
+                        onClick={() => {
+                          setInstallmentsCount(cnt);
+                          setCasheaAlreadyPaid((prev) =>
+                            Math.min(prev, cnt - 1)
+                          );
+                        }}
+                        className={`py-2 rounded-xl text-xs font-bold tabular-nums transition-colors ${
+                          installmentsCount === cnt
+                            ? 'bg-[#30476B] text-white'
+                            : 'bg-[#EDF2F8] text-[#526480] hover:text-[#162235]'
                         }`}
                       >
-                        {pct}%
+                        {cnt}
                       </button>
                     ))}
                   </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-medium text-[#526480] block mb-1">
-                    Cuotas (cada 14 días)
-                  </label>
-                  {casheaLineType === 'cotidiana' ? (
-                    <div className="min-h-[38px] py-1.5 px-3 rounded-xl text-xs font-bold border bg-[#E7F4F0] border-[#1F6E58] text-[#1F6E58] flex items-center justify-center">
-                      1 cuota a 14 días
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {([3, 6, 9, 12] as const).map((cnt) => (
-                        <button
-                          key={cnt}
-                          type="button"
-                          onClick={() => {
-                            setInstallmentsCount(cnt);
-                            setCasheaAlreadyPaid((prev) => Math.min(prev, cnt - 1));
-                          }}
-                          className={`min-h-[38px] py-1.5 rounded-xl text-xs font-bold border ${
-                            installmentsCount === cnt
-                              ? 'bg-[#E8EFFA] border-[#30476B] text-[#30476B]'
-                              : 'bg-[#F4F7FB] border-[#DCE4F0] text-[#526480]'
-                          }`}
-                        >
-                          {cnt}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] p-2.5 space-y-2">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-[#162235] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={casheaHistorical}
-                      onChange={(e) => setCasheaHistorical(e.target.checked)}
-                      className="rounded border-[#C0B296] text-[#6B5830]"
-                    />
-                    Compra ya iniciada (no debitar hoy)
-                  </label>
-                  {casheaHistorical && (
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="text-[10px] text-[#526480] block mb-1">
-                          Cuotas ya pagadas
-                        </label>
-                        <select
-                          value={casheaAlreadyPaid}
-                          onChange={(e) =>
-                            setCasheaAlreadyPaid(Number(e.target.value))
-                          }
-                          className="w-full rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-xs text-[#162235]"
-                        >
-                          {Array.from({ length: installmentsCount }, (_, i) => i).map(
-                            (n) => (
-                              <option key={n} value={n}>
-                                {n} de {installmentsCount} pagadas
-                              </option>
-                            )
-                          )}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-[10px] text-[#526480] block mb-1">
-                          Próximo vencimiento
-                        </label>
-                        <input
-                          type="date"
-                          value={casheaNextDueDate}
-                          onChange={(e) => setCasheaNextDueDate(e.target.value)}
-                          className="w-full rounded-lg bg-[#FFFFFF] border border-[#DCE4F0] px-2 py-1 text-xs text-[#162235]"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
 
-              <div className="rounded-2xl bg-[#F4F7FB] border border-[#C0B296] p-3 space-y-1.5 text-xs">
+              <div className="pt-2.5 border-t border-[#EDF2F8] space-y-2">
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#162235] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={casheaHistorical}
+                    onChange={(e) => setCasheaHistorical(e.target.checked)}
+                    className="rounded border-[#C0B296] accent-[#6B5830] w-4 h-4"
+                  />
+                  Compra ya iniciada (no debitar hoy)
+                </label>
+                {casheaHistorical && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] text-[#526480] block mb-1">
+                        Cuotas ya pagadas
+                      </label>
+                      <select
+                        value={casheaAlreadyPaid}
+                        onChange={(e) =>
+                          setCasheaAlreadyPaid(Number(e.target.value))
+                        }
+                        className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1.5 text-xs text-[#162235]"
+                      >
+                        {Array.from(
+                          { length: installmentsCount },
+                          (_, i) => i
+                        ).map((n) => (
+                          <option key={n} value={n}>
+                            {n} de {installmentsCount} pagadas
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-[#526480] block mb-1">
+                        Próximo vencimiento
+                      </label>
+                      <input
+                        type="date"
+                        value={casheaNextDueDate}
+                        onChange={(e) => setCasheaNextDueDate(e.target.value)}
+                        className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-2.5 py-1.5 text-xs tabular-nums text-[#162235]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] p-3 space-y-1.5 text-xs">
                 <div className="flex justify-between text-[#526480]">
                   <span>
                     {casheaLineType === 'cotidiana'
@@ -1187,16 +1189,18 @@ export const QuickAddSheet: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-[#162235] font-semibold">
                     {casheaHistorical
-                      ? 'Sin débito hoy (solo deuda pendiente)'
+                      ? 'Cargo hoy (solo deuda pendiente)'
                       : `Se debita HOY (${downPaymentPct}%${
                           casheaSim.excessCashUsd > 0 ? ' + excedente' : ''
                         })`}
                   </span>
                   <div className="text-right">
-                    <p className="tabular-nums font-extrabold text-[#6B5830]">
-                      {formatCurrency(casheaSim.totalCashTodayUsd, 'USD')}
+                    <p className="tabular-nums font-bold text-[#6B5830]">
+                      {casheaHistorical
+                        ? formatCurrency(0, 'USD')
+                        : formatCurrency(casheaSim.totalCashTodayUsd, 'USD')}
                     </p>
-                    {casheaPayAccount?.currency === 'VES' && (
+                    {!casheaHistorical && casheaPayAccount?.currency === 'VES' && (
                       <p className="text-[10px] tabular-nums text-[#30476B]">
                         ≈ {formatCurrency(casheaInitialVes, 'VES')} (BCV)
                       </p>
@@ -1205,11 +1209,11 @@ export const QuickAddSheet: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-[#526480] pt-1 border-t border-[#DCE4F0]">
                   <span>
-                    {installmentsCount} cuotas cada 14 días (1ª el{' '}
-                    {formatShortDate(
-                      new Date(Date.now() + 14 * 86400000).toISOString()
-                    )}
-                    )
+                    {casheaHistorical
+                      ? `${Math.max(1, installmentsCount - casheaAlreadyPaid)} cuotas pendientes`
+                      : `${installmentsCount} cuotas cada 14 días (1ª el ${formatShortDate(
+                          new Date(Date.now() + 14 * 86400000).toISOString()
+                        )})`}
                   </span>
                   <span className="tabular-nums font-bold text-[#1F6E58]">
                     {formatCurrency(casheaSim.installmentAmountUsd, 'USD')} c/u
@@ -1220,7 +1224,7 @@ export const QuickAddSheet: React.FC = () => {
           )}
 
           {/* Note Input */}
-          <div>
+          <div className="pt-1">
             <input
               type="text"
               value={note}
@@ -1232,7 +1236,7 @@ export const QuickAddSheet: React.FC = () => {
                     ? 'Nota del cambio / transferencia (opcional)...'
                     : 'Nota o concepto (ej. Café, Pago móvil, pasaje...)'
               }
-              className="w-full min-h-[44px] rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-sm text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
+              className="w-full rounded-xl bg-[#F4F7FB] border border-[#DCE4F0] px-3.5 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
             />
           </div>
         </form>
@@ -1243,14 +1247,22 @@ export const QuickAddSheet: React.FC = () => {
             type="submit"
             form="quick-add-form"
             disabled={numericAmount <= 0 || (mode === 'cashea' && !merchant.trim())}
-            className="w-full min-h-[52px] py-3.5 rounded-2xl bg-[#30476B] hover:bg-[#243754] text-white font-extrabold text-base flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] disabled:opacity-40 transition-all shadow-md"
+            className={`w-full min-h-[48px] py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-40 transition-all ${
+              mode === 'cashea'
+                ? 'bg-[#6B5830] hover:bg-[#574726]'
+                : 'bg-[#30476B] hover:bg-[#243754]'
+            }`}
           >
-            <Check className="w-5 h-5 stroke-[2.5]" />
+            <Check className="w-4 h-4 stroke-[2.5]" />
             {mode === 'cashea'
-              ? 'Debitar Inicial y Programar Cuotas'
+              ? casheaHistorical
+                ? 'Registrar cuotas pendientes (sin cargo hoy)'
+                : 'Debitar Inicial y Programar Cuotas'
               : mode === 'transfer'
                 ? 'Ejecutar Transferencia / Cambio'
-                : 'Guardar Movimiento'}
+                : mode === 'income'
+                  ? 'Guardar Ingreso'
+                  : 'Guardar Egreso'}
           </button>
         </div>
       </div>
