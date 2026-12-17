@@ -93,26 +93,36 @@ export const SmsParserModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#162235]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-md max-h-[90dvh] bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-3xl p-5 pb-safe flex flex-col overflow-y-auto shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      onClick={() => setSmsModalOpen(false)}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Lector de SMS Pago Móvil"
+        className="w-full max-w-md max-h-[90dvh] bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl p-5 pb-safe flex flex-col overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E8EFFA] border border-[#C7D5EB] flex items-center justify-center text-[#30476B]">
+            <div className="w-9 h-9 rounded-xl bg-[#E8EFFA] flex items-center justify-center text-[#30476B]">
               <MessageSquareText className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-[#162235]">
-                Parser SMS / Pago Móvil VE
+                Lector SMS / Pago Móvil
               </h2>
               <p className="text-[11px] text-[#526480]">
-                BNC · BDV · Mercantil · Banesco (Regex local)
+                BNC · BDV · Mercantil · Banesco
               </p>
             </div>
           </div>
           <button
             onClick={() => setSmsModalOpen(false)}
-            className="w-8 h-8 rounded-full bg-[#F4F7FB] border border-[#DCE4F0] flex items-center justify-center text-[#526480]"
+            aria-label="Cerrar"
+            className="w-8 h-8 rounded-lg bg-[#EDF2F8] flex items-center justify-center text-[#526480] hover:text-[#162235]"
           >
             <X className="w-4 h-4" />
           </button>

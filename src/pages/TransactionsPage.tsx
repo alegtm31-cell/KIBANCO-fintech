@@ -244,74 +244,79 @@ export const TransactionsPage: React.FC = () => {
         ]}
       />
 
-      {/* Real-time Search */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-[#526480] absolute left-3 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar movimiento..."
-          className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] pl-9 pr-9 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none focus:border-[#30476B]"
-        />
-        {query && (
-          <button
-            onClick={() => setQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526480] hover:text-[#162235]"
+      {/* Unified Search + Filter Bar */}
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] overflow-hidden">
+        <div className="relative border-b border-[#EDF2F8]">
+          <Search className="w-4 h-4 text-[#526480] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar movimiento..."
+            className="w-full bg-transparent pl-9 pr-9 py-2.5 text-xs text-[#162235] placeholder:text-[#526480] focus:outline-none"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526480] hover:text-[#162235]"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 divide-x divide-[#EDF2F8]">
+          <select
+            aria-label="Filtrar por cuenta"
+            value={accountFilter}
+            onChange={(e) => setAccountFilter(e.target.value)}
+            className="bg-transparent px-2.5 py-2 text-[11px] font-medium text-[#162235] focus:outline-none"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
+            <option value="ALL">Cuenta</option>
+            {accounts.map((acc) => (
+              <option key={acc.id} value={acc.id}>
+                {acc.name}
+              </option>
+            ))}
+          </select>
 
-      {/* 3-Column Filter Strip: Account | Category | Currency */}
-      <div className="grid grid-cols-3 gap-2">
-        <select
-          value={accountFilter}
-          onChange={(e) => setAccountFilter(e.target.value)}
-          className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
-        >
-          <option value="ALL">Cuenta</option>
-          {accounts.map((acc) => (
-            <option key={acc.id} value={acc.id}>
-              {acc.name}
-            </option>
-          ))}
-        </select>
+          <select
+            aria-label="Filtrar por categoría"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="bg-transparent px-2.5 py-2 text-[11px] font-medium text-[#162235] focus:outline-none"
+          >
+            <option value="ALL">Categoría</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
 
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
-        >
-          <option value="ALL">Categoría</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={currencyFilter}
-          onChange={(e) =>
-            setCurrencyFilter(e.target.value as 'ALL' | CurrencyCode)
-          }
-          className="rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] px-2.5 py-2 text-[11px] text-[#162235] focus:outline-none focus:border-[#30476B]"
-        >
-          <option value="ALL">Moneda</option>
-          <option value="VES">Bs (VES)</option>
-          <option value="USD">USD</option>
-          <option value="USDT">USDT</option>
-          <option value="EUR">EUR</option>
-        </select>
+          <select
+            aria-label="Filtrar por moneda"
+            value={currencyFilter}
+            onChange={(e) =>
+              setCurrencyFilter(e.target.value as 'ALL' | CurrencyCode)
+            }
+            className="bg-transparent px-2.5 py-2 text-[11px] font-medium text-[#162235] focus:outline-none"
+          >
+            <option value="ALL">Moneda</option>
+            <option value="VES">Bs (VES)</option>
+            <option value="USD">USD</option>
+            <option value="USDT">USDT</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
       </div>
 
       {hasActiveFilters && (
         <div className="flex justify-end">
           <button
             onClick={clearFilters}
-            className="text-[11px] text-[#30476B] hover:underline"
+            className="text-[11px] font-semibold text-[#30476B] hover:underline"
           >
             Limpiar filtros activos
           </button>
@@ -320,7 +325,7 @@ export const TransactionsPage: React.FC = () => {
 
       {/* Interactive Calendar Grid */}
       {viewMode === 'calendar' && (
-        <section className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
+        <section className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <button
               onClick={prevMonth}
@@ -427,7 +432,7 @@ export const TransactionsPage: React.FC = () => {
       )}
 
       {/* Transactions List */}
-      <div className="rounded-3xl bg-[#FFFFFF] border border-[#DCE4F0] p-4">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4">
         {visibleList.length === 0 ? (
           <div className="text-center py-8 space-y-3">
             <p className="text-xs text-[#526480]">
