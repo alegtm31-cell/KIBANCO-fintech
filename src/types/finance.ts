@@ -205,6 +205,7 @@ export interface SafeToSpendResult {
   projectedRemainingIncomeUsd: number;
   remainingBaselineExpensesUsd: number;
   upcomingCasheaUsd: number;
+  remainingRecurringUsd: number;
   reservedGoalsUsd: number;
   targetEndOfMonthSavingsUsd: number;
   freeToSpendMonthUsd: number;

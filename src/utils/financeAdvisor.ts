@@ -196,6 +196,7 @@ export function calculateSafeToSpend(params: {
     projectedRemainingIncomeUsd,
     remainingBaselineExpensesUsd,
     upcomingCasheaUsd,
+    remainingRecurringUsd,
     reservedGoalsUsd,
     targetEndOfMonthSavingsUsd,
     freeToSpendMonthUsd,
