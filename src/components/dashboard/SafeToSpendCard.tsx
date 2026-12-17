@@ -91,13 +91,17 @@ export const SafeToSpendCard: React.FC = () => {
 
       {/* Compact Summary + Toggle */}
       <button
+        type="button"
         onClick={() => setShowBreakdown((v) => !v)}
         className="w-full pt-2.5 border-t border-white/12 flex items-center justify-between gap-2 text-xs text-[#C7D5EB] hover:text-white transition-colors"
       >
-        <span className="tabular-nums truncate">
-          Tienes <strong className="text-white">+{formatCurrency(availableFundsUsd, 'USD')}</strong>
-          {' · '}
-          Compromisos <strong className="text-[#F5E6C8]">-{formatCurrency(totalCommitmentsUsd, 'USD')}</strong>
+        <span className="tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5 text-left leading-snug min-w-0">
+          <span className="whitespace-nowrap">
+            Tienes <strong className="text-white">+{formatCurrency(availableFundsUsd, 'USD')}</strong>
+          </span>
+          <span className="whitespace-nowrap">
+            Compromisos <strong className="text-[#F5E6C8]">-{formatCurrency(totalCommitmentsUsd, 'USD')}</strong>
+          </span>
         </span>
         <span className="inline-flex items-center gap-1 shrink-0 font-medium">
           Desglose
