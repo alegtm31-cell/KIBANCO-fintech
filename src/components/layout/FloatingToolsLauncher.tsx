@@ -108,7 +108,7 @@ export const FloatingToolsLauncher: React.FC = () => {
         <div
           aria-hidden="true"
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-30 bg-[#162235]/25"
+          className="kb-backdrop-enter fixed inset-0 z-30 bg-[#162235]/25"
         />
       )}
 
@@ -121,7 +121,7 @@ export const FloatingToolsLauncher: React.FC = () => {
             className={`mb-2.5 w-72 rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] overflow-hidden origin-bottom-right transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isOpen
                 ? 'scale-100 translate-y-0 opacity-100 pointer-events-auto'
-                : 'scale-90 translate-y-3 opacity-0 pointer-events-none'
+                : 'scale-95 translate-y-2 opacity-0 pointer-events-none'
             }`}
           >
             <ul className="divide-y divide-[#EDF2F8]">
@@ -171,17 +171,23 @@ export const FloatingToolsLauncher: React.FC = () => {
               isOpen ? 'Cerrar accesos rápidos' : 'Abrir herramientas rápidas'
             }
             onClick={() => setIsOpen((v) => !v)}
-            className={`pointer-events-auto relative w-12 h-12 rounded-2xl text-white flex items-center justify-center transition-all duration-200 active:scale-95 ${
+            className={`pointer-events-auto relative w-12 h-12 rounded-2xl text-white flex items-center justify-center transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95 ${
               isOpen
                 ? 'bg-[#30476B] hover:bg-[#243754]'
                 : 'bg-[#6B5830] hover:bg-[#574726]'
             }`}
           >
-            {isOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <LayoutGrid className="w-5 h-5" />
-            )}
+            <span
+              className={`inline-flex transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isOpen ? 'rotate-90' : 'rotate-0'
+              }`}
+            >
+              {isOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <LayoutGrid className="w-5 h-5" />
+              )}
+            </span>
             {!isOpen && pendingInbox > 0 && (
               <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#30476B] border-2 border-[#FFFFFF]" />
             )}

@@ -302,7 +302,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl bg-[#162235] text-white px-4 py-2.5 text-xs font-semibold"
+              className="kb-toast-enter rounded-xl bg-[#162235] text-white px-4 py-2.5 text-xs font-semibold"
             >
               Desliza o presiona atrás otra vez para salir
             </div>

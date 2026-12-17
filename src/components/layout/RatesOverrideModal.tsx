@@ -47,14 +47,14 @@ export const RatesOverrideModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="kb-backdrop-enter fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={() => setRatesModalOpen(false)}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Tasas de Cambio y Divisa"
-        className="w-full max-w-md bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl p-5"
+        className="kb-sheet-enter w-full max-w-md bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">

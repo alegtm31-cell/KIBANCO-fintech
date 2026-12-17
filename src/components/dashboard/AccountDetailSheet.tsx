@@ -75,14 +75,14 @@ export const AccountDetailSheet: React.FC = () => {
   return (
     <>
       <div
-        className="fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center sm:p-4"
+        className="kb-backdrop-enter fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center sm:p-4"
         onClick={() => setAccountSheetId(null)}
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Detalle de ${account.name}`}
-          className="w-full max-w-xl max-h-[88dvh] bg-[#FFFFFF] border-t sm:border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden"
+          className="kb-sheet-enter w-full max-w-xl max-h-[88dvh] bg-[#FFFFFF] border-t sm:border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Sheet Drag Handle (mobile) */}

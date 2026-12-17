@@ -32,11 +32,11 @@ export const DeleteConfirmAndUndoOverlay: React.FC = () => {
           aria-modal="true"
           aria-labelledby="kb-delete-confirm-title"
           aria-describedby="kb-delete-confirm-detail"
-          className="fixed inset-0 z-50 bg-[#162235]/50 flex items-center justify-center p-4"
+          className="kb-backdrop-enter fixed inset-0 z-50 bg-[#162235]/50 flex items-center justify-center p-4"
           onClick={cancelPendingDelete}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-5 space-y-4"
+            className="kb-modal-enter w-full max-w-sm rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-5 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3">
@@ -88,7 +88,7 @@ export const DeleteConfirmAndUndoOverlay: React.FC = () => {
               key={undoToast.id}
               role="status"
               aria-live="polite"
-              className="pointer-events-auto rounded-xl bg-[#30476B] text-white px-3.5 py-2.5 flex items-center justify-between gap-2"
+              className="kb-toast-enter pointer-events-auto rounded-xl bg-[#30476B] text-white px-3.5 py-2.5 flex items-center justify-between gap-2"
             >
               <span className="text-xs font-medium truncate">
                 {undoToast.message}

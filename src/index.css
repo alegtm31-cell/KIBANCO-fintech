@@ -172,3 +172,95 @@ html.dark select,
 html.dark textarea {
   color-scheme: dark;
 }
+
+/* ============================================================
+   Kibanco Motion System (natural deceleration, GPU-composited)
+   ============================================================ */
+@keyframes kb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kb-sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kb-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kb-view-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kb-toast-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kb-backdrop-enter {
+  animation: kb-fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kb-sheet-enter {
+  animation: kb-sheet-up 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 640px) {
+  .kb-sheet-enter {
+    animation: kb-dialog-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+.kb-modal-enter {
+  animation: kb-dialog-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kb-view-enter {
+  animation: kb-view-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kb-toast-enter {
+  animation: kb-toast-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-backdrop-enter,
+  .kb-sheet-enter,
+  .kb-modal-enter,
+  .kb-view-enter,
+  .kb-toast-enter {
+    animation: kb-fade-in 120ms ease-out both;
+  }
+}

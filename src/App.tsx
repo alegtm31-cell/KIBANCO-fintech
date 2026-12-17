@@ -115,7 +115,15 @@ export const App: React.FC = () => {
     return <AuthGateScreen />;
   }
 
-  return <AppShell>{renderContent()}</AppShell>;
+  const viewKey = subView !== 'none' ? `sub-${subView}` : `tab-${activeTab}`;
+
+  return (
+    <AppShell>
+      <div key={viewKey} className="kb-view-enter">
+        {renderContent()}
+      </div>
+    </AppShell>
+  );
 };
 
 export default App;

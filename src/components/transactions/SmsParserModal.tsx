@@ -94,14 +94,14 @@ export const SmsParserModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="kb-backdrop-enter fixed inset-0 z-50 bg-[#162235]/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={() => setSmsModalOpen(false)}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Lector de SMS Pago Móvil"
-        className="w-full max-w-md max-h-[90dvh] bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl p-5 pb-safe flex flex-col overflow-y-auto"
+        className="kb-sheet-enter w-full max-w-md max-h-[90dvh] bg-[#FFFFFF] border border-[#DCE4F0] rounded-t-3xl sm:rounded-2xl p-5 pb-safe flex flex-col overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
