@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ArrowLeftRight,
   CalendarRange,
-  HelpCircle,
   Home,
   PawPrint,
   Plus,
@@ -50,7 +49,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setKibaOpen,
     setQuickAddOpen,
     setRatesModalOpen,
-    setTutorialOpen,
     isLoadingRates,
   } = useFinanceStore();
 
@@ -111,15 +109,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   {isLoadingRates && <RefreshCw className="w-3 h-3 animate-spin" />}
                 </button>
               </div>
-
-              <button
-                onClick={() => setTutorialOpen(true)}
-                className="w-8 h-9 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] flex items-center justify-center text-[#788BAB] hover:text-[#30476B] hover:border-[#C7D5EB] transition-colors"
-                title="Guía de uso"
-                aria-label="Guía de uso"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
 
               <button
                 onClick={() => setKibaOpen(true)}

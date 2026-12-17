@@ -10,6 +10,7 @@ import {
   Download,
   FileJson,
   HandCoins,
+  HelpCircle,
   Landmark,
   Link2,
   LogIn,
@@ -64,6 +65,7 @@ export const ToolsPage: React.FC = () => {
     resetDemoData,
     restoreFullBackup,
     forceSyncFromCloud,
+    setTutorialOpen,
   } = useFinanceStore();
   const [isSyncingNow, setIsSyncingNow] = useState(false);
 
@@ -524,6 +526,28 @@ export const ToolsPage: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* Tutorial de Bienvenida */}
+      <button
+        type="button"
+        onClick={() => setTutorialOpen(true)}
+        className="w-full rounded-2xl bg-[#FFFFFF] border border-[#DCE4F0] p-4 flex items-center justify-between gap-3 text-left hover:border-[#C7D5EB] transition-colors"
+      >
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-[#E8EFFA] text-[#30476B] flex items-center justify-center shrink-0">
+            <HelpCircle className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#162235]">
+              Tutorial de bienvenida
+            </p>
+            <p className="text-[11px] text-[#526480]">
+              Repasa en 3 pasos cómo sacar provecho a Kibanco
+            </p>
+          </div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-[#788BAB] shrink-0" />
+      </button>
 
       {/* Aviso Legal e Independencia */}
       <section className="rounded-3xl bg-[#F4F7FB] border border-[#DCE4F0] p-4 flex items-start gap-3">
