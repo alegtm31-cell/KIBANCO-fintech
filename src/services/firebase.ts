@@ -249,6 +249,96 @@ export function subscribeBankInbox(
   });
 }
 
+export interface UserFirestorePatch {
+  rates?: RatesSettings;
+  financialProfile?: FinancialProfile;
+  casheaProfile?: CasheaProfile;
+  accounts?: Account[];
+  categories?: Category[];
+  transactions?: Transaction[];
+  casheaPurchases?: CasheaPurchase[];
+  savingsGoals?: SavingsGoal[];
+  budgets?: Record<string, QuincenaBudget>;
+  debts?: DebtItem[];
+  shoppingLists?: ShoppingList[];
+  recurringPayments?: RecurringPayment[];
+}
+
+/**
+ * Real-time multi-device sync for all user collections & settings.
+ */
+export function subscribeUserFirestoreData(
+  uid: string,
+  onPatch: (patch: UserFirestorePatch) => void
+): Unsubscribe {
+  if (!db) return () => {};
+
+  const unsubs: Unsubscribe[] = [
+    onSnapshot(doc(db, 'users', uid, 'settings', 'rates'), (snap) => {
+      if (snap.exists()) onPatch({ rates: snap.data() as RatesSettings });
+    }),
+    onSnapshot(doc(db, 'users', uid, 'settings', 'financial_profile'), (snap) => {
+      if (snap.exists()) {
+        onPatch({ financialProfile: snap.data() as FinancialProfile });
+      }
+    }),
+    onSnapshot(doc(db, 'users', uid, 'settings', 'cashea_profile'), (snap) => {
+      if (snap.exists()) {
+        onPatch({ casheaProfile: snap.data() as CasheaProfile });
+      }
+    }),
+    onSnapshot(collection(db, 'users', uid, 'accounts'), (snap) => {
+      const items = snap.docs.map((d) => d.data() as Account);
+      if (items.length > 0) onPatch({ accounts: items });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'categories'), (snap) => {
+      const items = snap.docs.map((d) => d.data() as Category);
+      if (items.length > 0) onPatch({ categories: items });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'transactions'), (snap) => {
+      const items = snap.docs
+        .map((d) => d.data() as Transaction)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      onPatch({ transactions: items });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'cashea_purchases'), (snap) => {
+      onPatch({
+        casheaPurchases: snap.docs.map((d) => d.data() as CasheaPurchase),
+      });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'savings_goals'), (snap) => {
+      onPatch({
+        savingsGoals: snap.docs.map((d) => d.data() as SavingsGoal),
+      });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'budgets'), (snap) => {
+      const budgetsMap: Record<string, QuincenaBudget> = {};
+      for (const bDoc of snap.docs) {
+        const bData = bDoc.data() as QuincenaBudget;
+        budgetsMap[bData.quincenaKey || bDoc.id] = bData;
+      }
+      onPatch({ budgets: budgetsMap });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'debts'), (snap) => {
+      onPatch({ debts: snap.docs.map((d) => d.data() as DebtItem) });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'shopping_lists'), (snap) => {
+      onPatch({
+        shoppingLists: snap.docs.map((d) => d.data() as ShoppingList),
+      });
+    }),
+    onSnapshot(collection(db, 'users', uid, 'recurring_payments'), (snap) => {
+      onPatch({
+        recurringPayments: snap.docs.map((d) => d.data() as RecurringPayment),
+      });
+    }),
+  ];
+
+  return () => {
+    for (const unsub of unsubs) unsub();
+  };
+}
+
 export async function persistRates(uid: string, rates: RatesSettings) {
   if (!db) return;
   await setDoc(doc(db, 'users', uid, 'settings', 'rates'), rates, { merge: true });

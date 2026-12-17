@@ -81,6 +81,7 @@ import {
   signOutUser,
   signUpWithEmail,
   subscribeBankInbox,
+  subscribeUserFirestoreData,
 } from '../services/firebase';
 import { buildDailyKibaBriefing } from '../services/aiService';
 import {
@@ -334,6 +335,7 @@ interface FinanceState {
 }
 
 let bankInboxUnsub: (() => void) | null = null;
+let userDataUnsub: (() => void) | null = null;
 
 export const useFinanceStore = create<FinanceState>()(
   persist(
@@ -2025,6 +2027,10 @@ export const useFinanceStore = create<FinanceState>()(
           bankInboxUnsub();
           bankInboxUnsub = null;
         }
+        if (userDataUnsub) {
+          userDataUnsub();
+          userDataUnsub = null;
+        }
         if (!user) {
           set({
             authUser: null,
@@ -2060,6 +2066,9 @@ export const useFinanceStore = create<FinanceState>()(
         }
         bankInboxUnsub = subscribeBankInbox(user.uid, (messages) => {
           set({ bankInbox: messages });
+        });
+        userDataUnsub = subscribeUserFirestoreData(user.uid, (patch) => {
+          set((state) => ({ ...state, ...patch }));
         });
       },
 
@@ -2106,6 +2115,10 @@ export const useFinanceStore = create<FinanceState>()(
         if (bankInboxUnsub) {
           bankInboxUnsub();
           bankInboxUnsub = null;
+        }
+        if (userDataUnsub) {
+          userDataUnsub();
+          userDataUnsub = null;
         }
         await signOutUser();
         set((state) => ({
